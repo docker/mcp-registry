@@ -1,0 +1,3 @@
+Docs: https://github.com/restockalerts/restockalerts-mcp
+
+Hermès bag restock guides on [RestockAlerts](https://restockalerts.com/): [Bolide](https://restockalerts.com/hermes/bolide/), [Evelyne](https://restockalerts.com/hermes/evelyne/), [Garden Party](https://restockalerts.com/hermes/garden-party/), [Lindy](https://restockalerts.com/hermes/lindy/), and [Picotin](https://restockalerts.com/hermes/picotin/). Japanese guides: [エルメスオンライン速報](https://restockalerts.com/ja/), [ボリード](https://restockalerts.com/ja/hermes/bolide/), [エブリン](https://restockalerts.com/ja/hermes/evelyne/), [ガーデンパーティ](https://restockalerts.com/ja/hermes/garden-party/), [リンディ](https://restockalerts.com/ja/hermes/lindy/), [ピコタン](https://restockalerts.com/ja/hermes/picotin/).
