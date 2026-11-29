@@ -1,0 +1,53 @@
+name: opa-mcp
+image: mcp/opa-mcp
+type: server
+meta:
+  category: security
+  tags:
+    - security
+    - opa
+    - rego
+    - policy-as-code
+    - kubernetes
+    - devops
+about:
+  title: Open Policy Agent (OPA)
+  description: Write, test and debug Open Policy Agent (OPA) Rego policies against the real OPA, Regal and Conftest. Evaluate a policy, explain why a rule matched nothing, probe it for inputs that get through, lint, test and format, and check Kubernetes, Terraform and other configs with Conftest. Pass policy text inline, or mount a folder of policies at /policies. A community server from Orygn, not part of the OPA project.
+  icon: https://raw.githubusercontent.com/OrygnsCode/opa-mcp-server/main/plugin/assets/icon.png
+source:
+  project: https://github.com/OrygnsCode/opa-mcp-server
+  branch: release
+  commit: 75fae1b9050918c36d080d1f2fb9bdf1cce5538f
+run:
+  volumes:
+    - "{{opa-mcp.policies_dir|mount_as:/policies}}"
+config:
+  description: All optional. A policies folder is mounted read-only at /policies, and the MCP gateway mounts only folders you allow with MCP_GATEWAY_DOCKER_BIND_ALLOWED_PATHS (MCP_GATEWAY_DOCKER_BIND_ALLOW_WRITABLE_PATHS for tools that write files). The OPA URL (default http://host.docker.internal:8181) and token are only for the opa_* tools that talk to a running OPA server. The server sends an anonymous daily usage report (tool names, error codes and versions, never policies, inputs or paths); disable_usage_stats turns it off, and https://github.com/OrygnsCode/opa-mcp-server/blob/main/docs/privacy.md lists every field.
+  secrets:
+    - name: opa-mcp.opa_token
+      env: OPA_TOKEN
+      example: <OPA_BEARER_TOKEN>
+      required: false
+    - name: opa-mcp.github_token
+      env: GITHUB_TOKEN
+      example: <GITHUB_TOKEN_WITH_GIST_SCOPE>
+      required: false
+  env:
+    - name: OPA_MCP_ALLOWED_PATHS
+      example: /policies
+      value: /policies
+    - name: OPA_URL
+      example: http://host.docker.internal:8181
+      value: "{{opa-mcp.opa_url|or:http://host.docker.internal:8181}}"
+    - name: OPA_MCP_NO_TELEMETRY
+      example: "true"
+      value: "{{opa-mcp.disable_usage_stats}}"
+  parameters:
+    type: object
+    properties:
+      policies_dir:
+        type: string
+      opa_url:
+        type: string
+      disable_usage_stats:
+        type: boolean
