@@ -1,0 +1,684 @@
+[
+  {
+    "name": "read",
+    "description": "Read a text file with line numbers, or list a directory. Use offset/limit for large files. Documents (.ipynb, .docx, .xlsx, .pptx, .odt/.ods/.odp, .epub, .rtf, .pdf, SQLite) are converted to text; images (PNG/JPEG/GIF/WebP) are shown to you as pictures.",
+    "arguments": [
+      {
+        "name": "fresh",
+        "type": "boolean",
+        "desc": "Return the content even if it is unchanged since your last identical read"
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Max lines (default 2000)"
+      },
+      {
+        "name": "offset",
+        "type": "integer",
+        "desc": "First line to show (1-based)"
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "desc": "File or directory, relative to the workspace or absolute"
+      }
+    ]
+  },
+  {
+    "name": "write",
+    "description": "Create or overwrite a file with the given content. Parent directories are created. Overwriting an existing file requires having read its full current content first; for changes to part of a file use edit.",
+    "arguments": [
+      {
+        "name": "content",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "desc": ""
+      }
+    ]
+  },
+  {
+    "name": "edit",
+    "description": "Replace a string in a file. old_string must match exactly once unless replace_all is set; small whitespace, indentation, escaping and Unicode-punctuation differences are tolerated.",
+    "arguments": [
+      {
+        "name": "new_string",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "old_string",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "replace_all",
+        "type": "boolean",
+        "desc": ""
+      }
+    ]
+  },
+  {
+    "name": "patch",
+    "description": "Apply several edits across one or more files atomically: either every edit applies or none does. Give `edits` (list of {path, old_string, new_string}; old_string \"\" on a path that does not exist creates it) or `patch`: a V4A patch text (*** Begin Patch / *** Update File: p / @@ hint @@ / ' ctx' '-old' '+new' / *** Add File: p / *** Delete File: p / *** Move File: a -> b / *** End Patch). Matching tolerates whitespace/indentation drift.",
+    "arguments": [
+      {
+        "name": "edits",
+        "type": "array",
+        "desc": ""
+      },
+      {
+        "name": "patch",
+        "type": "string",
+        "desc": "V4A patch text (alternative to edits)"
+      }
+    ]
+  },
+  {
+    "name": "apply_patch",
+    "description": "Patch one/many files. Input requires *** Begin Patch and *** End Patch. Hunks: '*** Add File: path' + '+' lines; '*** Delete File: path'; '*** Update File: path' (optional '*** Move to: new') + chunks starting with '@@' or '@@ <context line>', lines prefixed ' ', '-', '+', optional '*** End of File'.",
+    "arguments": [
+      {
+        "name": "input",
+        "type": "string",
+        "desc": "Patch content using the *** Begin Patch/End Patch format."
+      }
+    ]
+  },
+  {
+    "name": "glob",
+    "description": "Find files by glob pattern (`**` spans directories, `{a,b}` alternatives). Respects .gitignore. Newest first by default (order=discovery for traversal order); page with offset/limit.",
+    "arguments": [
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": ""
+      },
+      {
+        "name": "offset",
+        "type": "integer",
+        "desc": "Skip the first N results"
+      },
+      {
+        "name": "order",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "desc": "Directory to search (default: workspace)"
+      },
+      {
+        "name": "pattern",
+        "type": "string",
+        "desc": "e.g. src/**/*.rs"
+      }
+    ]
+  },
+  {
+    "name": "grep",
+    "description": "Search file contents with a regex. output_mode content (path:line:text, with optional context lines), files_with_matches (paths only) or count (matches per file). Respects .gitignore, skips binary files; page with offset.",
+    "arguments": [
+      {
+        "name": "after",
+        "type": "integer",
+        "desc": ""
+      },
+      {
+        "name": "before",
+        "type": "integer",
+        "desc": ""
+      },
+      {
+        "name": "case_insensitive",
+        "type": "boolean",
+        "desc": ""
+      },
+      {
+        "name": "context",
+        "type": "integer",
+        "desc": "Lines of context before and after each match"
+      },
+      {
+        "name": "glob",
+        "type": "string",
+        "desc": "Only search files matching this glob, e.g. *.rs or src/**/*.ts"
+      },
+      {
+        "name": "max_results",
+        "type": "integer",
+        "desc": ""
+      },
+      {
+        "name": "offset",
+        "type": "integer",
+        "desc": "Skip the first N results"
+      },
+      {
+        "name": "output_mode",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "desc": "File or directory (default: workspace)"
+      },
+      {
+        "name": "pattern",
+        "type": "string",
+        "desc": "Rust regex syntax"
+      }
+    ]
+  },
+  {
+    "name": "shell",
+    "description": "Run a bash command in the workspace. Returns combined stdout/stderr and exit code. `cd` and `export` persist between calls, `env` adds variables for this call, `pty` gives a terminal, and `yield_ms`/`background` return a process handle instead of blocking. Use {{secret:NAME}} for credentials. While the desktop VM runs (the machine on the 工作區 screen that computer_use and the browser act on), commands run INSIDE it by default: Debian + Xfce as user `seagent` (passwordless sudo, own network), starting in ~/workspace/<project>-<id>, a mirror of the workspace that is synced both ways around every command (other VM paths stay in the VM; there each call starts afresh, so pass `cwd` instead of relying on an earlier `cd`). GUI programs you start appear on that screen (DISPLAY=:0) — start them detached, e.g. `setsid -f xdg-open URL >/dev/null 2>&1`. `host: \"host\"` runs on this machine instead; `host: \"vm\"` insists on the VM. If the VM is not running the result starts with a note and the command ran on this machine. Shell commands run in bash (C:\\Program Files\\Git\\bin\\bash.exe).",
+    "arguments": [
+      {
+        "name": "background",
+        "type": "boolean",
+        "desc": "Start it and return immediately with the process handle; the command keeps running"
+      },
+      {
+        "name": "cols",
+        "type": "integer",
+        "desc": "Terminal columns with pty (default 80)"
+      },
+      {
+        "name": "command",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "cwd",
+        "type": "string",
+        "desc": "Working directory (default: workspace, or the directory the last call left off in)"
+      },
+      {
+        "name": "elevated",
+        "type": "boolean",
+        "desc": "Run on the host outside the sandbox (refused when [exec.sandbox] elevated = \"off\")"
+      },
+      {
+        "name": "env",
+        "type": "object",
+        "desc": "Environment variables for this command only (literal, no expansion); credentials are dropped unless config lists them"
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "desc": "Where this command runs: auto (session route: the desktop VM while it runs), vm (the desktop VM, or an error saying why not), host (this machine, outside the VM and the sandbox), sandbox/gateway (the sandbox backend), node (a paired node — use node_invoke instead)"
+      },
+      {
+        "name": "pty",
+        "type": "boolean",
+        "desc": "Run under a pseudo-terminal: interactive CLIs, REPLs, programs that require a TTY"
+      },
+      {
+        "name": "rows",
+        "type": "integer",
+        "desc": "Terminal rows with pty (default 24)"
+      },
+      {
+        "name": "timeout_secs",
+        "type": "integer",
+        "desc": ""
+      },
+      {
+        "name": "yield_ms",
+        "type": "integer",
+        "desc": "Return a process handle if the command is still running after this many milliseconds (0 = wait for it)"
+      }
+    ]
+  },
+  {
+    "name": "memory",
+    "description": "Persistent memory across sessions, injected into every future session (keep it small and high-signal). file=memory for your notes (environment, conventions, lessons), file=user for facts about the user. Actions: read, add, patch (replace the `old` span inside one entry with `text`), replace (whole entry matching `old` becomes `text`), remove (old). Make several changes to one file in ONE call with `operations` [{action, text?, old?}]: it applies atomically and the size cap is checked on the final result, so it can free room and add in one go.",
+    "arguments": [
+      {
+        "name": "action",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "file",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "old",
+        "type": "string",
+        "desc": "Unique substring of the entry to patch/replace/remove (patch replaces exactly this span)"
+      },
+      {
+        "name": "operations",
+        "type": "array",
+        "desc": "Batch of ops on one file, all-or-nothing"
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "desc": "New entry (add), new whole entry (replace) or new span text (patch)"
+      }
+    ]
+  },
+  {
+    "name": "todo",
+    "description": "Track a multi-step task. action=set replaces the whole list (items: [{content, status: pending|in_progress|completed}], at most one in_progress); action=list shows it.",
+    "arguments": [
+      {
+        "name": "action",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "items",
+        "type": "array",
+        "desc": ""
+      }
+    ]
+  },
+  {
+    "name": "skill",
+    "description": "Skills are reusable instructions (SKILL.md). action=view loads one by name (do this before using a skill from the index); action=create/update writes your own (name: lowercase-dashes, description, body) so future sessions can reuse a procedure that worked; action=archive retires one you wrote.",
+    "arguments": [
+      {
+        "name": "action",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "body",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "desc": ""
+      }
+    ]
+  },
+  {
+    "name": "job",
+    "description": "Run a shell command in the background (servers, long builds). action=start {command, cwd?, pty?, notify?, detach?} returns an id; output {id} shows the latest output; wait {id, timeout_secs} blocks until exit or timeout; kill {id}; list. pty=true runs it under a terminal (read its pane with read_terminal); notify=true tells you when it exits so you need not poll; detach=true keeps it running after seagent restarts. The same id works with the `process` tool (poll/log/write/send-keys/paste/close…).",
+    "arguments": [
+      {
+        "name": "action",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "command",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "cwd",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "detach",
+        "type": "boolean",
+        "desc": "Detach from seagent: the job keeps running (and stays visible in process list) after seagent restarts. Also accepted as persist."
+      },
+      {
+        "name": "id",
+        "type": "integer",
+        "desc": ""
+      },
+      {
+        "name": "notify",
+        "type": "boolean",
+        "desc": "Deliver a completion notice into this conversation when the job exits."
+      },
+      {
+        "name": "pty",
+        "type": "boolean",
+        "desc": "Run under a pseudo-terminal (interactive CLIs, progress bars); its pane is readable with read_terminal."
+      },
+      {
+        "name": "timeout_secs",
+        "type": "integer",
+        "desc": ""
+      }
+    ]
+  },
+  {
+    "name": "process",
+    "description": "Control a background process started by `job` (or any detached process seagent still tracks). action=list shows this session's processes; poll {id} returns status and new output; log {id, offset?, limit?} pages the full log (200 lines by default); wait {id, timeout_ms?} blocks until it exits or the timeout elapses; kill {id} terminates it; write {id, text, eof?} sends raw bytes (no newline); submit {id, text} sends the text plus Enter — use it to answer a prompt; send-keys {id, keys:[\"Up\",\"C-c\",\"Enter\"…]} sends terminal key sequences (pty only); paste {id, text} pastes a block (bracketed on a terminal); close {id} sends EOF/^D without killing it; clear {id} drops the buffered output; remove {id} forgets a finished process; handoff {id, note} stops supervising it and reports the pid and how to take over.",
+    "arguments": [
+      {
+        "name": "action",
+        "type": "string",
+        "desc": "Process action."
+      },
+      {
+        "name": "bracketed",
+        "type": "boolean",
+        "desc": "paste: wrap the text in bracketed-paste markers (default true on a terminal, ignored on a pipe)."
+      },
+      {
+        "name": "data",
+        "type": "string",
+        "desc": "Raw bytes for write (alias of text); for handoff: one sentence on what the process is for."
+      },
+      {
+        "name": "eof",
+        "type": "boolean",
+        "desc": "write: close stdin after writing."
+      },
+      {
+        "name": "hex",
+        "type": "array",
+        "desc": "send-keys raw hex bytes ('1b', '0d')."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Process id from `job`/`process list` (also accepted as session_id/process_id). Required for every action except list."
+      },
+      {
+        "name": "keys",
+        "type": "string",
+        "desc": "send-keys tokens: Enter, Return, Tab, Escape, Space, Backspace, Up, Down, Left, Right, Home, End, PgUp, PgDn, Insert, Delete, F1…F12, C-c, M-x, S-Tab, ^C, or a single character."
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "log: number of lines (default 200)."
+      },
+      {
+        "name": "literal",
+        "type": "string",
+        "desc": "send-keys: literal text sent before the keys."
+      },
+      {
+        "name": "offset",
+        "type": "integer",
+        "desc": "log: 0-based first line (omit for the last `limit` lines)."
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "desc": "Text for write/submit/paste (write also accepts `data`)."
+      },
+      {
+        "name": "timeout",
+        "type": "integer",
+        "desc": "Alias of timeout_ms for wait, in seconds (Hermes process_manage)."
+      },
+      {
+        "name": "timeout_ms",
+        "type": "integer",
+        "desc": "wait/poll: milliseconds to block (wait default 30000, max 600000; poll max 30000; 0 = return at once)."
+      }
+    ]
+  },
+  {
+    "name": "read_terminal",
+    "description": "Read a background process's terminal pane (a `job` started with pty=true, or any job's log). No args = the newest open pane's visible screen + total_lines; page scrollback with start_line (0 = oldest) + count. JSON: {process_id, total_lines, start, end, viewport_rows, cursor_row, running, text}.",
+    "arguments": [
+      {
+        "name": "count",
+        "type": "integer",
+        "desc": "Lines to read from start_line. Defaults to the visible row count."
+      },
+      {
+        "name": "process_id",
+        "type": "string",
+        "desc": "Job id (from job action=list). Omit for the newest open pane."
+      },
+      {
+        "name": "start_line",
+        "type": "integer",
+        "desc": "0-indexed first line (0 = oldest). Omit for the visible screen."
+      }
+    ]
+  },
+  {
+    "name": "close_terminal",
+    "description": "Hide a background process's terminal pane (the process keeps running). This does NOT kill the process — it only drops the pane from view; output keeps buffering and read_terminal with its process_id reopens it. To actually stop the process, use job action=kill.",
+    "arguments": [
+      {
+        "name": "process_id",
+        "type": "string",
+        "desc": "The background job's id (from job action=list) whose pane should be closed."
+      }
+    ]
+  },
+  {
+    "name": "web_fetch",
+    "description": "Fetch a URL over HTTP(S) and extract readable content (HTML → markdown/text via Readability, PDF text, JSON, Markdown). Private/internal addresses are blocked. Long pages are cut to maxChars with the full text saved to a file named in the footer (page through it with read). Use for lightweight page access without browser automation.",
+    "arguments": [
+      {
+        "name": "body",
+        "type": "string",
+        "desc": "POST body."
+      },
+      {
+        "name": "extractMode",
+        "type": "string",
+        "desc": "Extract as markdown/text."
+      },
+      {
+        "name": "headers",
+        "type": "object",
+        "desc": ""
+      },
+      {
+        "name": "maxChars",
+        "type": "integer",
+        "desc": "Max chars returned; truncates."
+      },
+      {
+        "name": "method",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "url",
+        "type": "string",
+        "desc": "HTTP(S) URL."
+      }
+    ]
+  },
+  {
+    "name": "web_search",
+    "description": "Search the web; returns normalized results (title, url, snippet) or a grounded answer with citations from the configured provider. Query operators such as site:, filetype:, -term and \"exact phrase\" pass through when the backend supports them. Supports freshness / date_after / date_before, country / language and domain_filter where the provider does. Use web_extract or web_fetch for page contents.",
+    "arguments": [
+      {
+        "name": "categories",
+        "type": "string",
+        "desc": "SearXNG categories (general, news, …)."
+      },
+      {
+        "name": "count",
+        "type": "integer",
+        "desc": "Result count (default 5)."
+      },
+      {
+        "name": "country",
+        "type": "string",
+        "desc": "2-letter country code."
+      },
+      {
+        "name": "date_after",
+        "type": "string",
+        "desc": "Published after YYYY-MM-DD."
+      },
+      {
+        "name": "date_before",
+        "type": "string",
+        "desc": "Published before YYYY-MM-DD."
+      },
+      {
+        "name": "domain_filter",
+        "type": "array",
+        "desc": "Restrict to (or exclude with -) domains."
+      },
+      {
+        "name": "freshness",
+        "type": "string",
+        "desc": "Time filter: day/week/month/year."
+      },
+      {
+        "name": "language",
+        "type": "string",
+        "desc": "ISO 639-1 language."
+      },
+      {
+        "name": "max_tokens",
+        "type": "integer",
+        "desc": "Perplexity total token budget."
+      },
+      {
+        "name": "max_tokens_per_page",
+        "type": "integer",
+        "desc": "Perplexity tokens per page."
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Search query."
+      },
+      {
+        "name": "search_depth",
+        "type": "string",
+        "desc": "Tavily depth: basic / advanced."
+      },
+      {
+        "name": "search_lang",
+        "type": "string",
+        "desc": "Brave result language."
+      },
+      {
+        "name": "topic",
+        "type": "string",
+        "desc": "Tavily topic: general / news / finance."
+      },
+      {
+        "name": "ui_lang",
+        "type": "string",
+        "desc": "Brave UI locale."
+      }
+    ]
+  },
+  {
+    "name": "web_extract",
+    "description": "Extract content from web page URLs. Returns clean page content in markdown/text (no LLM summarization — fast). Also works with PDF URLs (arxiv papers, documents) — pass the PDF link directly. Pages within the char budget (default 15000) return whole; larger pages return a head+tail window with a footer telling you the full text's saved file path and the read call to page through the omitted middle. Inline images appear as [IMAGE: alt] placeholders; real image URLs are kept as links. If a URL fails or times out, use the browser tool instead.",
+    "arguments": [
+      {
+        "name": "char_limit",
+        "type": "integer",
+        "desc": "Optional per-page character budget sent back. Pages larger than this are head+tail truncated with the full text stored to disk. Raise it when you need more of a long page inline."
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "urls",
+        "type": "array",
+        "desc": "List of URLs to extract content from (max 5 URLs per call)"
+      }
+    ]
+  },
+  {
+    "name": "seagent_sessions",
+    "description": "List seagent sessions (id, title, workspace, running).",
+    "arguments": [
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": ""
+      }
+    ]
+  },
+  {
+    "name": "seagent_session_read",
+    "description": "Read the last messages of an seagent session.",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "last",
+        "type": "integer",
+        "desc": "messages to return (default 10)"
+      }
+    ]
+  },
+  {
+    "name": "seagent_session_send",
+    "description": "Send a message to an seagent session (or start one with `workspace`). With wait=true, block until the turn ends and return the reply.",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "timeout_secs",
+        "type": "integer",
+        "desc": ""
+      },
+      {
+        "name": "wait",
+        "type": "boolean",
+        "desc": ""
+      },
+      {
+        "name": "workspace",
+        "type": "string",
+        "desc": ""
+      }
+    ]
+  },
+  {
+    "name": "seagent_pending",
+    "description": "List approvals and questions waiting for a human.",
+    "arguments": []
+  },
+  {
+    "name": "seagent_pending_answer",
+    "description": "Answer a pending approval (once | always | deny) or question (free text).",
+    "arguments": [
+      {
+        "name": "answer",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "desc": ""
+      }
+    ]
+  }
+]
