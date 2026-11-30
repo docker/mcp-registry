@@ -1,0 +1,546 @@
+[
+  {
+    "name": "status",
+    "description": "Inspect local server status, connection health, and active security settings. Call it first when other tools fail or get refused: it shows whether Telegram is connected, whether the sending_paused kill switch is on, whitelist_mode, hard_ceiling, and how many tools are enabled. It reads no chats or messages. In multi-account setups use list_accounts to pick an alias.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "list_accounts",
+    "description": "List configured Telegram accounts, default alias, active policies, and connection status. Use it to pick the value of the account argument that every other tool accepts. Routing is per call; an unknown or mistyped alias is refused, never silently sent to the default account. Each entry has the alias, display name, is_default, connection state, sending_paused, and whitelist_mode.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_updates",
+    "description": "Fetch recent Telegram updates, channel-specific updates (when chat is provided), or raw MTProto sync state (include_state / state_only). Use it to poll for new events since your last call: pass the returned cursor back as offset to get only newer updates. With chat set it reads one supergroup's or channel's difference instead of the account-wide stream. Use read_messages for chat history and list_chats mode=unread_summary for unread counts.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_sessions",
+    "description": "List active Telegram authorization sessions and connected client metadata. Read-only account audit tool (Account tier, off by default). Lists active Telegram login sessions with device, IP region, and session_hash values needed by terminate_session. Use status for local gramcp health instead.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "terminate_session",
+    "description": "Revoke an active Telegram authorization session by session hash. Signs out another Telegram client immediately using a session_hash from get_sessions (Destructive tier, off by default). Never call it without explicit user confirmation; terminating the wrong session kicks out an active device.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "list_chats",
+    "description": "List Telegram dialogs or inspect specialized views by mode: dialogs, unread_summary (with forum topics), saved_dialogs, discussion_groups, or contact_requests. Start here when you need a chat ID or want to see what is waiting. mode=dialogs lists recent chats; unread_summary reports unread counts, split by topic for forums; saved_dialogs lists Saved Messages sub-chats, discussion_groups the groups you can link to a channel, and contact_requests private chats with people who are not in your contacts (also needs get_contacts enabled). Use search_chats when you know part of a name and get_chat_info for one chat's details.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "search_chats",
+    "description": "Search dialogs, public channels, and contacts by title or @username. Use it when you know part of a title or @username and need the canonical chat ID that other tools take. It matches your own dialogs and contacts plus public channels and groups, up to limit results. Use list_chats to browse without a query, then get_chat_info or get_user to inspect a match.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_chat_info",
+    "description": "Retrieve detailed metadata, description, and participant count for a chat. Use it for one group's, channel's, or private chat's details once you have its ID or @username. Use get_chat_members for the people in it, get_user for a person's profile, and get_chat_admin for invite links, stats, or your own admin rights. A blacklisted chat is refused with read_blacklisted.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_chat_members",
+    "description": "List participants and roles in a group or supergroup chat. Use it to see who is in a group or supergroup and their role (creator, admin, member). Use get_user for one person's profile and get_chat_admin mode=my_role for your own rights. Telegram only lets admins list channel subscribers and may truncate large groups; denials come back as upstream_error.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_contacts",
+    "description": "List saved Telegram contacts with user identifiers and usernames. Use it to list your saved address book. To find someone who is not a contact use search_chats; for one user's full profile use get_user. Contacts that are on the read blacklist are left out.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_user",
+    "description": "Fetch profile details and bio for a specific Telegram user. Use it for one person's or bot's profile (names, @username, bio, bot flag) when you already have their ID or @username; \"me\" returns your own account. For groups and channels use get_chat_info. To find a user by name first, use search_chats.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "manage_contact",
+    "description": "Add, update, remove, block, or unblock a Telegram contact. Mutates your Telegram address book (Moderate tier, off by default): add or update requires first_name; remove deletes the contact; block and unblock control who can message you. Read existing contacts with get_contacts first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "read_messages",
+    "description": "Read message history, forum topic/reply threads, or unread mentions/reactions with pagination and collapsed AI attribution. The main tool for reading a chat. To page back, pass the oldest ID you received as offset_id. Set thread_id for a forum topic or comment thread, message_ids for specific messages, or filter=unread_mentions / unread_reactions for what needs your attention. Use search_messages to find text and get_message_meta for one message's reactions, link, or read receipts. Messages from blacklisted senders are removed before you see them.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "search_messages",
+    "description": "Search messages within a chat or across non-blacklisted dialogs. Use it to find messages by text: inside one chat when chat is set, otherwise across all of your non-blacklisted dialogs. Each hit carries its chat_id and message ID, so you can open the surrounding context with read_messages. To browse a chat without a query, use read_messages.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_message_meta",
+    "description": "Inspect message metadata by mode: summary (entities, replies, forwards, reactions, fact_check), link, read_participants, outbox_read_date, reactions, fact_check, or discussion. Use it for facts about one message rather than its text: summary (entities, reply and forward origin, reaction counts), link (t.me URL), read_participants and outbox_read_date (who read it and when, where Telegram exposes it), reactions (who reacted, paged with offset), fact_check, or discussion (the linked comment thread). Read the message itself with read_messages.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_media",
+    "description": "Fetch message media or a peer profile photo inline as base64 in memory by default, or download it into the configured sandboxed inbox directory when save_path is provided. Use it after read_messages shows a message with media, or with profile_photo=true for a user's or chat's avatar. For voice notes and round videos, transcribe_audio gives you text instead of audio bytes.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_web_preview",
+    "description": "Resolve a Telegram web link preview. Telegram's servers fetch the supplied URL, so any data embedded in it leaves the account (Send tier; disabled by default; blocked while sending is paused). Asks Telegram's servers to fetch url and return its link-preview card (Send tier, off by default). Because the URL reaches an external host, never embed private data in it; blocked while sending_paused is active. Refusals: tool_disabled, hard_ceiling_exceeded, sending_paused.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "transcribe_audio",
+    "description": "Transcribe a Telegram voice or video note message, poll transcription status, or rate transcription quality. Turns a voice note or round video into text. Call action=transcribe first. If the result has pending=true, call action=get with the same message later until pending is false. action=rate only sends a good/bad vote for a finished transcription_id. Neither call changes the message. Telegram requires Premium or a free trial (trial_remains_num shows what is left) and otherwise refuses with upstream_error.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "translate_message",
+    "description": "Translate specific messages in a chat or a raw text string into a target language using Telegram translation. Pass either chat plus message_ids (up to 100 messages already in a chat) or text (a free string), not both. Translation runs on Telegram's servers; nothing is posted to the chat. To check formatting or length before sending, use transform_message instead.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "send_message",
+    "description": "Send or schedule a formatted text message to a whitelisted Telegram destination. Use it for text. Use send_media for files and stickers, send_structured for polls, dice, locations, contacts, and venues, and edit_message to change something you already sent. Set schedule_date to queue the message instead of sending it now. Returns chat_id, message_ids, and signature_applied. Not idempotent: a retry after a timeout can post twice, so check read_messages first. Refusals in _meta.reason: not_whitelisted, sending_paused, rate_limit_exceeded, length_exceeded (over 4096 characters after formatting).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "send_media",
+    "description": "Upload and send or schedule media from the sandboxed outbox directory (photo, document, voice, video_note, album) or an existing sticker. Use it for files from outbox_dir or an existing sticker; plain text goes through send_message and polls or locations through send_structured. media_mode=auto sends one file_path by file type and 2-10 file_paths as an album. For a sticker, copy id, access_hash, and file_reference_b64 from get_stickers. Returns the new message_ids, one per album item. Not idempotent: a retry posts again. Refusals: path_forbidden, file_not_found, length_exceeded (caption over 1024), not_whitelisted, sending_paused, rate_limit_exceeded.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "send_structured",
+    "description": "Send a poll, dice, location, contact, or venue message to a destination chat. Use it for non-text messages: poll (question plus 2-10 options, optionally a quiz with correct_option_index), dice (emoticon), location, contact card, or venue. Fill only the fields of the chosen kind. Use send_message for text and send_media for files. It sends immediately, with no scheduling and no AI signature, and returns chat_id and message_ids. A retry posts a second copy. Refusals: invalid_input when the kind's required fields are missing, not_whitelisted, sending_paused, rate_limit_exceeded.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "edit_message",
+    "description": "Edit the text or entities of an existing outgoing message. Use it to fix or update a message you already sent instead of posting a correction. Only your own outgoing messages can be edited, and the chat must pass send_whitelist. The new text replaces the old text entirely and goes through the same formatting, signature, and 4096-character checks as send_message. Repeating the same edit is harmless.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "forward_messages",
+    "description": "Forward messages from a non-blacklisted source chat to a whitelisted destination chat. Use it to pass existing messages on with their original author shown; to post new content use send_message. The call is all-or-nothing: every message_id (1-100) is checked first, and if one is missing or touches a blacklisted peer, nothing is forwarded (invalid_input or read_blacklisted). Returns the new message IDs in to_chat. Each forwarded message counts against the rate limit, and a retry forwards them again. Other refusals: not_whitelisted for to_chat, sending_paused, rate_limit_exceeded.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "send_typing",
+    "description": "Broadcast a temporary typing or upload chat action indicator. Use it just before a slow reply or upload so the other side sees typing or uploading; it never sends a message. Telegram drops the indicator after a few seconds or when your next message arrives, so repeat it for longer waits and use action=cancel to clear it early. Each call counts against the per-chat rate limit. Refusals: not_whitelisted, sending_paused, rate_limit_exceeded.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_drafts",
+    "description": "List saved message drafts across non-blacklisted chats, or fetch scheduled messages for a chat when scheduled=true. Use it to see unsent cloud drafts (all chats, or one chat with chat set), or with scheduled=true the messages queued in one chat by schedule_date. Change or clear a draft with manage_draft.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "manage_draft",
+    "description": "Save or clear a cloud message draft in a destination chat. Use it to leave text in a chat's input box for a human to review and send, instead of sending it yourself with send_message. Nothing is delivered, and the draft syncs to all of your devices. save needs chat and text and replaces any draft already in that chat. clear with chat empties one chat; clear without chat empties every draft and is refused in strict whitelist mode (destination_missing) or while the read blacklist is non-empty (read_blacklisted). Check current drafts with get_drafts.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "delete_messages",
+    "description": "Delete sent or scheduled messages from a chat, subject to safe_delete_only ownership and TTL window checks. Removes messages from chat (Destructive tier, off by default). Set scheduled=true to cancel queued scheduled messages instead of sent ones. With safe_delete_only enabled, only messages gramcp itself sent inside the safety window can be deleted; others fail with safe_delete_violation. Refusals: hard_ceiling_exceeded, read_blacklisted, safe_delete_violation.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "send_reaction",
+    "description": "Add, update, or clear an emoji reaction on a message. Use it to react to a message instead of replying with text. It replaces your previous reaction on that message; omitting emoji removes it. Check which emoji the chat allows with get_reaction_catalog mode=available, since Telegram rejects others with upstream_error. Repeating the same call is harmless. Refusals: not_whitelisted, sending_paused, rate_limit_exceeded.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_reaction_catalog",
+    "description": "List available reactions for a chat or account-wide top/recent reactions by mode (available, top, recent). Call it before send_reaction. mode=available needs chat and lists the emoji that chat accepts; top and recent list the account's most-used and latest reactions and take no chat.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_poll",
+    "description": "Inspect poll options, vote counts, closure state, and optionally individual public poll voters. Use it to read a poll's results: options, vote counts, whether it is closed, and, for public polls with include_voters=true, who chose which option (paged with offset). Voting and closing go through poll_action, which is off by default. To create a poll use send_structured kind=poll.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "poll_action",
+    "description": "Vote in, retract a vote from, or stop an active Telegram poll. Casts or retracts your vote or permanently closes a poll (Destructive tier, off by default). Read option indices with get_poll first. action=vote requires option_indices; action=close is irreversible and requires confirm=true (otherwise invalid_input).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "transform_message",
+    "description": "Preview Markdown/HTML parsing, UTF-16 entities, or signature layout without sending. Use it to dry-run formatting before send_message, send_media, or edit_message. It returns the final text with the signature applied, its UTF-16 entities, and char_count; text over the message (4096) or caption (1024) limit is refused with length_exceeded, just as a real send would be. It runs locally and sends nothing to Telegram, so it is safe to call repeatedly.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "inline_query",
+    "description": "Query an inline bot and inspect returned result cards. The query text and your user id are sent to the bot's owner, so the bot must be a whitelisted destination (Send tier). Step one of posting through an inline bot: returns a query_id and result cards, each with a result_id. Post the chosen card with inline_query_send soon after, while Telegram still caches the query. Refusals: not_whitelisted when the bot is not in send_whitelist, sending_paused.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "inline_query_send",
+    "description": "Send a selected inline bot query result to a whitelisted destination chat. Step two after inline_query: posts the result_id from that call's query_id into to. Returns chat_id and message_ids. If the query has expired Telegram answers upstream_error; run inline_query again. Not idempotent: a retry posts the result twice. Refusals: not_whitelisted, sending_paused, rate_limit_exceeded.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "press_button",
+    "description": "Trigger a bot inline keyboard callback button (high impact; may execute bot state mutations). Clicks an inline keyboard callback button on a bot message (Destructive tier, off by default). Pass callback_data, callback_data_b64, or button_text matching a button actually present on that message; unverified payloads fail closed. Also obeys send_whitelist, sending_paused, and rate limits because bot callbacks can trigger external side effects.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "organize_chat",
+    "description": "Archive, unarchive, mute, unmute, pin, unpin, or mark a chat as unread. Changes how a chat appears in your own chat list; other members see nothing. archive moves it out of the main list, pin keeps it at the top of your list (pin_message pins a message for everyone instead), mute silences notifications until until_ts or forever when it is omitted, and mark_unread sets the unread badge (mark_as_read sends read receipts instead). Repeating an action is harmless. Returns chat_id, action, and applied=true.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "mark_as_read",
+    "description": "Send a read acknowledgement up to a message ID (visible as read receipt to peers). Use it after handling a chat to clear its unread counter. Unlike organize_chat, it sends read receipts that the other side can see, so the chat must pass send_whitelist. It marks everything up to max_id, or the whole chat when max_id is omitted. Repeating it is harmless.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "pin_message",
+    "description": "Pin or unpin a message in a destination chat, optionally notifying participants. Pins a message at the top of a chat for every member, or unpins it with pin=false; to pin a chat in your own list use organize_chat. Groups and channels need pin rights (otherwise upstream_error), and the chat must pass send_whitelist. notify=true alerts members; unpinning never notifies. Repeating it is harmless.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_folders",
+    "description": "List configured Telegram chat folders and filter rules, optionally including Telegram's suggested folders. Call it before save_folder to see existing folder IDs, titles, filter flags, and chat lists. include_suggested adds folders Telegram recommends. Folder chat lists never include blacklisted chats.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "save_folder",
+    "description": "Create or update a Telegram chat folder, reorder folders (action=reorder), or toggle folder tags (action=toggle_tags). Changes your own chat folders; nobody else sees them. action=save creates folder id (2-255) or fully replaces it: omitted flags become false and the chat lists you pass replace the old ones, so read the folder with get_folders first and resend every field you want to keep. action=reorder sets the order of existing folder IDs; action=toggle_tags switches folder tags (Telegram Premium). Returns the saved folder or updated=true.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "delete_folder",
+    "description": "Delete an existing Telegram chat folder filter by folder ID. Removes a chat folder filter by folder_id without deleting any chats or messages inside it (Destructive tier, off by default). Check existing folder IDs with get_folders first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "list_topics",
+    "description": "List forum topics inside a supergroup forum chat. Use it in forum supergroups to get topic IDs and titles, then pass a topic ID as thread_id to read_messages to read that topic. For unread counts per topic use list_chats mode=unread_summary. It only works on forum-enabled chats.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "manage_topic",
+    "description": "Create, rename, close, reopen, pin, or unpin a forum topic. Creates, renames, closes/reopens, or pins/unpins a topic in a forum supergroup (Moderate tier, off by default). Use list_topics first to find topic_id; permanent deletion requires delete_topic.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "delete_topic",
+    "description": "Permanently delete a forum topic and its message history. Permanently deletes a forum topic and every message inside it (Destructive tier, off by default). Requires explicit confirm=true (otherwise invalid_input). Use manage_topic action=close to archive a topic without destroying history.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_chat_admin",
+    "description": "Inspect chat administration data by mode: admin_log, invite_links (active or revoked), stats (broadcast/megagroup statistics), or my_role (caller role and rights). Use it for admin-side data about a chat you manage: admin_log (recent admin actions, searchable with query), invite_links (active, or revoked=true), stats (channel or megagroup statistics), or my_role (your own status and rights, which works in any chat). Every mode except my_role needs admin rights; without them Telegram answers upstream_error.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "join_or_create_chat",
+    "description": "Join an existing public/invite chat or create a new group or channel. Joins a public chat or invite link (action=join with target), creates a new group or channel (create_group / create_channel with title), or invites users into an existing chat (action=invite with chat and users). Moderate tier, off by default.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "leave_chat",
+    "description": "Leave a group, supergroup, or channel chat. Removes your account from a group, supergroup, or channel (Destructive tier, off by default). Private groups cannot be rejoined without a new invite link; confirm the target chat ID with get_chat_info first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "edit_chat_settings",
+    "description": "Modify chat title, description, photo, slow mode, or default member permissions. Modifies admin-controlled chat settings (Moderate tier, off by default): edit_details (title, about, photo_path from outbox_dir), permissions, reactions, auto_delete, slow_mode, anti_spam, channel_signatures, forum_mode, or prehistory_hidden. Requires matching admin rights; photo_path is sandboxed to outbox_dir.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "moderate_member",
+    "description": "Ban, unban, restrict, or promote a member in a group or channel. Bans, unbans, restricts, or changes admin rights/rank for a member in a group or channel (Destructive tier, off by default). Requires admin rights; use get_chat_members first to verify the target user ID and current role.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "manage_invite_link",
+    "description": "Create a new chat invite link (with optional expiry, usage_limit, request_needed, and title) or revoke an existing invite link. Creates a new invite link (with optional expire_date, usage_limit, request_needed, and title) or revokes an existing link (Moderate tier, off by default). Inspect current links with get_chat_admin mode=invite_links first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "manage_fact_check",
+    "description": "Attach, edit, or remove a channel fact-check note on a message. Adds, edits, or deletes a Telegram channel fact-check note on message_id (Moderate tier, off by default). Only works for accounts authorized as fact-checkers; read existing notes with get_message_meta mode=fact_check.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "report_content",
+    "description": "Submit a spam or abuse report to Telegram moderators for a peer or messages. Submits a spam or abuse report to Telegram moderators for messages (action=spam) or stories (action=story). Destructive tier, off by default; cannot be undone once sent.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_stories",
+    "description": "Read stories by mode: your feed, one user's or channel's stories, specific IDs, the archive, view data, or a story link. Pick a mode: feed (active stories from people you follow; hidden=true for hidden ones), peer (one user's or channel's active and pinned stories), by_id, archive (expired stories, paged with offset_id), views (view data for story_ids), or link (a t.me link for story_id). Reading never marks stories as viewed; interact_story action=read does.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "interact_story",
+    "description": "Mark stories as viewed, react to a story, or turn on stealth mode to hide your views. action=read marks a peer's stories up to max_id as seen, so the owner sees you in the viewer list. react sets a reaction on story_id, or clears it when emoji is omitted. stealth hides your viewing instead: past erases views from the last 5 minutes and future hides new views for the next 25 minutes (Telegram Premium). read and react need the peer in send_whitelist; stealth applies to your whole account. Fetch stories with get_stories.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "publish_story",
+    "description": "Publish a new story visible to configured audiences (high-risk broadcast action). Publishes, edits, or pins a story (Send tier, high_risk, off by default). action=send requires a sandboxed file_path in outbox_dir and an explicit privacy audience (everyone, contacts, or close_friends). Obeys send_whitelist, sending_paused, rate limits, and caption signature rules.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "delete_stories",
+    "description": "Delete one or more published stories by story ID. Permanently removes published stories by story_ids (Destructive tier, off by default). Requires explicit confirm=true (otherwise invalid_input). Inspect story IDs with get_stories first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_stickers",
+    "description": "List installed or recently used stickers, fetch a sticker pack by name, or search sticker packs. Use it to find a sticker to send: installed lists your sticker sets, recent your recently used stickers, set the stickers in one pack by short_name, and search finds packs by query. Each sticker carries id, access_hash, and file_reference_b64, which send_media needs for media_mode=sticker.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_boosts",
+    "description": "Inspect your own boosts, a chat's boost level and progress, or the list of a chat's boosters. mode=my lists the boosts your account has given and the slots left. chat_status shows a channel's or supergroup's boost level and progress. chat_list lists who boosted it (admins only; gifts=true for gift boosts, paged with offset).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_group_call",
+    "description": "Inspect metadata and participant list for an active group call or voice chat. Use it to see whether a group or channel has a live voice or video chat and who is in it. It returns the call metadata and, unless include_participants=false, up to limit participants. It never joins the call.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_account_settings",
+    "description": "Read account settings or profile music by mode: global_privacy, emoji_statuses (default status list), paid_reaction_privacy, or saved_music. Reads account-wide privacy preferences, default emoji statuses, paid reaction privacy, or saved profile music by mode (Account tier, off by default). Use update_privacy or update_profile to make changes.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "update_profile",
+    "description": "Update account profile and appearance: profile (name/bio), set_photo, delete_photo, birthday, color, personal_channel, emoji_status, clear_emoji_statuses, or default_reaction. Modifies your public Telegram identity and appearance (Account tier, high_risk, off by default): profile (name/bio), set_photo (from outbox_dir), delete_photo, birthday, color, personal_channel, emoji_status, clear_emoji_statuses, or default_reaction. Changes are visible to other users immediately.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "update_privacy",
+    "description": "Update Telegram privacy settings and global notification preferences. Changes who can see your phone, last seen, profile photos, forwards, calls, or groups (action=privacy), global privacy toggles (global_privacy), or paid reaction attribution (paid_reaction_privacy). Account tier, high_risk, off by default; read current rules with get_account_settings first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_business",
+    "description": "Inspect Telegram Business shortcuts and chat links by mode: quick_replies, quick_reply_messages, chat_links, or resolve_link. Reads your account's Telegram Business setup: quick_replies lists shortcuts, quick_reply_messages shows the messages in one shortcut_id, chat_links lists your business chat links, and resolve_link opens one by slug. Changing them needs manage_business, which is off by default. Accounts without Telegram Business get upstream_error.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "manage_business",
+    "description": "Configure Telegram Business greeting/away messages, quick replies, or business links. Updates Telegram Business automation and profile metadata (Account tier, high_risk, off by default): away, greeting, hours, intro, location, create_link, or edit_link. Inspect existing shortcuts and links with get_business first; deleting a link requires delete_business_link.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "delete_business_link",
+    "description": "Delete an existing Telegram Business chat link. Permanently deletes a Telegram Business chat link by slug (Destructive tier, off by default). Existing shared URLs stop working immediately; list current slugs with get_business mode=chat_links first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "get_stars",
+    "description": "Read Telegram Stars balance, transaction history, and received gifts. Read-only financial inspection (Money tier, off by default): status (balance), transactions (filter with inbound/outbound or ton=true), subscriptions, topup_options, available_gifts, or saved_gifts. Never spends Stars; spending actions live in stars_action.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "stars_action",
+    "description": "Send paid Star gifts, convert gifts, or perform Stars financial actions. Performs Telegram Stars and gift mutations (Money tier, high_risk, off by default): paid_reaction spends real Stars and obeys send_whitelist and sending_paused; subscription cancels or resumes a Stars subscription; save_gift pins or unpins a gift; convert_gift permanently destroys the gift for Stars and requires confirm=true.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    }
+  }
+]
