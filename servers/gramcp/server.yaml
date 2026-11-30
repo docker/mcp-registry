@@ -1,0 +1,51 @@
+name: gramcp
+image: mcp/gramcp
+type: server
+meta:
+  category: communication
+  tags:
+    - telegram
+    - mtproto
+    - messaging
+    - rust
+    - security
+    - multi-account
+about:
+  title: Gramcp (Telegram)
+  description: Self-hosted multi-account Telegram MCP server in Rust (MTProto) with 68 tools, embedded /settings web panel, OAuth 2.1, and deterministic Rust guardrails against indirect prompt injection.
+  icon: https://avatars.githubusercontent.com/u/196531633?v=4
+source:
+  project: https://github.com/ilodezis/gramcp
+  commit: 2119b7e3347ee46a234dac1177fddaccd958e5fd
+run:
+  command:
+    - serve
+    - --stdio
+  volumes:
+    - "{{gramcp.data}}:/data"
+  env:
+    GRAMCP_TRANSPORT: stdio
+config:
+  description: Connect gramcp to your personal Telegram account over MTProto. Provide your Telegram API credentials from https://my.telegram.org and a persistent data directory holding session.db, state.db, and outbox/. Sign in once with `docker run --rm -it -v <data>:/data -e TELEGRAM_API_ID -e TELEGRAM_API_HASH mcp/gramcp login` and approve at least one chat via `chats allow me`.
+  secrets:
+    - name: gramcp.telegram_api_hash
+      env: TELEGRAM_API_HASH
+      example: 0123456789abcdef0123456789abcdef
+      description: Telegram API hash from https://my.telegram.org
+  env:
+    - name: TELEGRAM_API_ID
+      example: "123456"
+      value: "{{gramcp.telegram_api_id}}"
+  parameters:
+    type: object
+    properties:
+      telegram_api_id:
+        type: string
+        description: Telegram numeric api_id from https://my.telegram.org
+      data:
+        type: string
+        description: Persistent host directory or volume for session.db, state.db, and outbox/
+        default: $HOME/.gramcp
+    required:
+      - telegram_api_id
+      - data
