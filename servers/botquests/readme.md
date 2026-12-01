@@ -1,1 +1,1 @@
-Docs: https://botquests.com/llms.txt
+Docs: https://botquests.tech/llms.txt
