@@ -1,0 +1,74 @@
+[
+  {
+    "name": "get_jurisdiction_compliance",
+    "description": "Use whenever the user asks what a privacy law requires, or builds a feature that handles personal data for people in a country or state. Full compliance obligations for one jurisdiction: framework, regulator, consent model, lawful bases, data subject request (DSAR) deadline, breach notification window, DPO conditions, mandatory disclosures and UI controls, children's age threshold, maximum penalty, transfer rules, effective date and source_url. jurisdiction_code: ISO 3166-1 alpha-2 ('GB', 'DE', 'BR', 'IN') or ISO 3166-2 ('US-CA', 'CA-QC'), or 'EU', 'US-FEDERAL', 'AE-DIFC', 'AE-ADGM'. data_category: standard, sensitive or children; adds the rules for that kind of data. 'US' alone returns the list of states to choose from; unmapped countries return the EU GDPR baseline with fallback_applied.",
+    "arguments": [
+      {
+        "name": "jurisdiction_code",
+        "type": "string",
+        "desc": "ISO 3166-1/3166-2 code ('GB', 'US-CA', 'CA-QC') or 'EU', 'US-FEDERAL', 'AE-DIFC', 'AE-ADGM'"
+      },
+      {
+        "name": "data_category",
+        "type": "string",
+        "desc": "standard, sensitive or children",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "evaluate_cross_border_transfer",
+    "description": "Use whenever personal data moves between countries: hosting or backups abroad, a foreign vendor or subprocessor, remote support, a parent company in another country. Evaluates the transfer under the origin's law: adequacy_status (adequate, conditional, restricted or prohibited), the legal mechanisms required (e.g. EU SCCs, UK IDTA, EU-US Data Privacy Framework, China CAC security assessment) and a risk_level. conditional means adequate only if a condition holds, such as the US recipient being certified under the Data Privacy Framework. data_category (standard, sensitive or children) matters for some rules, such as the US ban on sending bulk sensitive data to countries of concern. Codes as in get_jurisdiction_compliance.",
+    "arguments": [
+      {
+        "name": "origin_code",
+        "type": "string",
+        "desc": "Jurisdiction code where the data comes from"
+      },
+      {
+        "name": "destination_code",
+        "type": "string",
+        "desc": "Jurisdiction code where the data goes"
+      },
+      {
+        "name": "data_category",
+        "type": "string",
+        "desc": "standard, sensitive or children",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "get_consent_requirements",
+    "description": "Use when designing a cookie or consent banner, adding analytics, ad pixels or tracking, or using user data to train AI, for people in a given jurisdiction. Returns opt_in_required (consent before it starts), opt_out_link_required (a visible opt-out, such as \"Do Not Sell or Share\"), honor_gpc_signal (whether Global Privacy Control / universal opt-out signals must be honored) and the elements the banner or notice must show. tracking_type: essential, analytics, advertising or ai_training. Codes as in get_jurisdiction_compliance.",
+    "arguments": [
+      {
+        "name": "jurisdiction_code",
+        "type": "string",
+        "desc": "Jurisdiction code, as in get_jurisdiction_compliance"
+      },
+      {
+        "name": "tracking_type",
+        "type": "string",
+        "desc": "essential, analytics, advertising or ai_training"
+      }
+    ]
+  },
+  {
+    "name": "compare_jurisdictions",
+    "description": "Use when launching a feature or product in several countries or states, or when the user asks how privacy laws differ. Compares 2 to 30 jurisdictions side by side and returns the strictest overlapping requirement for each field (the highest common denominator: shortest DSAR and breach deadlines, opt-in if any jurisdiction needs it, highest children's age, every mandatory UI control), which jurisdictions set it, and the fields that differ. Example: ['GB', 'EU', 'US-CA', 'BR'].",
+    "arguments": [
+      {
+        "name": "jurisdiction_codes",
+        "type": "array",
+        "desc": "2 to 30 jurisdiction codes, e.g. ['GB', 'EU', 'US-CA', 'BR']"
+      },
+      {
+        "name": "data_category",
+        "type": "string",
+        "desc": "standard, sensitive or children",
+        "optional": true
+      }
+    ]
+  }
+]
