@@ -4,25 +4,63 @@ type: server
 meta:
   category: storage
   tags:
-    - swarm
-    - decentralized
     - provenance
+    - swarm
+    - verification
+    - ai-agents
+    - decentralized
     - storage
     - web3
 about:
-  title: Swarm Provenance MCP
-  description: MCP server for managing Swarm postage stamps and provenance data storage. Enables AI agents to purchase stamps, upload/download data to the decentralized Swarm network, and manage immutable provenance records.
+  title: Swarm Provenance
+  description: Lets AI agents store, sign, anchor and verify data provenance. Uploads data to the decentralized Swarm network with a SHA-256 fingerprint and an optional notary signature, anchors hashes on Base Sepolia, records transformations and merges as lineage, and verifies records by reference or by storage reference.
   icon: https://avatars.githubusercontent.com/u/38422498?s=200&v=4
 source:
   project: https://github.com/datafund/swarm_provenance_MCP
   branch: main
-  commit: e99747134d0d21d2b6530d16d49a12cb765dd722
+  commit: b4eaca1458a6dfc612c0a3c59a955c8590bdc39d
 config:
-  description: Configure the connection to the Swarm gateway
+  description: Configure the provenance gateway and, optionally, the on-chain tools
+  secrets:
+    - name: swarm-provenance-mcp.provenance_wallet_key
+      env: PROVENANCE_WALLET_KEY
+      example: <PRIVATE_KEY_OF_A_FUNDED_BASE_SEPOLIA_WALLET>
   env:
     - name: SWARM_GATEWAY_URL
       example: https://provenance-gateway.datafund.io
+      value: "{{swarm-provenance-mcp.swarm_gateway_url}}"
+    - name: CHAIN_ENABLED
+      example: "true"
+      value: "{{swarm-provenance-mcp.chain_enabled}}"
+    - name: CHAIN_NAME
+      example: base-sepolia
+      value: "{{swarm-provenance-mcp.chain_name}}"
     - name: DEFAULT_STAMP_DURATION_HOURS
       example: "25"
+      value: "{{swarm-provenance-mcp.default_stamp_duration_hours}}"
     - name: DEFAULT_STAMP_SIZE
       example: small
+      value: "{{swarm-provenance-mcp.default_stamp_size}}"
+  parameters:
+    type: object
+    properties:
+      swarm_gateway_url:
+        type: string
+        description: Provenance gateway URL
+        default: https://provenance-gateway.datafund.io
+      chain_enabled:
+        type: string
+        description: '"true" turns on the 10 on-chain tools (verify, anchor, lineage on Base Sepolia). The read-only ones need no wallet key.'
+        default: "false"
+      chain_name:
+        type: string
+        description: Blockchain network for the on-chain tools (base-sepolia is the testnet with the deployed contract)
+        default: base-sepolia
+      default_stamp_duration_hours:
+        type: string
+        description: Default stamp duration in hours (minimum 24)
+        default: "25"
+      default_stamp_size:
+        type: string
+        description: "Default stamp size: small (~35 KB), medium (~500 MB) or large (~6 GB)"
+        default: small

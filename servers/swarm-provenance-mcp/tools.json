@@ -1,108 +1,315 @@
 [
   {
     "name": "purchase_stamp",
-    "description": "Purchase a new Swarm postage stamp with configurable duration and size.",
+    "description": "Purchase a new Swarm postage stamp. Returns a 64-character hex batch ID. A stamp can be reused for multiple uploads until its capacity or TTL is exhausted. May be ready instantly (pool) or take up to 2 minutes (fresh mint). Use check_stamp_health to confirm readiness.",
     "arguments": [
       {
         "name": "duration_hours",
         "type": "integer",
-        "desc": "Duration in hours, minimum 24 (optional, uses default if not provided)"
+        "desc": "Duration in hours — controls TTL (time-to-live). Minimum 24 hours (default: 25) (optional)"
       },
       {
         "name": "size",
         "type": "string",
-        "desc": "Size preset: small (~35KB), medium (~500MB), large (~6GB) (optional, default: small)"
+        "desc": "Size preset — controls storage capacity. small (~35KB), medium (~500MB), large (~6GB). Capacities are approximate (default: small) (optional)"
       },
       {
         "name": "depth",
         "type": "integer",
-        "desc": "Advanced: explicit depth override 17-22, sent instead of size (optional)"
+        "desc": "Advanced: explicit depth override (17–22). When provided, sent instead of size. Only use if you need a specific depth value. (optional)"
       },
       {
         "name": "label",
         "type": "string",
-        "desc": "Human-readable label for the stamp (optional)"
+        "desc": "Optional human-readable label for easier stamp identification. If omitted, a unique label (mcp-<hex>) is generated so the batch can be found in list_stamps. The result shows it as requested, not as stored: list_stamps shows the label the gateway stored. (optional)"
       }
     ]
   },
   {
     "name": "get_stamp_status",
-    "description": "Get detailed information about a specific stamp including TTL, expiration, and usability.",
+    "description": "Get detailed information about a specific stamp including TTL, expiration time, utilization, and usability status. Use this to check whether a stamp is still valid before calling upload_data.",
     "arguments": [
       {
         "name": "stamp_id",
         "type": "string",
-        "desc": "64-character hex batch ID of the stamp"
+        "desc": "The 64-character hexadecimal batch ID of the stamp (without 0x prefix). Example: a1b2c3d4e5f6789abcdef0123456789abcdef0123456789abcdef0123456789a"
       }
     ]
   },
   {
     "name": "list_stamps",
-    "description": "List all available postage stamps with their details and access mode.",
-    "arguments": []
+    "description": "List postage stamps available on the gateway. Each stamp includes its access mode: shared (public, any gateway user can upload to it), owned (registered to the wallet that paid for it) or pool (gateway inventory). This server sends no wallet, so the gateway refuses its uploads to owned and pool stamps: use a shared stamp. Each stamp's Status says whether this server can upload to it and, if not, why: not usable by this server (pool, owned or another access mode), not usable yet (may still be propagating: poll check_stamp_health, do not buy another), cannot become usable (expired, about to expire, full, invalid depth, unreadable on the node, or not found on the node) or cannot be used because its batch ID is not in the expected format. If the stamp list is unknown or incomplete, do not buy a stamp: follow _next. Also shows expiration."
   },
   {
     "name": "extend_stamp",
-    "description": "Extend an existing stamp's TTL by adding duration.",
+    "description": "Extend an existing stamp's TTL (time-to-live) by adding duration. This extends the expiration date but does NOT increase storage capacity. Changes take up to 2 minutes to propagate through the blockchain.",
     "arguments": [
       {
         "name": "stamp_id",
         "type": "string",
-        "desc": "64-character hex batch ID of the stamp to extend"
+        "desc": "The 64-character hexadecimal batch ID of the stamp to extend (without 0x prefix). Example: a1b2c3d4e5f6789abcdef0123456789abcdef0123456789abcdef0123456789a"
       },
       {
         "name": "duration_hours",
         "type": "integer",
-        "desc": "Additional duration in hours, minimum 24"
+        "desc": "Additional duration in hours to add to the stamp's TTL. Minimum 24 hours."
       }
     ]
   },
   {
     "name": "upload_data",
-    "description": "Upload data to the Swarm network using a valid postage stamp (max 4KB).",
+    "description": "Upload data to the Swarm network using a valid postage stamp. Requires a stamp_id from purchase_stamp — confirm stamp is ready with check_stamp_health before uploading. Max 4KB per upload. Returns a 64-char hex reference hash — pass it to download_data to retrieve the content later.",
     "arguments": [
       {
         "name": "data",
         "type": "string",
-        "desc": "Data content to upload"
+        "desc": "Data content to upload as a string (max 4096 bytes). Can be JSON, text, or any string data. With sign=notary, see sign for the required format."
       },
       {
         "name": "stamp_id",
         "type": "string",
-        "desc": "64-character hex batch ID to use for upload"
+        "desc": "64-character hexadecimal batch ID of the postage stamp (without 0x prefix). Example: a1b2c3d4e5f6789abcdef0123456789abcdef0123456789abcdef0123456789a"
       },
       {
         "name": "content_type",
         "type": "string",
-        "desc": "MIME type of the content (optional, default: application/json)"
+        "desc": "MIME type of the content (e.g., application/json, text/plain, image/png) (optional)"
+      },
+      {
+        "name": "sign",
+        "type": "string",
+        "desc": "Signing method for provenance. Use 'notary' to have the gateway sign the data. The gateway signs the document on upload and refuses the upload if it cannot sign. Not confirmed by this tool: the gateway's answer has no signature details. To check, read the signatures entry of the stored document (download_data returns it) and compare its signer with the address that get_notary_info returns. Call get_notary_info first to check that signing is available. With notary, data must be a JSON object with a top-level \"data\" field, for example {\"data\": {...}, \"signatures\": []}. \"signatures\" is optional and must be an array. The gateway adds its signature to it. sign=notary adds these 400 refusals: INVALID_DOCUMENT_FORMAT when data is not a JSON object with a \"data\" field, or \"signatures\" is not an array; JSON_TOO_DEEP when objects and arrays in the whole document nest deeper than the gateway's limit; NOTARY_NOT_ENABLED or NOTARY_NOT_CONFIGURED when the notary is off. A signing failure inside the gateway returns 500. The stored document is larger than your input, and its content type is always application/json. Omit sign for an unsigned upload. (optional)"
       }
     ]
   },
   {
     "name": "download_data",
-    "description": "Download data from the Swarm network using a reference hash.",
+    "description": "Download data from the Swarm network using a reference hash, retrieved through the gateway's Bee node. The reference can come from upload_data or any other Swarm upload. Returns the decoded content for text/JSON, or size and type metadata for binary data, plus a 'Reference check' line. The content is 'verified' only when it is at most 4096 bytes and its single-chunk Swarm address equals the reference. Otherwise the check says 'not checked' and why: references from upload_data most likely name a /bzz manifest, which this server cannot check; the content is larger than one chunk; or the reference is encrypted. Treat unchecked content as unverified. A not-found result says whether the gateway is connected to the Swarm network — do not re-upload when it is not.",
     "arguments": [
       {
         "name": "reference",
         "type": "string",
-        "desc": "64-character hex Swarm reference hash"
+        "desc": "Swarm reference (without 0x prefix): 64 hexadecimal characters, or 128 for an encrypted reference. Example: b2c3d4e5f6789abcdef0123456789abcdef0123456789abcdef0123456789abc"
       }
     ]
   },
   {
     "name": "check_stamp_health",
-    "description": "Run a health check on a specific stamp for upload readiness diagnostics.",
+    "description": "Run a health check on a specific stamp. Returns whether uploads can proceed, plus any errors (blocking) or warnings (non-blocking) with actionable suggestions. More detailed than get_stamp_status — use this to diagnose why an upload might fail.",
     "arguments": [
       {
         "name": "stamp_id",
         "type": "string",
-        "desc": "64-character hex batch ID of the stamp"
+        "desc": "The 64-character hexadecimal batch ID of the stamp (without 0x prefix)"
       }
     ]
   },
   {
+    "name": "get_wallet_info",
+    "description": "Get the gateway node's wallet address and BZZ balance. Useful for checking if the node has sufficient funds to purchase stamps. Note: this is a debugging/diagnostic tool and may be removed in future versions."
+  },
+  {
+    "name": "get_notary_info",
+    "description": "Check whether the notary signing service is enabled and available on the gateway. When available, uploads can be cryptographically signed for provenance verification."
+  },
+  {
     "name": "health_check",
-    "description": "Check gateway and Swarm network connectivity status.",
-    "arguments": []
+    "description": "Check gateway and Swarm network connectivity status. Returns gateway URL, response time, and connection status. Call this first to verify the gateway is reachable before purchasing stamps or uploading data."
+  },
+  {
+    "name": "chain_balance",
+    "description": "Check the on-chain wallet ETH balance used for provenance anchoring transactions. Returns wallet address, balance, chain info, and actionable funding guidance when balance is low. No parameters required."
+  },
+  {
+    "name": "chain_health",
+    "description": "Test blockchain RPC connectivity for on-chain provenance. Returns connection status, chain name, chain ID, latest block number, RPC response time, and contract address. Does not require a wallet key. Call this to verify chain connectivity before anchoring operations."
+  },
+  {
+    "name": "anchor_hash",
+    "description": "Register a hash on the blockchain, creating an immutable provenance record with owner, timestamp, and data type. Without storage_ref, swarm_hash is usually the Swarm reference from upload_data. With storage_ref, swarm_hash is the content hash (SHA-256 of the data) and storage_ref is the Swarm reference; the two must differ. Costs gas — requires a funded wallet (check with chain_balance). If the hash is already registered to the expected owner (owner, or the wallet), it returns the existing record without error. If another address owns it, the result is an error. With storage_ref, an existing record of the expected owner is a success only when it already links the same storage_ref; otherwise the result is an error. owner and storage_ref can be combined. Do not use this on hashes that will be the new_hash in record_transform — record_transform auto-registers them.",
+    "arguments": [
+      {
+        "name": "swarm_hash",
+        "type": "string",
+        "desc": "64-character hexadecimal hash to anchor on-chain (without 0x prefix). Without storage_ref, usually the Swarm reference from upload_data. With storage_ref, the content hash (SHA-256 of the data); it must differ from storage_ref."
+      },
+      {
+        "name": "data_type",
+        "type": "string",
+        "desc": "Data type/category for the on-chain record (default: 'swarm-provenance'). Must not be empty; at most 64 UTF-8 bytes. (optional)"
+      },
+      {
+        "name": "owner",
+        "type": "string",
+        "desc": "Ethereum address to register as the data owner. If omitted, the wallet address is used. Use this to register data on behalf of another address (requires delegate authorization). Do not pass the wallet's own address (omit owner instead) or the zero address. A mixed-case address must have a valid EIP-55 checksum. (optional)"
+      },
+      {
+        "name": "storage_ref",
+        "type": "string",
+        "desc": "Optional 64-character hex storage reference to link bidirectionally with swarm_hash: the Swarm reference that upload_data returned. Enables reverse lookup via lookup_by_storage_ref. Works with or without owner. Must differ from swarm_hash and must not be all zeros. (optional)"
+      },
+      {
+        "name": "confirm",
+        "type": "boolean",
+        "desc": "Set to true, together with quote_id, to send the transaction. When confirmation is required (mainnet by default) a call without a matching quote sends nothing and returns a quote of the exact action with a quote_id. Get the user's approval before confirming. (optional)"
+      },
+      {
+        "name": "quote_id",
+        "type": "string",
+        "desc": "The quote_id returned by the quote for exactly these arguments. Single use, valid for 10 minutes. (optional)"
+      }
+    ]
+  },
+  {
+    "name": "verify_hash",
+    "description": "Check whether a Swarm reference hash is registered on the blockchain. Returns verified status with basic provenance info (owner, timestamp, data type) if found. Pass expected_owner to fail when the record belongs to another address. Read-only — no gas or wallet key required.",
+    "arguments": [
+      {
+        "name": "swarm_hash",
+        "type": "string",
+        "desc": "64-character hexadecimal Swarm reference hash to verify (without 0x prefix)"
+      },
+      {
+        "name": "expected_owner",
+        "type": "string",
+        "desc": "Optional Ethereum address the record must belong to. If the hash is registered to a different owner, the result is an error that shows both addresses. (optional)"
+      }
+    ]
+  },
+  {
+    "name": "get_provenance",
+    "description": "Retrieve the full on-chain provenance record for a Swarm reference hash. Returns owner, registration timestamp, data type, status, transformations, and accessors. Read-only — no gas or wallet key required.",
+    "arguments": [
+      {
+        "name": "swarm_hash",
+        "type": "string",
+        "desc": "64-character hexadecimal Swarm reference hash to look up (without 0x prefix)"
+      }
+    ]
+  },
+  {
+    "name": "record_transform",
+    "description": "Record a data transformation on-chain, linking the original data to its transformed version. Creates a verifiable lineage trail. The original hash must already be anchored. The new_hash must NOT be previously anchored — record_transform registers it automatically. Optionally restricts access to the original data after transformation. Costs gas.",
+    "arguments": [
+      {
+        "name": "original_hash",
+        "type": "string",
+        "desc": "64-character hex Swarm reference of the original data (must be already anchored)"
+      },
+      {
+        "name": "new_hash",
+        "type": "string",
+        "desc": "64-character hex Swarm reference of the transformed data"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "desc": "Description of the transformation (e.g., 'Anonymized PII', 'Filtered for region EU'). Max 256 characters. (optional)"
+      },
+      {
+        "name": "restrict_original",
+        "type": "boolean",
+        "desc": "If true, set the original data status to RESTRICTED after recording the transformation. Useful when the original contains sensitive data that should no longer be accessed directly. (optional)"
+      },
+      {
+        "name": "confirm",
+        "type": "boolean",
+        "desc": "Set to true, together with quote_id, to send the transaction. When confirmation is required (mainnet by default) a call without a matching quote sends nothing and returns a quote of the exact action with a quote_id. Get the user's approval before confirming. (optional)"
+      },
+      {
+        "name": "quote_id",
+        "type": "string",
+        "desc": "The quote_id returned by the quote for exactly these arguments. Single use, valid for 10 minutes. (optional)"
+      }
+    ]
+  },
+  {
+    "name": "record_merge_transform",
+    "description": "Record an N-to-1 merge transformation on-chain, linking multiple source hashes to a single merged result. All source hashes must be already anchored. The new_hash must NOT be previously anchored — record_merge_transform registers it automatically. Costs gas. Requires contract v2 or later.",
+    "arguments": [
+      {
+        "name": "source_hashes",
+        "type": "array",
+        "desc": "Array of 64-character hex Swarm reference hashes of the source data (2-50 items, all must be already anchored)"
+      },
+      {
+        "name": "new_hash",
+        "type": "string",
+        "desc": "64-character hex Swarm reference of the merged data"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "desc": "Description of the merge transformation (e.g., 'Merged datasets A and B'). Max 256 characters. (optional)"
+      },
+      {
+        "name": "new_data_type",
+        "type": "string",
+        "desc": "Data type for the merged result (default: 'merged'). Must not be empty; at most 64 characters and 64 UTF-8 bytes. (optional)"
+      },
+      {
+        "name": "confirm",
+        "type": "boolean",
+        "desc": "Set to true, together with quote_id, to send the transaction. When confirmation is required (mainnet by default) a call without a matching quote sends nothing and returns a quote of the exact action with a quote_id. Get the user's approval before confirming. (optional)"
+      },
+      {
+        "name": "quote_id",
+        "type": "string",
+        "desc": "The quote_id returned by the quote for exactly these arguments. Single use, valid for 10 minutes. (optional)"
+      }
+    ]
+  },
+  {
+    "name": "get_provenance_chain",
+    "description": "Follow the transformation lineage for a Swarm hash. Walks both directions — from any node it finds parents (originals) and children (derived versions). Can be called on a leaf, middle, or root hash. Each node lists its parent hashes, and each edge is shown as 'parent_hash -> child_hash'. If a node could not be read, max_depth stopped the walk, or the event index could not be built (links then come from per-node queries that cover only recent blocks and no merges), the output starts with an INCOMPLETE banner that names those hashes, gives the reason and ends with a Retry line. Read-only, no gas or wallet key required.",
+    "arguments": [
+      {
+        "name": "swarm_hash",
+        "type": "string",
+        "desc": "64-character hex Swarm reference hash to trace lineage for (without 0x prefix)"
+      },
+      {
+        "name": "max_depth",
+        "type": "integer",
+        "desc": "Maximum depth to traverse (default: 10). Prevents infinite loops in circular references. (optional)"
+      }
+    ]
+  },
+  {
+    "name": "set_storage_ref",
+    "description": "Attach a Swarm storage reference to an existing on-chain record. Set-once: cannot be changed after first write. Owner-only. Use this after record_transform to link the transformed data's storage location. Costs gas.",
+    "arguments": [
+      {
+        "name": "data_hash",
+        "type": "string",
+        "desc": "64-character hex data hash of the existing on-chain record (without 0x prefix)"
+      },
+      {
+        "name": "storage_ref",
+        "type": "string",
+        "desc": "64-character hex storage reference to link (e.g. Swarm reference hash, without 0x prefix)"
+      },
+      {
+        "name": "confirm",
+        "type": "boolean",
+        "desc": "Set to true, together with quote_id, to send the transaction. When confirmation is required (mainnet by default) a call without a matching quote sends nothing and returns a quote of the exact action with a quote_id. Get the user's approval before confirming. (optional)"
+      },
+      {
+        "name": "quote_id",
+        "type": "string",
+        "desc": "The quote_id returned by the quote for exactly these arguments. Single use, valid for 10 minutes. (optional)"
+      }
+    ]
+  },
+  {
+    "name": "lookup_by_storage_ref",
+    "description": "Reverse lookup: find the on-chain provenance record by its Swarm storage reference. Returns the linked data hash and full provenance record if found. Read-only — no gas or wallet key required.",
+    "arguments": [
+      {
+        "name": "storage_ref",
+        "type": "string",
+        "desc": "64-character hex storage reference to look up (e.g. Swarm reference hash, without 0x prefix)"
+      }
+    ]
   }
 ]
