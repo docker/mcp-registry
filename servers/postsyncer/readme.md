@@ -1,1 +1,1 @@
-Docs: https://postsyncer.com/docs
+Docs: https://postsyncer.com/mcp-social-media
