@@ -22,7 +22,7 @@ quote, timestamp or calculation does not guarantee freshness or profit.
 The 22 tools include public pricing/discovery, account usage, sports odds,
 player props and calculation endpoints. Four tools can change state or send
 something: `parlayapi_signup` creates an account, `parlayapi_checkout_link`
-creates a checkout link, `parlayapi_magic_link` sends login email, and
+requests checkout and can return a checkout URL or an email-flow acknowledgement, `parlayapi_magic_link` sends login email, and
 `parlayapi_set_bettable_books` updates account preferences. Approve these actions
 explicitly in your client. Starting the process or listing tools makes no API
 request and performs none of those actions.
