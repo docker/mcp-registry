@@ -1,6 +1,6 @@
 # Mulder
 
-Mulder is a local digital forensics and incident response server. Use it with a trusted MCP client to scan staged evidence, extract records from supported artifacts, and search an on-disk case database. The bundled catalog profile uses stdio and disables the server container's network. The local workflow requires no credentials.
+Mulder is a local digital forensics and incident response server. Use it with a trusted MCP client to scan staged evidence, extract records from supported artifacts, and search an on-disk case database. The catalog entry uses stdio and disables the server container's network. The local workflow requires no credentials.
 
 ## Prepare the directories
 
