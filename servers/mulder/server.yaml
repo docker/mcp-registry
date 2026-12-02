@@ -1,0 +1,38 @@
+name: mulder
+image: ghcr.io/calebevans/mulder-mcp@sha256:bbcc9a72703019e529aa0ce57be1e9579e7ce0112c745d2c88cca05dc9f521f7
+type: server
+longLived: true
+meta:
+  category: security
+  tags:
+    - dfir
+    - forensics
+    - incident-response
+about:
+  title: Mulder
+  description: Inspect staged local forensic evidence and record investigation results in a persistent case database.
+  icon: https://avatars.githubusercontent.com/u/44474682?s=200&v=4
+source:
+  project: https://github.com/calebevans/mulder
+  branch: v1.6.4
+  commit: 17fe23d2fa9cbae000fd17bd950bc8c8818d6031
+  dockerfile: Dockerfile
+run:
+  disableNetwork: true
+  volumes:
+    - "{{mulder.evidence_dir}}:/evidence:ro"
+    - "{{mulder.cases_dir}}:/home/mulder/.mulder/cases:rw"
+config:
+  description: Use separate existing absolute paths on the Docker host. Stage evidence in a dedicated directory without nested mounts or symlinks. The cases directory must be writable by container UID/GID 1000:1000.
+  parameters:
+    type: object
+    properties:
+      evidence_dir:
+        type: string
+        description: Read-only staged evidence directory without nested mounts or symlinks
+      cases_dir:
+        type: string
+        description: Dedicated writable case directory outside the evidence directory
+    required:
+      - evidence_dir
+      - cases_dir
