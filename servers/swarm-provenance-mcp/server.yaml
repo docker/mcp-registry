@@ -1,0 +1,66 @@
+name: swarm-provenance-mcp
+image: mcp/swarm-provenance-mcp
+type: server
+meta:
+  category: storage
+  tags:
+    - provenance
+    - swarm
+    - verification
+    - ai-agents
+    - decentralized
+    - storage
+    - web3
+about:
+  title: Swarm Provenance
+  description: Lets AI agents store, sign, anchor and verify data provenance. Uploads data to the decentralized Swarm network with a SHA-256 fingerprint and an optional notary signature, anchors hashes on Base Sepolia, records transformations and merges as lineage, and verifies records by reference or by storage reference.
+  icon: https://avatars.githubusercontent.com/u/38422498?s=200&v=4
+source:
+  project: https://github.com/datafund/swarm_provenance_MCP
+  branch: main
+  commit: 51e523d998631098b3c7b41f9d5fc918d8bdc82a
+config:
+  description: Configure the provenance gateway and, optionally, the on-chain tools
+  secrets:
+    - name: swarm-provenance-mcp.provenance_wallet_key
+      env: PROVENANCE_WALLET_KEY
+      example: <PRIVATE_KEY_OF_A_FUNDED_BASE_SEPOLIA_WALLET>
+  env:
+    - name: SWARM_GATEWAY_URL
+      example: https://provenance-gateway.datafund.io
+      value: "{{swarm-provenance-mcp.swarm_gateway_url}}"
+    - name: CHAIN_ENABLED
+      example: "true"
+      value: "{{swarm-provenance-mcp.chain_enabled}}"
+    - name: CHAIN_NAME
+      example: base-sepolia
+      value: "{{swarm-provenance-mcp.chain_name}}"
+    - name: DEFAULT_STAMP_DURATION_HOURS
+      example: "25"
+      value: "{{swarm-provenance-mcp.default_stamp_duration_hours}}"
+    - name: DEFAULT_STAMP_SIZE
+      example: small
+      value: "{{swarm-provenance-mcp.default_stamp_size}}"
+  parameters:
+    type: object
+    properties:
+      swarm_gateway_url:
+        type: string
+        description: Provenance gateway URL
+        default: https://provenance-gateway.datafund.io
+      chain_enabled:
+        type: string
+        description: 'Empty (the default): the 5 read-only chain tools (verify, provenance, lineage, lookup, chain health), which need no wallet. "true": also anchoring and recording lineage, which need the wallet key secret. "false": no chain tools.'
+        default: ""
+      chain_name:
+        type: string
+        description: Blockchain network for the on-chain tools (base-sepolia is the testnet with the deployed contract)
+        default: base-sepolia
+      default_stamp_duration_hours:
+        type: string
+        description: Default stamp duration in hours (minimum 24)
+        default: "25"
+      default_stamp_size:
+        type: string
+        description: "Default stamp size: small (~35 KB), medium (~500 MB) or large (~6 GB)"
+        default: small
