@@ -1,1 +1,1 @@
-Docs: https://www.tryfade.ai/download
+Docs: https://www.tryfade.ai/mcp
