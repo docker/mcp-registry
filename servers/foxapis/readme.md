@@ -1,0 +1,1 @@
+https://foxapis.com/mcp/
