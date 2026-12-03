@@ -1,0 +1,1470 @@
+[
+  {
+    "name": "tialink_health",
+    "description": "Cheap probe for the TiaLink bridge and the attached TIA Portal project.",
+    "arguments": []
+  },
+  {
+    "name": "tialink_devices",
+    "description": "Every device of the project with its software container (softwareKind/softwareName) and the device folder or system group it lives in.",
+    "arguments": []
+  },
+  {
+    "name": "tialink_model",
+    "description": "The cheap enumeration route: every block (class FC/FB/OB/DB, number, language, instanceOf), every tag table with its tags, the UDTs, the external sources and the project languages in one call, instead of exporting each…",
+    "arguments": [
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device or CPU name. Defaults to the first PLC (an HMI device returns the HMI inventory)."
+      },
+      {
+        "name": "kinds",
+        "type": "string",
+        "desc": "Comma-separated subset: PLC blocks,tagTables,types,externalSources; HMI screens,screenTemplates,screenPopups…"
+      },
+      {
+        "name": "group",
+        "type": "string",
+        "desc": "Restrict blocks to one Program-blocks group path; \"/\" selects only ungrouped root blocks."
+      },
+      {
+        "name": "comments",
+        "type": "boolean",
+        "desc": "Include tag comment text (off by default: large)."
+      },
+      {
+        "name": "addresses",
+        "type": "boolean",
+        "desc": "Add the per-area %I/%Q/%M/DBn occupancy summary (used ranges, maxBit, appendBit, nextFreeBit)."
+      }
+    ]
+  },
+  {
+    "name": "tialink_languages",
+    "description": "Project language settings (supportedLanguages, activeLanguages, editingLanguage, referenceLanguage, defaultCulture).",
+    "arguments": []
+  },
+  {
+    "name": "tialink_list",
+    "description": "Direct children of one path: folders[] and items[].",
+    "arguments": [
+      {
+        "name": "path",
+        "type": "string",
+        "desc": "Folder path. \"/\" lists the sections; a PLC device exposes /blocks, /tagTables, /types, /externalSources; an H…"
+      },
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device or CPU/HMI name. Optional; omit to use the only/first device."
+      }
+    ]
+  },
+  {
+    "name": "tialink_tree",
+    "description": "Recursive dump of the object tree (blocks, tagTables, types, externalSources with their groups).",
+    "arguments": [
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device or CPU/HMI name. Optional."
+      },
+      {
+        "name": "depth",
+        "type": "number",
+        "desc": "Maximum folder depth. Default 8."
+      },
+      {
+        "name": "group",
+        "type": "string",
+        "desc": "Return only this folder's subtree (with its section), searched recursively across devices, instead of the who…"
+      }
+    ]
+  },
+  {
+    "name": "tialink_meta",
+    "description": "Metadata for one object: for a block its blockClass, number, programmingLanguage, consistent and instanceOf; for a UDT tagTable its consistency.",
+    "arguments": [
+      {
+        "name": "kind",
+        "type": "string",
+        "desc": "Object kind."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Object name."
+      },
+      {
+        "name": "folder",
+        "type": "string",
+        "desc": "Restrict the search to this group/folder (recursive)."
+      },
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device or CPU name. Optional."
+      }
+    ]
+  },
+  {
+    "name": "tialink_interface",
+    "description": "The SimaticML interface sections and members (Input/Output/InOut/Static/Temp/Constant) of one FB/FC/OB/DB.",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Block name."
+      },
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device or CPU name. Optional."
+      },
+      {
+        "name": "folder",
+        "type": "string",
+        "desc": "Restrict the search to this block group (recursive)."
+      }
+    ]
+  },
+  {
+    "name": "tialink_hmi_screen",
+    "description": "Reads one WinCC Unified screen in TiaLink's own JSON: metadata, every item with its geometry (left/top/width/height, centerX/centerY/radius for circles/ellipses, x1/y1/x2/y2 for lines), visible/text, each item's dynamiz…",
+    "arguments": [
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "WinCC Unified HMI device or software name. Optional; the first Unified HMI is used."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Screen name, searched in the root and every screen group."
+      },
+      {
+        "name": "attributes",
+        "type": "boolean",
+        "desc": "Include every readable dynamic attribute per item (colours as #AARRGGBB). Off by default: the payload grows q…"
+      }
+    ]
+  },
+  {
+    "name": "tialink_project",
+    "description": "Reads or writes the open project's properties.",
+    "arguments": [
+      {
+        "name": "simulationDuringBlockCompilation",
+        "type": "boolean",
+        "desc": "Set 'Support simulation during block compilation' (IsSimulationDuringBlockCompilationEnabled). Omit every arg…"
+      },
+      {
+        "name": "virtualPlc",
+        "type": "boolean",
+        "desc": "Set 'Enable S7-1500 blocks in virtual PLC' (IsVirtualPlcDuringBlockCompilationEnabled)."
+      },
+      {
+        "name": "attributes",
+        "type": "object",
+        "desc": "Set arbitrary project attributes (name=value) through POST /project/attributes; takes precedence over the sim…"
+      },
+      {
+        "name": "names",
+        "type": "string",
+        "desc": "Comma-separated attribute names to read through GET /project/attributes (all when omitted)."
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "Validate the attribute values without writing."
+      }
+    ]
+  },
+  {
+    "name": "tialink_technology",
+    "description": "Technology objects (PID_Compact, PID_3Step, TO_* motion axes, counting) are **not blocks**: they live in the PLC's technology-object group, so they never appear in tialink_model, tialink_tree's 'blocks' or a block impor…",
+    "arguments": [
+      {
+        "name": "op",
+        "type": "string",
+        "desc": "What to read: list = the objects, types = the catalogue, available = which types this project can use now (us…"
+      },
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device or CPU name. Optional for op=types: without it the whole catalogue is returned and no project is neede…"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Technology-object name, for op=meta (e.g. PID_Compact_1)."
+      }
+    ]
+  },
+  {
+    "name": "tialink_technology_parameters",
+    "description": "Reads or writes the configuration parameters of a technology object (PID: Config.InputUpperLimit, Input.Period, ...; the names are the 'Name in Openness' column of the PID control manual).",
+    "arguments": [
+      {
+        "name": "op",
+        "type": "string",
+        "desc": "read = list parameters (optionally with values); write = set them."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Technology-object name (required), e.g. PID_Compact_1."
+      },
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device or CPU name. Optional."
+      },
+      {
+        "name": "prefix",
+        "type": "string",
+        "desc": "read: only parameters whose name contains this text (case-insensitive), e.g. Config."
+      },
+      {
+        "name": "values",
+        "type": "boolean",
+        "desc": "read: include each parameter's current value and CLR type (false = names only, `value:null`)."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "desc": "read: maximum number of parameters to return (default 200; 'truncated' says whether more exist)."
+      },
+      {
+        "name": "readOnly",
+        "type": "string",
+        "desc": "read: only (non-)writable parameters, from Openness' metadata (AccessMode of the Value attribute)."
+      },
+      {
+        "name": "set",
+        "type": "object",
+        "desc": "write: parameter name -> value, e.g. {\"Config.InputUpperLimit\": \"3.0\"}."
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "write: resolve, convert and report without writing."
+      }
+    ]
+  },
+  {
+    "name": "tialink_technology_write",
+    "description": "Writes a technology object.",
+    "arguments": [
+      {
+        "name": "op",
+        "type": "string",
+        "desc": "create = new object; rebuild = bring a source object's XML into this PLC; compile = compile one object; delet…"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Object name. Required for create/compile/delete; for rebuild it overrides the name in the XML."
+      },
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device or CPU name. Optional."
+      },
+      {
+        "name": "type",
+        "type": "string",
+        "desc": "create/rebuild: the technology-object type, e.g. PID_Compact (rebuild: overrides the XML's OfSystemLibElement…"
+      },
+      {
+        "name": "version",
+        "type": "string",
+        "desc": "create/rebuild: the type version, e.g. 2.3. Defaults to the documented minimum (create) or the XML's OfSystem…"
+      },
+      {
+        "name": "cpu",
+        "type": "string",
+        "desc": "create: the CPU's MLFB when the device item carries none, e.g. OrderNumber:6ES7 511-1AK02-0AB0."
+      },
+      {
+        "name": "ensure",
+        "type": "boolean",
+        "desc": "create: treat an existing object with the same name, type and version as success (created:false) instead of 4…"
+      },
+      {
+        "name": "probe",
+        "type": "boolean",
+        "desc": "create + dryRun only: create and delete transient objects named <name>__probe to measure which library versio…"
+      },
+      {
+        "name": "preferExportable",
+        "type": "boolean",
+        "desc": "create only: when version is omitted, use the lowest measured version that exports instead of the documented…"
+      },
+      {
+        "name": "xml",
+        "type": "string",
+        "desc": "rebuild: the source object's SimaticML (GET /export?kind=technologyObject), sent as the request body."
+      },
+      {
+        "name": "override",
+        "type": "boolean",
+        "desc": "rebuild: write into an object that already has that name (off: 409)."
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "create/rebuild/delete: validate and report the plan without creating anything."
+      },
+      {
+        "name": "confirm",
+        "type": "boolean",
+        "desc": "delete: required unless dryRun=true."
+      },
+      {
+        "name": "cleanupMcOb",
+        "type": "boolean",
+        "desc": "delete only: also delete MC-Servo (OB91)/MC-Interpolator (OB92) when no motion technology object remains. The…"
+      }
+    ]
+  },
+  {
+    "name": "tialink_import",
+    "description": "Imports SimaticML XML (the root element selects the target: SW.Blocks.*, SW.Tags.*, SW.Types.*, Hmi.*) or SCL/STL/DB/UDT source text.",
+    "arguments": [
+      {
+        "name": "format",
+        "type": "string",
+        "desc": "simaticml imports SimaticML XML (blocks, tag tables, UDTs, classic HMI objects); scl imports SCL/STL/DB/UDT s…"
+      },
+      {
+        "name": "content",
+        "type": "string",
+        "desc": "The document itself: SimaticML XML, or SCL/STL/DB/UDT source text. Passed as the request body verbatim."
+      },
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device or CPU/HMI name. Optional, but pass it in a multi-PLC project: otherwise the first PLC with software i…"
+      },
+      {
+        "name": "folder",
+        "type": "string",
+        "desc": "Target group/folder, searched recursively. SimaticML only."
+      },
+      {
+        "name": "override",
+        "type": "boolean",
+        "desc": "true (default) overwrites an existing object; false fails if the name exists. SimaticML only."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "External-source name for format=scl. Defaults to Source_<timestamp>; uniquified if taken."
+      },
+      {
+        "name": "generate",
+        "type": "boolean",
+        "desc": "format=scl: generate blocks from the source (otherwise only the source object is created)."
+      },
+      {
+        "name": "compile",
+        "type": "boolean",
+        "desc": "Compile the PLC software after the import. The import stays successful even if the compile reports errors."
+      },
+      {
+        "name": "activateLanguages",
+        "type": "boolean",
+        "desc": "SimaticML only: true (default) activates a culture the project supports but has not enabled (e.g. en-US text…"
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "SimaticML only: report create/overwrite per object without importing anything."
+      }
+    ]
+  },
+  {
+    "name": "tialink_export",
+    "description": "Exports one PLC block, UDT or tag table (or a classic HMI object) as SimaticML XML, returned **in the response body** - there is no server-side path parameter, since a remote caller cannot read files on the TiaLink host…",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Object name, searched in the root then all user groups. Not needed for kind=screenGlobalElements/screenOvervi…"
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "desc": "Default block. PLC: block | type (UDT) | tagTable. Classic HMI: screen | hmiTagTable | hmiTag | vbScript | co…"
+      },
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device or CPU/HMI name. Optional; an HMI device selects the HMI object model."
+      },
+      {
+        "name": "folder",
+        "type": "string",
+        "desc": "Restrict to this block/type/tag-table group (recursive)."
+      },
+      {
+        "name": "options",
+        "type": "string",
+        "desc": "Export options."
+      },
+      {
+        "name": "compile",
+        "type": "boolean",
+        "desc": "Compile first. Needed for freshly generated objects, which are otherwise reported as inconsistent (422)."
+      }
+    ]
+  },
+  {
+    "name": "tialink_export_all",
+    "description": "Bulk SimaticML export: every block, UDT and tag table of a device, for offline parsing.",
+    "arguments": [
+      {
+        "name": "dir",
+        "type": "string",
+        "desc": "Directory on the **TiaLink host** (created if missing). It gets blocks/, types/, tagTables/ (one .xml per obj…"
+      },
+      {
+        "name": "archive",
+        "type": "boolean",
+        "desc": "Return the export tree as a ZIP instead of writing dir: the bytes come back as an MCP embedded resource (base…"
+      },
+      {
+        "name": "kinds",
+        "type": "string",
+        "desc": "Comma-separated subset. PLC default block,type,tagTable. HMI: screens,screenTemplates,screenPopups,tagTables…"
+      },
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device or CPU/HMI name. Optional."
+      },
+      {
+        "name": "folder",
+        "type": "string",
+        "desc": "Restrict to this group; a kind that has no such group is skipped rather than failing."
+      },
+      {
+        "name": "excludeGroups",
+        "type": "string",
+        "desc": "Comma-separated group paths to drop from every kind, matched as a path prefix (e.g. LAD). The cheap way to sk…"
+      },
+      {
+        "name": "options",
+        "type": "string",
+        "desc": "Export options."
+      },
+      {
+        "name": "compile",
+        "type": "boolean",
+        "desc": "Compile once first (freshly generated objects are inconsistent otherwise)."
+      },
+      {
+        "name": "overwrite",
+        "type": "boolean",
+        "desc": "Replace files a previous export left in `dir`. Off by default: a non-empty target is refused before anything…"
+      }
+    ]
+  },
+  {
+    "name": "tialink_compile",
+    "description": "Compiles the whole PLC software (all devices must be offline), or a single block with block=<name>, or a device's hardware configuration with hardware=true.",
+    "arguments": [
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device or CPU name. Optional."
+      },
+      {
+        "name": "block",
+        "type": "string",
+        "desc": "Compile only this block through its ICompilable service, so TIA can attribute the messages to the object."
+      },
+      {
+        "name": "folder",
+        "type": "string",
+        "desc": "Restrict a whole-software compile? Optional; only meaningful with device."
+      },
+      {
+        "name": "hardware",
+        "type": "boolean",
+        "desc": "Compile the device's hardware configuration (its CPU's ICompilable service) instead. Takes precedence over bl…"
+      }
+    ]
+  },
+  {
+    "name": "tialink_save",
+    "description": "Saves the open project, persisting imports and hardware changes.",
+    "arguments": []
+  },
+  {
+    "name": "tialink_delete",
+    "description": "Deletes PLC or HMI objects.",
+    "arguments": [
+      {
+        "name": "kind",
+        "type": "string",
+        "desc": "PLC: block | tagTable | type | source | technologyObject (exact or prefix=true; the only way to delete a TO…"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Exact object name, or a prefix when prefix=true."
+      },
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device or CPU/HMI name. Optional."
+      },
+      {
+        "name": "folder",
+        "type": "string",
+        "desc": "Restrict the search to this group/folder (recursive)."
+      },
+      {
+        "name": "prefix",
+        "type": "boolean",
+        "desc": "Treat name as a prefix and delete every match."
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "List the matches without deleting. Do this first."
+      },
+      {
+        "name": "confirm",
+        "type": "boolean",
+        "desc": "Must be true to actually delete (a TiaLink MCP safety gate, not an API parameter). A dry run does not need it."
+      },
+      {
+        "name": "cleanupMcOb",
+        "type": "boolean",
+        "desc": "kind=technologyObject only: also delete MC-Servo (OB91)/MC-Interpolator (OB92) when no motion technology obje…"
+      }
+    ]
+  },
+  {
+    "name": "tialink_hardware",
+    "description": "Read-only physical hardware tree: devices -> rack/slot/module items with order numbers, firmware, I/O addresses, channels, hardware identifiers and network interfaces/IPs.",
+    "arguments": [
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Filter to one device or CPU/HMI name. Omit for every device."
+      },
+      {
+        "name": "depth",
+        "type": "number",
+        "desc": "Maximum device-item levels. Default 8."
+      },
+      {
+        "name": "addresses",
+        "type": "boolean",
+        "desc": "Include ioType/startAddress/length per module."
+      },
+      {
+        "name": "channels",
+        "type": "boolean",
+        "desc": "Include channel bit addresses."
+      },
+      {
+        "name": "hwIds",
+        "type": "boolean",
+        "desc": "Include hardware identifiers (IIDs) - the ids used by /hardware/meta."
+      },
+      {
+        "name": "interfaces",
+        "type": "boolean",
+        "desc": "Include the network interface and node (IP, mask, PN device name)."
+      },
+      {
+        "name": "attrs",
+        "type": "string",
+        "desc": "Comma-separated extra dynamic attribute names to read per item."
+      }
+    ]
+  },
+  {
+    "name": "tialink_hardware_meta",
+    "description": "Every attribute Openness reports for a device item, subnet or IO system, with its access mode and current value.",
+    "arguments": [
+      {
+        "name": "target",
+        "type": "string",
+        "desc": "What to describe."
+      },
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device name. Required for target=item; for target=iosystem you can use device+item of the IO-controller inter…"
+      },
+      {
+        "name": "item",
+        "type": "string",
+        "desc": "Device-item path (from tialink_hardware), unique name, or index. Defaults to the device level for target=item."
+      },
+      {
+        "name": "subnet",
+        "type": "string",
+        "desc": "Subnet name when target=subnet."
+      },
+      {
+        "name": "ioSystem",
+        "type": "string",
+        "desc": "IO system name when target=iosystem."
+      },
+      {
+        "name": "values",
+        "type": "boolean",
+        "desc": "Include the current values."
+      },
+      {
+        "name": "access",
+        "type": "string",
+        "desc": "Only attributes with this access."
+      },
+      {
+        "name": "names",
+        "type": "string",
+        "desc": "Comma-separated attribute names: return only these."
+      },
+      {
+        "name": "all",
+        "type": "boolean",
+        "desc": "Shorthand for compositions+services+actions (the object's self-description)."
+      }
+    ]
+  },
+  {
+    "name": "tialink_hardware_slots",
+    "description": "Free plug locations of a device or device item.",
+    "arguments": [
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device name."
+      },
+      {
+        "name": "item",
+        "type": "string",
+        "desc": "Container device-item path, unique name or index. Omit to target the device's rack/rail, which is what you wa…"
+      }
+    ]
+  },
+  {
+    "name": "tialink_hardware_catalog",
+    "description": "Read-only module catalogue lookup.",
+    "arguments": [
+      {
+        "name": "typeId",
+        "type": "string",
+        "desc": "A partial type identifier with complete /-separated parts: an OrderNumber: part must be the COMPLETE article…"
+      },
+      {
+        "name": "containers",
+        "type": "boolean",
+        "desc": "Instead of resolving a partial id, list the container types (System:Device.*, System:Rack.*) this **full** ty…"
+      }
+    ]
+  },
+  {
+    "name": "tialink_drive",
+    "description": "The drive half of a motion axis.",
+    "arguments": [
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device that owns the drive (e.g. G120_1). Driven by the drive object, not the PLC."
+      },
+      {
+        "name": "item",
+        "type": "string",
+        "desc": "Drive object item inside that device, e.g. Drive_1. GET /api/v1/technology/drive lists candidates[].item."
+      },
+      {
+        "name": "filter",
+        "type": "string",
+        "desc": "op=parameters: p0922, 922 or a text prefix such as p09. A drive has thousands of parameters, so an unfiltered…"
+      },
+      {
+        "name": "values",
+        "type": "boolean",
+        "desc": "op=parameters: read the current value of every returned row (slower)."
+      },
+      {
+        "name": "set",
+        "type": "object",
+        "desc": "op=write: parameter name -> value, e.g. {\"p1300\":\"21\"}."
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "op=write/op=commission: validate and show what would be written without writing."
+      },
+      {
+        "name": "telegram",
+        "type": "string",
+        "desc": "op=commission: the PROFIdrive telegram number the axis needs (e.g. 3)."
+      },
+      {
+        "name": "op",
+        "type": "string",
+        "desc": "meta = telegrams + commissioning values; parameters = the SINAMICS list; write = set them (set map); profile…"
+      },
+      {
+        "name": "encoder",
+        "type": "string",
+        "desc": "op=commission: encoder value in the family table's parameter (families that expose none answer guiOnly). For…"
+      },
+      {
+        "name": "controlMode",
+        "type": "string",
+        "desc": "op=commission: control mode, e.g. 21 (speed control with encoder)."
+      },
+      {
+        "name": "interface",
+        "type": "string",
+        "desc": "op=encoder: Terminal, DSub, DriveCliQ, HTL or SSI."
+      },
+      {
+        "name": "type",
+        "type": "string",
+        "desc": "op=encoder: NoEncoder, Resolver, HTLTTL, SSIProtocoll, SinCos, EnDat, HTL, SSIProtocollAndHTLTTL, SSIProtocol…"
+      },
+      {
+        "name": "absolute",
+        "type": "string",
+        "desc": "op=encoder: Absolute or Incremental."
+      },
+      {
+        "name": "rotary",
+        "type": "string",
+        "desc": "op=encoder: Rotary or Linear."
+      },
+      {
+        "name": "encoderNumber",
+        "type": "number",
+        "desc": "op=encoder: encoder number, 1 or 2 (default 1)."
+      },
+      {
+        "name": "number",
+        "type": "number",
+        "desc": "op=telegram/setTelegram: the telegram number (e.g. 3 or 5; 999 is the freely configurable one)."
+      },
+      {
+        "name": "replace",
+        "type": "boolean",
+        "desc": "op=setTelegram: erase the current main telegram first (destructive, drops its addresses)."
+      },
+      {
+        "name": "confirm",
+        "type": "boolean",
+        "desc": "op=setTelegram: must be true for a real telegram change (it recreates the telegram's addresses and any axis c…"
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "desc": "op=parameters: page size, default 200."
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "desc": "op=parameters: skip this many matches."
+      }
+    ]
+  },
+  {
+    "name": "tialink_hardware_search",
+    "description": "Free-text search of the installed hardware catalogue (TiaPortal.HardwareCatalog.Find) for article numbers (MLFB), type names, firmware versions and both type identifiers.",
+    "arguments": [
+      {
+        "name": "filter",
+        "type": "string",
+        "desc": "Free-text search string. Semantics are stricter than you expect: a case-SENSITIVE literal substring over arti…"
+      },
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Host device name - the RECOMMENDED way to scope the search. Its type identifier is read from the project, so…"
+      },
+      {
+        "name": "item",
+        "type": "string",
+        "desc": "Host device item. Defaults to the device's rack/rail."
+      },
+      {
+        "name": "forTypeId",
+        "type": "string",
+        "desc": "Raw host type identifier. Verified against the project's device items and the catalogue first, and refused wi…"
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "desc": "Maximum entries returned; clamped to 500. Default 100."
+      }
+    ]
+  },
+  {
+    "name": "tialink_networks",
+    "description": "Read-only networking inventory across all devices.",
+    "arguments": [
+      {
+        "name": "kind",
+        "type": "string",
+        "desc": "subnets lists subnets with their nodes and IO systems; iosystems lists every IO/DP master system with its con…"
+      }
+    ]
+  },
+  {
+    "name": "tialink_hardware_plug",
+    "description": "Plugs a new module into a device, or moves/copies an existing one to another slot - the hardware writes that touch the rack.",
+    "arguments": [
+      {
+        "name": "action",
+        "type": "string",
+        "desc": "plug inserts a new module; move/copy relocate an existing one, in the same or another device."
+      },
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Source/owning device or CPU/HMI name."
+      },
+      {
+        "name": "item",
+        "type": "string",
+        "desc": "plug: the container device item (omit for the rack/rail). move/copy: the module to move, required."
+      },
+      {
+        "name": "typeId",
+        "type": "string",
+        "desc": "plug only: the full type identifier from tialink_hardware_catalog."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "plug only: name of the module to create."
+      },
+      {
+        "name": "position",
+        "type": "number",
+        "desc": "Target slot number from tialink_hardware_slots (non-negative integer)."
+      },
+      {
+        "name": "targetDevice",
+        "type": "string",
+        "desc": "move/copy only: destination device. Defaults to the source device."
+      },
+      {
+        "name": "targetItem",
+        "type": "string",
+        "desc": "move/copy only: destination container."
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "Report the CanPlug* verdict and the free slots without changing anything."
+      }
+    ]
+  },
+  {
+    "name": "tialink_hardware_delete",
+    "description": "Deletes a device item (module/submodule) and every child item below it - the inverse of tialink_hardware_plug.",
+    "arguments": [
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device or CPU/HMI name."
+      },
+      {
+        "name": "item",
+        "type": "string",
+        "desc": "The device item to delete (path, unique name, or index). Required: a whole device cannot be deleted here - us…"
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "List removed[] without deleting. Do this first."
+      },
+      {
+        "name": "confirm",
+        "type": "boolean",
+        "desc": "Must be true to actually delete (a TiaLink MCP safety gate, not an API parameter)."
+      }
+    ]
+  },
+  {
+    "name": "tialink_device",
+    "description": "Creates a device (with software when typeId names a CPU, without software when only deviceTypeId is given) or deletes a device **together with its software** - the only way to remove a PLC/HMI program through the hardwa…",
+    "arguments": [
+      {
+        "name": "action",
+        "type": "string",
+        "desc": "create adds a device; delete removes a device and its software."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "create: the new device name (must be free; a collision with any device or group is a 400)."
+      },
+      {
+        "name": "typeId",
+        "type": "string",
+        "desc": "create: a full FIRST-ITEM type identifier (e.g. a CPU order number resolved by tialink_hardware_catalog) - cr…"
+      },
+      {
+        "name": "deviceTypeId",
+        "type": "string",
+        "desc": "create: a bare device type identifier such as System:Device.S71200 - creates the device with NO item: no rack…"
+      },
+      {
+        "name": "itemName",
+        "type": "string",
+        "desc": "create: name of the created first item. Defaults to the TIA name."
+      },
+      {
+        "name": "group",
+        "type": "string",
+        "desc": "create: device folder path (A/B)."
+      },
+      {
+        "name": "createGroup",
+        "type": "boolean",
+        "desc": "create: create missing folder(s) instead of failing with 404."
+      },
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "delete: the device to delete."
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "Report what would happen without changing anything. create resolves the type identifier through the catalogue…"
+      },
+      {
+        "name": "confirm",
+        "type": "boolean",
+        "desc": "delete: must be true to actually delete (the API also requires it)."
+      }
+    ]
+  },
+  {
+    "name": "tialink_device_group",
+    "description": "Manages device folders.",
+    "arguments": [
+      {
+        "name": "action",
+        "type": "string",
+        "desc": "create adds a device folder; delete removes an EMPTY one (no devices, no sub-folders)."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "create: the new folder name (must be free among its siblings)."
+      },
+      {
+        "name": "parent",
+        "type": "string",
+        "desc": "create: parent folder path (A/B); created if missing."
+      },
+      {
+        "name": "group",
+        "type": "string",
+        "desc": "delete: the folder path to remove, e.g. A/B."
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "Validate (create) or report what would be removed (delete) without changing anything."
+      },
+      {
+        "name": "confirm",
+        "type": "boolean",
+        "desc": "delete: must be true to actually delete (the API requires it too)."
+      }
+    ]
+  },
+  {
+    "name": "tialink_hardware_attributes",
+    "description": "Writes attributes on a device, device item, node, IO controller/connector, address or subnet.",
+    "arguments": [
+      {
+        "name": "attributes",
+        "type": "object",
+        "desc": "The attributes to write, as name/value pairs. Names must be discovered with tialink_hardware_meta first - a w…"
+      },
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device or CPU/HMI name. Required except for target=subnet."
+      },
+      {
+        "name": "item",
+        "type": "string",
+        "desc": "Device-item path for target=item/iocontroller/ioconnector; the interface item for a node."
+      },
+      {
+        "name": "target",
+        "type": "string",
+        "desc": "What the attributes are written on."
+      },
+      {
+        "name": "subnet",
+        "type": "string",
+        "desc": "Subnet name when target=subnet."
+      },
+      {
+        "name": "ioSystem",
+        "type": "string",
+        "desc": "IO system name when target=iosystem."
+      },
+      {
+        "name": "strict",
+        "type": "boolean",
+        "desc": "Roll back the whole write if any single attribute fails."
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "Resolve and coerce the values without writing them."
+      }
+    ]
+  },
+  {
+    "name": "tialink_network_edit",
+    "description": "Networking writes: create a subnet; connect or disconnect a device interface node; delete a subnet; create an IO (DP master) system on an IO-controller interface; connect or disconnect an IO-device interface; delete an…",
+    "arguments": [
+      {
+        "name": "action",
+        "type": "string",
+        "desc": "Which networking write to perform."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Subnet (or IO-system) name. create: the new name. delete: the name to delete."
+      },
+      {
+        "name": "typeId",
+        "type": "string",
+        "desc": "subnet-create: the subnet type id. Defaults to System:Subnet.Ethernet."
+      },
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "Device or CPU/HMI name, for the *-connect/*-disconnect and the create actions. Optionally combined with item…"
+      },
+      {
+        "name": "item",
+        "type": "string",
+        "desc": "The interface device item (path, unique name or index). Required for connect/disconnect, and for iosystem-cre…"
+      },
+      {
+        "name": "subnet",
+        "type": "string",
+        "desc": "subnet-connect: the subnet to connect to, created on demand."
+      },
+      {
+        "name": "ioSystem",
+        "type": "string",
+        "desc": "iosystem-connect: the existing IO system to connect the IO-device interface to."
+      },
+      {
+        "name": "address",
+        "type": "string",
+        "desc": "subnet-connect: IP address to set in the same transaction."
+      },
+      {
+        "name": "subnetMask",
+        "type": "string",
+        "desc": "subnet-connect: subnet mask to set in the same transaction."
+      },
+      {
+        "name": "pnDeviceName",
+        "type": "string",
+        "desc": "subnet-connect: PROFINET device name to set in the same transaction. The bridge clears PnDeviceNameAutoGenera…"
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "Report what would happen without changing anything."
+      },
+      {
+        "name": "confirm",
+        "type": "boolean",
+        "desc": "subnet-delete/iosystem-delete: must be true to actually delete (a TiaLink MCP safety gate)."
+      }
+    ]
+  },
+  {
+    "name": "tialink_sim_read",
+    "description": "Reads from a simulated PLC.",
+    "arguments": [
+      {
+        "name": "op",
+        "type": "string",
+        "desc": "What to read."
+      },
+      {
+        "name": "params",
+        "type": "object",
+        "desc": "Query parameters for the chosen op, passed through: instance (id or name; defaults to the only/last instance)…"
+      }
+    ]
+  },
+  {
+    "name": "tialink_sim_write",
+    "description": "Drives a simulated PLC.",
+    "arguments": [
+      {
+        "name": "op",
+        "type": "string",
+        "desc": "Which simulated-PLC operation to perform."
+      },
+      {
+        "name": "params",
+        "type": "object",
+        "desc": "Query parameters for the chosen op, passed through. control: action=poweron|run|stop, time. create-instance…"
+      }
+    ]
+  },
+  {
+    "name": "tialink_lad_spec",
+    "description": "The LAD-IR specification this bridge is pinned to: the emission contract, the normative grammar, the object/SCL/mixed-block rules and the JSON Schemas.",
+    "arguments": [
+      {
+        "name": "document",
+        "type": "string",
+        "desc": "Document id. Read `contract` first: it is the exact JSON an LLM must emit, and its section 7 is the closed in…"
+      },
+      {
+        "name": "section",
+        "type": "string",
+        "desc": "One section id, or a comma list (`7`, `9,11`, `appendix`). Use it: the contract is 95 KB (~25k tokens) whole…"
+      },
+      {
+        "name": "schema",
+        "type": "string",
+        "desc": "Return a JSON Schema instead of a document (client-side self-check)."
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "desc": "text (markdown, default) or json (one object with the text plus its hash)."
+      }
+    ]
+  },
+  {
+    "name": "tialink_lad_catalog",
+    "description": "The closed LAD-IR instruction vocabulary: one row per instruction with its catalog key, its exact SimaticML part name, its category, its flow pins (where rung power enters/leaves) and its data pins.",
+    "arguments": [
+      {
+        "name": "names",
+        "type": "string",
+        "desc": "Comma-separated catalog keys or FlgNet part names, e.g. `TON,TOF,Contact,Coil`. Use this after reading the co…"
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Substring filter over key, part name and category (e.g. `timer`, `move`)."
+      },
+      {
+        "name": "group",
+        "type": "string",
+        "desc": "Comma-separated category filter (e.g. `Timer_operations`); categories are listed in every response."
+      },
+      {
+        "name": "detail",
+        "type": "boolean",
+        "desc": "true also returns pins, template-value rules and the shared template notes; false (default) returns the compa…"
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "desc": "Maximum rows per response (default 50, max 500). `total` tells you how many matched."
+      }
+    ]
+  },
+  {
+    "name": "tialink_lad_examples",
+    "description": "Worked LAD-IR documents (and, for the canonical ones, the SimaticML the generator produces from them).",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Example name, e.g. latch-fc, motor-starter, oven-pid, main-ob. Omit it for the index (14 examples: IR JSON, p…"
+      },
+      {
+        "name": "roles",
+        "type": "string",
+        "desc": "Comma-separated file roles to include: ir, xml (expected SimaticML), manifest (a bundle.json deliverable). De…"
+      }
+    ]
+  },
+  {
+    "name": "tialink_context_status",
+    "description": "Whether a PLC knowledge graph of the project is indexed, and what it covers.",
+    "arguments": []
+  },
+  {
+    "name": "tialink_context_index",
+    "description": "Build (or rebuild) the PLC knowledge graph of the project: blocks, data blocks, UDTs, tag tables, tags, interfaces, networks, SCL statements and LAD contacts/coils/boxes, plus the calls / instantiates / type_of / reads…",
+    "arguments": [
+      {
+        "name": "device",
+        "type": "string",
+        "desc": "PLC device (or CPU software) name to index. REQUIRED when the project has more than one PLC: the candidates a…"
+      },
+      {
+        "name": "dir",
+        "type": "string",
+        "desc": "Index an EXISTING SimaticML export directory instead of exporting the attached project (no TIA Portal needed)…"
+      },
+      {
+        "name": "kinds",
+        "type": "string",
+        "desc": "What to export/index, comma separated: block, type, tagTable (plurals and 'udts' are accepted). Default: all…"
+      },
+      {
+        "name": "folder",
+        "type": "string",
+        "desc": "Restrict a LIVE export to one project folder: the group name (LAD), the `/tree` path shape (/blocks/LAD, /tag…"
+      },
+      {
+        "name": "options",
+        "type": "string",
+        "desc": "Openness export options, forwarded verbatim and echoed in the response. Keep the default: `none` omits the in…"
+      },
+      {
+        "name": "compile",
+        "type": "boolean",
+        "desc": "Compile before exporting (default false; slow). The compile summary is echoed in `compile:{state,errorCount,w…"
+      },
+      {
+        "name": "allowEmpty",
+        "type": "boolean",
+        "desc": "Commit a graph with no nodes. Default false: an empty result is refused with CONTEXT_INDEX_EMPTY and the prev…"
+      },
+      {
+        "name": "exportDir",
+        "type": "string",
+        "desc": "Server-side directory to export into. Default: %ProgramData%\\TiaLink\\context\\export\\<project>-<device>."
+      }
+    ]
+  },
+  {
+    "name": "tialink_context_summary",
+    "description": "The agent's entry point into the project: hardware (CPU type/order number when the project is attached), the block inventory (kind, language, signature, comment, network count), UDTs, tag tables, per-kind node/edge coun…",
+    "arguments": [
+      {
+        "name": "limit",
+        "type": "number",
+        "desc": "Maximum blocks to list (default 200)."
+      }
+    ]
+  },
+  {
+    "name": "tialink_context_search",
+    "description": "Fuzzy symbol search over the indexed graph, widening in stages: exact name / qualified name, then prefix, then token prefix (\"PosNow\" finds PosNow_Y), then phrase (dotted names and zh-CN comments), then substring. `stra…",
+    "arguments": [
+      {
+        "name": "q",
+        "type": "string",
+        "desc": "Symbol text: a name (A1_COMM), a qualified name (FC::A1_COMM, Main::N1::S3, IO.EHC1_IN) or a word from a comm…"
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "desc": "Restrict to one node kind."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "desc": "Maximum matches (default 20, max 200)."
+      }
+    ]
+  },
+  {
+    "name": "tialink_context_node",
+    "description": "One node: kind, qualified name, export file and line, signature, comment, kind-specific metadata (datatype/address for tags, section+datatype for members, params for instructions) and, with `members=true`, its interface…",
+    "arguments": [
+      {
+        "name": "symbol",
+        "type": "string",
+        "desc": "Symbol or qualified name. Either `symbol` or `id` is required."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Node id from a previous search/edges result (preferred when you have one: it is unambiguous)."
+      },
+      {
+        "name": "members",
+        "type": "boolean",
+        "desc": "Also return the `contains` member tree below the node (blocks, DBs and UDTs). Default false."
+      },
+      {
+        "name": "memberLimit",
+        "type": "number",
+        "desc": "Maximum members to return (default 200)."
+      }
+    ]
+  },
+  {
+    "name": "tialink_context_edges",
+    "description": "The edges around a symbol - the question this graph exists for.",
+    "arguments": [
+      {
+        "name": "symbol",
+        "type": "string",
+        "desc": "Symbol or qualified name (the edge endpoint you know). Either `symbol` or `id`."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Node id (preferred when known)."
+      },
+      {
+        "name": "direction",
+        "type": "string",
+        "desc": "incoming = who uses this (callers, readers, writers); outgoing = what it uses. Default both."
+      },
+      {
+        "name": "kinds",
+        "type": "string",
+        "desc": "Comma-separated edge kinds: contains,calls,instantiates,type_of,references,reads,writes,flows. Default all."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "desc": "Maximum edges (default 200)."
+      }
+    ]
+  },
+  {
+    "name": "tialink_context_block",
+    "description": "Everything an agent needs before rewriting one block, in one call: the block header (kind, language, number, comment), its interface sections with members (depth, datatype, UDT links), each network (title/comment, langu…",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Block name or qualified name, e.g. A1_COMM, FC::A1_COMM, GlobalDB::MB_CLIENT_BC_DB. Required."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Block node id (alternative to `name`)."
+      },
+      {
+        "name": "networkLimit",
+        "type": "number",
+        "desc": "Maximum networks whose body is included (default 50)."
+      },
+      {
+        "name": "targetLimit",
+        "type": "number",
+        "desc": "Maximum entries per calls/reads/writes list (default 200)."
+      }
+    ]
+  },
+  {
+    "name": "tialink_context_unresolved",
+    "description": "References the resolver could not tie to a node: a name read/written by a statement, LAD part or instruction that no block, tag, DB or UDT in the export defines.",
+    "arguments": [
+      {
+        "name": "status",
+        "type": "string",
+        "desc": "pending = may resolve once more files are indexed; external = a bare X_DB that no project file can define."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "desc": "Maximum entries (default 200)."
+      }
+    ]
+  },
+  {
+    "name": "tialink_context_impact",
+    "description": "Reverse reachability: if this symbol changes, which objects are affected - callers of the block, networks that read/write the tag or DB member, blocks that instantiate the FB.",
+    "arguments": [
+      {
+        "name": "symbol",
+        "type": "string",
+        "desc": "Symbol or qualified name. Either `symbol` or `id`."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Node id."
+      },
+      {
+        "name": "depth",
+        "type": "number",
+        "desc": "How many reverse hops to walk (default 3, max 20)."
+      },
+      {
+        "name": "kinds",
+        "type": "string",
+        "desc": "Edge kinds to follow, default calls,reads,writes,references,instantiates,type_of."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "desc": "Maximum hits (default 200)."
+      }
+    ]
+  },
+  {
+    "name": "tialink_context_clear",
+    "description": "Delete the indexed graph AND every cached snapshot (`context/*.json`), so the next query answers CONTEXT_NOT_INDEXED instead of answering from a graph built from the wrong dir/device/folder.",
+    "arguments": [
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "Report what would be dropped without dropping it."
+      },
+      {
+        "name": "purgeExports",
+        "type": "boolean",
+        "desc": "Also delete the cached export directories (`context/export/*`)."
+      },
+      {
+        "name": "confirm",
+        "type": "boolean",
+        "desc": "Required to actually delete the graph."
+      }
+    ]
+  },
+  {
+    "name": "tialink_request",
+    "description": "Escape hatch: call any TiaLink /api/v1 endpoint directly.",
+    "arguments": [
+      {
+        "name": "path",
+        "type": "string",
+        "desc": "API path, with or without the /api/v1 prefix, e.g. \"/hardware\" or \"/api/v1/hardware\". Required."
+      },
+      {
+        "name": "method",
+        "type": "string",
+        "desc": "HTTP method. Default GET."
+      },
+      {
+        "name": "query",
+        "type": "object",
+        "desc": "Query parameters as a JSON object. Values are stringified (true/false, invariant numbers) and UTF-8 encoded f…"
+      },
+      {
+        "name": "body",
+        "type": "string",
+        "desc": "Request body: a string is sent verbatim (SimaticML XML, SCL, JSON), an object or array is serialized to JSON."
+      }
+    ]
+  }
+]
