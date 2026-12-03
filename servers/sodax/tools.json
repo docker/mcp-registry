@@ -12,13 +12,24 @@
     ]
   },
   {
+    "name": "sodax_check_chain_support",
+    "description": "Check whether SODAX supports a specific blockchain, given its name, ticker, chain key or EVM chain id (e.g. 'Hedera', 'HBAR', 'hedera', 'Base', 'Arbitrum', '8453'). Use this to answer 'does SODAX support X?' questions authoritatively instead of guessing \u2014 it resolves the name to a chain key and confirms against the live network registry.",
+    "arguments": [
+      {
+        "name": "chain",
+        "type": "string",
+        "desc": "Chain name, ticker, key or EVM chain id \u2014 e.g. 'Hedera', 'HBAR', 'hedera', 'Robinhood', '0x2105.base', '8453'"
+      }
+    ]
+  },
+  {
     "name": "sodax_get_swap_tokens",
     "description": "Get available tokens for swapping on SODAX, optionally filtered by chain",
     "arguments": [
       {
         "name": "chainId",
         "type": "string",
-        "desc": "Filter tokens by spoke chain ID. Use the formal chain ID (e.g., '0x2105.base', 'ethereum', 'sonic', '0x1.icon', '0xa.optimism'). Call sodax_get_supported_chains for the full list.",
+        "desc": "Filter tokens by spoke chain key, name or EVM chain id (e.g. 'sonic', '0x2105.base', 'Base', '8453'). Call sodax_get_supported_chains for the full, live list.",
         "optional": true
       },
       {
@@ -270,12 +281,6 @@
     "description": "List all assets available for lending and borrowing in the SODAX money market",
     "arguments": [
       {
-        "name": "chainId",
-        "type": "string",
-        "desc": "Filter by chain ID",
-        "optional": true
-      },
-      {
         "name": "format",
         "type": "string",
         "desc": "Response format: 'json' for raw data or 'markdown' for formatted text",
@@ -373,7 +378,7 @@
       {
         "name": "chainId",
         "type": "string",
-        "desc": "Filter by source spoke chain ID. Use the formal chain ID (e.g., '0x2105.base', 'ethereum', 'sonic'). Call sodax_get_supported_chains for the full list.",
+        "desc": "Filter by source spoke chain key, name or EVM chain id (e.g. 'sonic', 'ethereum', 'Base', '8453'). Call sodax_get_supported_chains for the full, live list.",
         "optional": true
       },
       {
@@ -391,7 +396,7 @@
       {
         "name": "chainId",
         "type": "string",
-        "desc": "Filter by chain ID",
+        "desc": "Filter by chain key, name or EVM chain id (e.g. 'sonic', 'Base', '8453')",
         "optional": true
       },
       {
@@ -451,7 +456,7 @@
       {
         "name": "chainId",
         "type": "string",
-        "desc": "Chain ID where the pool is deployed (e.g., 'sonic')"
+        "desc": "Numeric chain id where the pool is deployed (e.g. '146' for Sonic)"
       },
       {
         "name": "poolId",
@@ -669,7 +674,7 @@
   },
   {
     "name": "sodax_refresh_cache",
-    "description": "Clear both the backend API cache and the solver oracle cache to force fresh fetches on next requests. Reports the number of entries cleared per cache."
+    "description": "Clear both the backend API cache and the solver oracle cache to force fresh fetches on next requests. Reports the number of entries cleared per cache. At most once a minute across the server."
   },
   {
     "name": "sodax_get_solver_oracle",
@@ -795,8 +800,7 @@
       {
         "name": "connSn",
         "type": "string",
-        "desc": "REQUIRED: Connection serial number identifying the packet within the tx. Accepts string or number (numeric values are coerced \u2014 convenient for piping back a previously-fetched packet's `conn_sn` field).",
-        "optional": true
+        "desc": "REQUIRED: Connection serial number identifying the packet within the tx, a non-negative integer as a decimal string (e.g. '7'; pass a fetched packet's `conn_sn` as a string)."
       },
       {
         "name": "format",
@@ -817,5 +821,27 @@
   {
     "name": "docs_list_tools",
     "description": "List all SDK documentation tools with parameters. Essential for discovering what's available."
+  },
+  {
+    "name": "docs_search_sodax_docs",
+    "description": "[SDK Docs] Search across the SODAX Docs knowledge base to find relevant information, code examples, API references, and guides. Use this tool when you need to answer questions about SODAX Docs, find specific documentation, understand how features work, or locate implementation details. The search returns contextual content with titles and direct links to the documentation pages. If you need the full content of a specific page, use the query_docs_filesystem tool to `head` or `cat` the page path (append `.mdx` to the path returned from search \u2014 e.g. a result at `/some/page` is read with `head -200 /some/page.mdx`).",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Search query"
+      }
+    ]
+  },
+  {
+    "name": "docs_query_docs_filesystem_sodax_docs",
+    "description": "[SDK Docs] Run a read-only shell-like query against a virtualized, in-memory filesystem rooted at `/` that contains ONLY the SODAX Docs documentation pages. This is NOT a shell on any real machine \u2014 nothing runs on the user's computer, the server host, or any network. The filesystem is a sandbox backed by documentation chunks.\n\nThis is how you read documentation pages: there is no separate \"get page\" tool. To read a page, pass its `.mdx` path to `head` or `cat` \u2014 a page at the URL path `/some/page` lives at `/some/page.mdx`. To search the docs with exact keyword or regex matches, use `rg`. To understand the docs structure, use `tree` or `ls`.\n\n**Paths are specific to this site \u2014 never guess them.** Discover real paths with `tree / -L 2`, `ls /`, or the search tool before reading. If a path does not exist, that only means the guess was wrong; it does NOT mean the topic is undocumented \u2014 use `rg -il \"keyword\" /` to find where it is covered.\n\n**Workflow:** Start with the search tool for broad or conceptual queries like \"how to authenticate\" or \"rate limiting\". Use this tool when you need exact keyword/regex matching, structural exploration, or to read the full content of a specific page by path.\n\nSupported commands: rg (ripgrep), grep, find, tree, ls, cat, head, tail, stat, wc, sort, uniq, cut, sed, jq, plus basic text utilities. No writes, no network, no process control. Run `--help` on any command for usage.\n\nEach call is STATELESS: the working directory always resets to `/` and no shell variables, aliases, or history carry over between calls. If you need to operate in a subdirectory, chain commands in one call with `&&` or pass absolute paths (e.g., `cd /some-directory && ls` or `ls /some-directory`). Do NOT assume that `cd` in one call affects the next call.\n\nExamples (replace the placeholder paths with real ones from `tree` or search):\n- `tree / -L 2` \u2014 see the top-level directory layout\n- `rg -il \"rate limit\" /` \u2014 find all files mentioning \"rate limit\"\n- `rg -C 3 \"apiKey\" /some-directory/` \u2014 show matches with 3 lines of context around each hit\n- `head -80 /some/page.mdx` \u2014 read the top 80 lines of a specific page\n- `head -80 /page-one.mdx /page-two.mdx /section/page-three.mdx` \u2014 read multiple pages in one call\n- `cat /some/page.mdx` \u2014 read a full page when you need everything\n\nOutput is truncated to 30KB per call. Prefer targeted `rg -C` or `head -N` over broad `cat` on large files. To read only the relevant sections of a large file, use `rg -C 3 \"pattern\" /path/file.mdx`. Batch multiple file reads into a single `head` or `cat` call whenever possible.\n\nWhen referencing pages in your response to the user, convert filesystem paths to URL paths by removing the `.mdx` extension. For example, `/some/page.mdx` becomes `/some/page`.",
+    "arguments": [
+      {
+        "name": "command",
+        "type": "string",
+        "desc": "A shell command to run against the virtualized documentation filesystem (e.g., `rg -il \"keyword\" /`, `tree / -L 2`, `head -80 /path/file.mdx`)."
+      }
+    ]
   }
 ]
