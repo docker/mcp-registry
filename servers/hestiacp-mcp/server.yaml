@@ -1,0 +1,54 @@
+name: hestiacp-mcp
+image: mcp/hestiacp-mcp
+type: server
+meta:
+  category: devops
+  tags:
+    - hestiacp
+    - linux
+    - sysadmin
+    - hosting
+    - devops
+about:
+  title: HestiaCP
+  description: Fail-closed TypeScript MCP server for HestiaCP and Linux host administration over OpenSSH or REST API.
+  icon: https://avatars.githubusercontent.com/u/361515193?s=200&v=4
+source:
+  project: https://github.com/webxtekstudio/hestiacp-mcp
+  branch: main
+  commit: e95a068e1905f10a3d91df0ba830cfb723cbf7e9
+config:
+  description: Configure the connection to your HestiaCP server using the REST API or OpenSSH.
+  secrets:
+    - name: hestiacp-mcp.access_key
+      env: HESTIACP_ACCESS_KEY
+      example: <HESTIACP_ACCESS_KEY>
+    - name: hestiacp-mcp.secret_key
+      env: HESTIACP_SECRET_KEY
+      example: <HESTIACP_SECRET_KEY>
+  env:
+    - name: HESTIACP_TRANSPORT
+      example: api
+      value: "{{hestiacp-mcp.transport}}"
+    - name: HESTIACP_API_URL
+      example: https://hestia.example.com:8083/api/
+      value: "{{hestiacp-mcp.api_url}}"
+    - name: HESTIACP_TOOLSETS
+      example: ops
+      value: "{{hestiacp-mcp.toolsets}}"
+  parameters:
+    type: object
+    properties:
+      transport:
+        type: string
+        description: Transport mode ('api' for HestiaCP REST API or 'ssh' for OpenSSH)
+        default: api
+      api_url:
+        type: string
+        description: HestiaCP REST API base URL (https://host:8083/api/)
+      toolsets:
+        type: string
+        description: Context budget preset ('ops', 'minimal', 'dynamic', or 'all')
+        default: ops
+    required:
+      - api_url
