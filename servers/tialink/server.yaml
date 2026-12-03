@@ -1,0 +1,56 @@
+name: tialink
+image: mcp/tialink
+type: server
+meta:
+  category: devops
+  tags:
+    - tia-portal
+    - siemens
+    - plc
+    - scl
+    - openness
+    - industrial-automation
+    - plcsim
+    - simulation
+about:
+  title: TiaLink — TIA Portal MCP gateway
+  description: |+
+    Operate a live Siemens TIA Portal project from any MCP client: read the device and
+    hardware tree, import SimaticML or SCL blocks, compile, export, and drive an
+    S7-PLCSIM Advanced instance — then read the project back to verify the change.
+
+    This image is the MIT-licensed **stdio↔HTTP adapter, not the product**. It is a few
+    hundred lines of dependency-free Node.js that forwards MCP JSON-RPC to a TiaLink
+    gateway over Streamable HTTP. The gateway is a separate, licensed Windows
+    application that must run on the same machine as TIA Portal (V17–V21); it is what
+    actually holds the Openness connection, so without it every tool call fails — by
+    design, and with a readable error.
+
+    Point `gateway_url` at that gateway's `/mcp` endpoint. From a container on Docker
+    Desktop use `http://host.docker.internal:8080/mcp`; on Linux add
+    `--add-host=host.docker.internal:host-gateway`. Nothing leaves your network:
+    TiaLink makes no cloud calls and the project file is never uploaded.
+  icon: https://raw.githubusercontent.com/tia-forge/tialink/main/docs/tialink-logo-400.png
+source:
+  project: https://github.com/tia-forge/tialink
+  branch: main
+  commit: 5fb46ad70c7517dbb3e339c70e2a739941b4b9bc
+config:
+  description: Point the adapter at a licensed, running TiaLink gateway (the Windows app on the TIA Portal machine).
+  env:
+    - name: TIALINK_URL
+      example: http://host.docker.internal:8080/mcp
+      value: "{{tialink.gateway_url}}"
+  secrets:
+    - name: tialink.token
+      env: TIALINK_TOKEN
+      example: <gateway bearer token, if the gateway was configured with one>
+      required: false
+  parameters:
+    type: object
+    properties:
+      gateway_url:
+        description: TiaLink gateway MCP endpoint including /mcp, e.g. http://192.168.1.78:8080/mcp
+        type: string
+    required:
+      - gateway_url
