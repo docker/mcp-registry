@@ -1,12 +1,35 @@
 [
   {
+    "name": "search_privacy_rules",
+    "description": "Use first for a quick, exact answer to a deadline or threshold question, or to find the rule ID to cite: \"GDPR breach notification deadline\", \"California DSAR\", \"PRIVACY:BR:CHILDREN\". Name the jurisdiction by code (GB, US-CA), law (GDPR, CCPA, LGPD, PIPL, DPDP) or name (Germany), and optionally the rule: DSAR (deadline to answer an access request), BREACH_NOTIFY (deadline to report a breach), CONSENT (opt-in, opt-out or notice), CHILDREN (consent age), SENSITIVE (consent for sensitive data), GPC (whether Global Privacy Control must be honored) or TRANSFER. Returns up to limit (default 3, at most 50) matches, each with id (PRIVACY:<code>:<RULE>), title, score, value and unit, and total, the number of rules that matched: when total is larger than the number returned and the user wants them all (a jurisdiction has 7 rules), call again with limit set to total. A deadline's value and unit are the ones the law states (72 hours, 30 days, 3 business days, 2 months): repeat them as returned and never convert one unit into another. A null value means the law sets no fixed number. value is the headline number only: each rule also has a note with its conditions, exceptions and who must be told by when. Pass detail=true to add note, source_url and last_verified to each match, and do so before you give the user a deadline to act on; call get_jurisdiction_compliance with the id for the whole record. fallback: true means no jurisdiction was recognized, or it has no record, and the values are the EU GDPR baseline, not local law. Returns exact canonical IDs from the local verified registry. NEVER modify, abbreviate, reformat, or infer IDs not present in the 'id' field. Always cite the exact 'id' string verbatim.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "A jurisdiction by code ('GB', 'US-CA'), law ('GDPR', 'CCPA') or name ('Germany'), and optionally a rule, e.g. 'GDPR breach notification deadline'; or a rule ID such as 'PRIVACY:BR:CHILDREN'"
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Maximum number of matches, 1 to 50 (default 3)",
+        "optional": true
+      },
+      {
+        "name": "detail",
+        "type": "boolean",
+        "desc": "true adds note, source_url and last_verified to each match",
+        "optional": true
+      }
+    ]
+  },
+  {
     "name": "get_jurisdiction_compliance",
-    "description": "Use whenever the user asks what a privacy law requires, or builds a feature that handles personal data for people in a country or state. Full compliance obligations for one jurisdiction: framework, regulator, consent model, lawful bases, data subject request (DSAR) deadline, breach notification window, DPO conditions, mandatory disclosures and UI controls, children's age threshold, maximum penalty, transfer rules, effective date and source_url. jurisdiction_code: ISO 3166-1 alpha-2 ('GB', 'DE', 'BR', 'IN') or ISO 3166-2 ('US-CA', 'CA-QC'), or 'EU', 'US-FEDERAL', 'AE-DIFC', 'AE-ADGM'. data_category: standard, sensitive or children; adds the rules for that kind of data. 'US' alone returns the list of states to choose from; unmapped countries return the EU GDPR baseline with fallback_applied.",
+    "description": "Use whenever the user asks what a privacy law requires, or builds a feature that handles personal data for people in a country or state. Full compliance obligations for one jurisdiction: framework, regulator, consent model, lawful bases, data subject request (DSAR) deadline, breach notification window, DPO conditions, mandatory disclosures and UI controls, children's age threshold, maximum penalty, transfer rules, effective date and source_url. jurisdiction_code: ISO 3166-1 alpha-2 ('GB', 'DE', 'BR', 'IN') or ISO 3166-2 ('US-CA', 'CA-QC'), or 'EU', 'US-FEDERAL', 'AE-DIFC', 'AE-ADGM'; a canonical ID ('PRIVACY:US-CA', 'PRIVACY:US-CA:DSAR') or one of the law names GDPR, CCPA, LGPD, PIPL and DPDP also works. data_category: standard, sensitive or children; adds the rules for that kind of data. 'US' alone returns the list of states to choose from; unmapped countries return the EU GDPR baseline with fallback_applied. Returns exact canonical IDs from the local verified registry. NEVER modify, abbreviate, reformat, or infer IDs not present in the 'id' field. Always cite the exact 'id' string verbatim.",
     "arguments": [
       {
         "name": "jurisdiction_code",
         "type": "string",
-        "desc": "ISO 3166-1/3166-2 code ('GB', 'US-CA', 'CA-QC') or 'EU', 'US-FEDERAL', 'AE-DIFC', 'AE-ADGM'"
+        "desc": "ISO 3166-1/3166-2 code ('GB', 'US-CA', 'CA-QC') or 'EU', 'US-FEDERAL', 'AE-DIFC', 'AE-ADGM'; a canonical ID ('PRIVACY:US-CA') or a law name ('GDPR', 'CCPA') also works"
       },
       {
         "name": "data_category",
@@ -18,7 +41,7 @@
   },
   {
     "name": "evaluate_cross_border_transfer",
-    "description": "Use whenever personal data moves between countries: hosting or backups abroad, a foreign vendor or subprocessor, remote support, a parent company in another country. Evaluates the transfer under the origin's law: adequacy_status (adequate, conditional, restricted or prohibited), the legal mechanisms required (e.g. EU SCCs, UK IDTA, EU-US Data Privacy Framework, China CAC security assessment) and a risk_level. conditional means adequate only if a condition holds, such as the US recipient being certified under the Data Privacy Framework. data_category (standard, sensitive or children) matters for some rules, such as the US ban on sending bulk sensitive data to countries of concern. Codes as in get_jurisdiction_compliance.",
+    "description": "Use whenever personal data moves between countries: hosting or backups abroad, a foreign vendor or subprocessor, remote support, a parent company in another country. Evaluates the transfer under the origin's law and returns id (PRIVACY:<origin>:TRANSFER), to (the destination code), status (adequate, conditional, restricted or prohibited) and risk (low, medium or high). conditional means adequate only if a condition holds, such as the US recipient being certified under the Data Privacy Framework. Pass detail=true whenever the answer is not adequate, or the user needs to act on it: it adds the reason, the legal mechanisms required (e.g. EU SCCs, UK IDTA, China CAC security assessment), warnings and sources. data_category (standard, sensitive or children) matters for some rules, such as the US ban on sending bulk sensitive data to countries of concern. fallback: true means the origin has no record and the EU GDPR baseline was used. Codes as in get_jurisdiction_compliance. Returns exact canonical IDs from the local verified registry. NEVER modify, abbreviate, reformat, or infer IDs not present in the 'id' field. Always cite the exact 'id' string verbatim.",
     "arguments": [
       {
         "name": "origin_code",
@@ -35,17 +58,23 @@
         "type": "string",
         "desc": "standard, sensitive or children",
         "optional": true
+      },
+      {
+        "name": "detail",
+        "type": "boolean",
+        "desc": "true adds the reason, the legal mechanisms required, warnings and sources",
+        "optional": true
       }
     ]
   },
   {
     "name": "get_consent_requirements",
-    "description": "Use when designing a cookie or consent banner, adding analytics, ad pixels or tracking, or using user data to train AI, for people in a given jurisdiction. Returns opt_in_required (consent before it starts), opt_out_link_required (a visible opt-out, such as \"Do Not Sell or Share\"), honor_gpc_signal (whether Global Privacy Control / universal opt-out signals must be honored) and the elements the banner or notice must show. tracking_type: essential, analytics, advertising or ai_training. Codes as in get_jurisdiction_compliance.",
+    "description": "Use when designing a cookie or consent banner, adding analytics, ad pixels or tracking, or using user data to train AI, for people in a given jurisdiction. Returns opt_in_required (consent before it starts), opt_out_link_required (a visible opt-out, such as \"Do Not Sell or Share\"), honor_gpc_signal (whether Global Privacy Control / universal opt-out signals must be honored) and the elements the banner or notice must show. tracking_type: essential, analytics, advertising or ai_training. Codes as in get_jurisdiction_compliance. Returns exact canonical IDs from the local verified registry. NEVER modify, abbreviate, reformat, or infer IDs not present in the 'id' field. Always cite the exact 'id' string verbatim.",
     "arguments": [
       {
         "name": "jurisdiction_code",
         "type": "string",
-        "desc": "Jurisdiction code, as in get_jurisdiction_compliance"
+        "desc": "Jurisdiction code, canonical ID or law name, as in get_jurisdiction_compliance"
       },
       {
         "name": "tracking_type",
@@ -56,11 +85,14 @@
   },
   {
     "name": "compare_jurisdictions",
-    "description": "Use when launching a feature or product in several countries or states, or when the user asks how privacy laws differ. Compares 2 to 30 jurisdictions side by side and returns the strictest overlapping requirement for each field (the highest common denominator: shortest DSAR and breach deadlines, opt-in if any jurisdiction needs it, highest children's age, every mandatory UI control), which jurisdictions set it, and the fields that differ. Example: ['GB', 'EU', 'US-CA', 'BR'].",
+    "description": "Use when launching a feature or product in several countries or states, or when the user asks how privacy laws differ. Compares 2 to 30 jurisdictions side by side and returns the strictest overlapping requirement for each field (the highest common denominator: shortest DSAR and breach deadlines, opt-in if any jurisdiction needs it, highest children's age, every mandatory UI control), which jurisdictions set it, and the fields that differ. Deadlines keep the unit each law states; to find the shortest, five business days count as a week and twelve months as a year. Example: ['GB', 'EU', 'US-CA', 'BR']. Returns exact canonical IDs from the local verified registry. NEVER modify, abbreviate, reformat, or infer IDs not present in the 'id' field. Always cite the exact 'id' string verbatim.",
     "arguments": [
       {
         "name": "jurisdiction_codes",
         "type": "array",
+        "items": {
+          "type": "string"
+        },
         "desc": "2 to 30 jurisdiction codes, e.g. ['GB', 'EU', 'US-CA', 'BR']"
       },
       {
