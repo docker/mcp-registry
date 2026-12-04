@@ -1,0 +1,41 @@
+name: bullmq-failed-job-inspector
+image: mcp/bullmq-failed-job-inspector
+type: server
+meta:
+  category: database
+  tags:
+    - bullmq
+    - redis
+    - monitoring
+about:
+  title: BullMQ Failed Job Inspector
+  description: Browse retained BullMQ failures, including job IDs, failure reasons, attempt counts, and timestamps, through read-only Redis commands.
+  icon: https://github.com/nsunny2772.png
+source:
+  project: https://github.com/nsunny2772/dlq-recovery-mcp
+  commit: 25ca71b15d494a9bbca194b34c34f110fab406c2
+config:
+  description: Connect to a Redis instance reachable from the container and select a BullMQ queue.
+  secrets:
+    - name: bullmq-failed-job-inspector.redis_url
+      env: DLQ_REDIS_URL
+      example: redis://host.docker.internal:6379/0
+  env:
+    - name: DLQ_BULLMQ_QUEUE
+      example: payments
+      value: "{{bullmq-failed-job-inspector.queue_name}}"
+    - name: DLQ_BULLMQ_PREFIX
+      example: bull
+      value: "{{bullmq-failed-job-inspector.queue_prefix}}"
+  parameters:
+    type: object
+    properties:
+      queue_name:
+        type: string
+        description: Name of the BullMQ queue to inspect.
+      queue_prefix:
+        type: string
+        default: bull
+        description: BullMQ Redis key prefix.
+    required:
+      - queue_name
