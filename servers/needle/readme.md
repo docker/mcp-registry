@@ -1,1 +1,1 @@
-Docs: https://docs.needle.app/docs/guides/mcp/needle-mcp-server/
+Docs: https://needle.app/docs/mcp/introduction
