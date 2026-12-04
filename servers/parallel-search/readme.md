@@ -1,1 +1,1 @@
-Docs: https://docs.parallel.ai/integrations/mcp/search-mcp
+Docs: https://docs.parallel.ai/integrations/mcp/quickstart
