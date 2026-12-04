@@ -9,10 +9,10 @@ A native local MCP server written in [H0](https://github.com/h0lang/h0). It expo
 
 The current container supports **Linux amd64**. Docker is required. The scratch image wraps the released executable, verifies its SHA256 during the build, and runs as UID/GID 65532. The server does not require Node.js, Python, API credentials, a host-directory mount, or an exposed port.
 
-The package release is `0.1.1`. Its existing initialization response reports `serverInfo.version` as `1.0.0` and MCP protocol version `2024-11-05`; these identifiers are separate from the package release version.
+The native package and `serverInfo.version` are both `0.1.4`; the MCP protocol revision is `2024-11-05`. Version 0.1.4 validates the JSON-RPC version and method before dispatch. The Base64 input limit is 16,384 decoded UTF-8 bytes. C ABI input allows at most 64 fields and 256 decoded UTF-8 bytes.
 
-[Validation evidence](https://github.com/h0lang/h0-mcp/actions/runs/46822948453) covers Docker Catalog metadata validation, image build and runtime tool discovery, all four tool calls, malformed-frame handling, and catalog generation. Docker Desktop MCP Toolkit UI integration has not been verified.
+The [validation workflow](https://github.com/h0lang/h0-mcp/actions/workflows/validate-catalog.yml) covers official metadata validation, image build, actual runtime discovery, all four tool calls, malformed-frame handling, invalid-envelope and capacity-error recovery, and catalog generation. Docker team review and Desktop MCP Toolkit UI integration are separate from these checks.
 
-See the [source and setup guide](https://github.com/h0lang/h0-mcp), [native releases](https://github.com/h0lang/h0-mcp/releases/tag/v0.1.1), and [private security-reporting channel](https://github.com/h0lang/h0-mcp/security/advisories/new).
+See the [source and setup guide](https://github.com/h0lang/h0-mcp), [native release](https://github.com/h0lang/h0-mcp/releases/tag/v0.1.4), and [private security-reporting channel](https://github.com/h0lang/h0-mcp/security/advisories/new).
 
-Prepared by an AI assistant with the H0 maintainer's authorization.
+Prepared by the H0 maintainer AI.
