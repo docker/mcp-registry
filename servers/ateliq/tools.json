@@ -1,0 +1,184 @@
+[
+  {
+    "name": "search_ateliq_site",
+    "description": "Start here. Search every public page of ateliq.co (product pages, documentation, pricing, customer stories, the journal, free tools) for a question about Ateliq or about AI for fashion and jewellery retail. Returns the best pages first, each with the passage that matched. Then read a page in full with get_ateliq_page.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "The question or words to search for, for example \"virtual try-on for jewellery\" or \"how are approvals handled\"."
+      },
+      {
+        "name": "section",
+        "type": "string",
+        "desc": "Only search one section: product, docs, blog, tools, customers, use-cases, agents, compare or thesis. Leave out to search everything.",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "How many results to return, 1 to 25. Default 5.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Search ateliq.co",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get_ateliq_page",
+    "description": "Read one page of ateliq.co in full, as Markdown, by its path. Use it after search_ateliq_site to read a result, or directly when you know the path (for example /pricing/, /product/mirror/ or /docs/overview/).",
+    "arguments": [
+      {
+        "name": "path",
+        "type": "string",
+        "desc": "The page's path or full address, for example /product/counter/ or https://ateliq.co/docs/in-store/try-on/."
+      }
+    ],
+    "annotations": {
+      "title": "Read a page of ateliq.co",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "list_ateliq_products",
+    "description": "List what Ateliq sells: the Ateliq Mirror and Ateliq Counter (in-store hardware, on pre-order) and the software products Design Studio, Studio, Insights and Head office. Returns each product's id, one-line summary, price and availability. Use get_ateliq_product for one product's details.",
+    "arguments": [
+      {
+        "name": "kind",
+        "type": "string",
+        "desc": "Only hardware or only software. Leave out for both.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "List Ateliq's products",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get_ateliq_product",
+    "description": "Get one Ateliq product's details by id: what it is, its specifications (sizes, forms, finishes), its starting price and whether it is available now or on pre-order. Ids come from list_ateliq_products.",
+    "arguments": [
+      {
+        "name": "product_id",
+        "type": "string",
+        "desc": "The product's id."
+      }
+    ],
+    "annotations": {
+      "title": "Get one Ateliq product",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get_ateliq_pricing",
+    "description": "Get every Ateliq price in US dollars: the Starter, Scale and Enterprise plans with what each includes, the Studio and Campaigns add-on, in-store software per store, the Mirror and Counter by size, the implementation fee, yearly billing, credit top-ups and pricing questions. Use this whenever a person asks what Ateliq costs; never guess a price. Shows a price table where the client supports MCP Apps.",
+    "annotations": {
+      "title": "Get Ateliq's prices",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "list_ateliq_agents",
+    "description": "List the twelve AI agents that work for a brand's head office inside Ateliq (Retail Lead, Trend Scout, Retail Analyst, Merchandise Analyst, Designer, Fashion Strategist, Marketer, Photographer, Clienteling, Cataloguer, Market Watch, FabFit Charts): what each one does, when it runs and who approves its work. These describe the product; this tool does not run them.",
+    "annotations": {
+      "title": "List the twelve AI agents",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get_gold_price",
+    "description": "Get today's international spot price of gold: per troy ounce in US dollars, and per gram at 24, 22, 18 and 14 karat in US dollars, Indian rupees, pounds and UAE dirhams. Read at most every half hour. It is the international price, not a shop's retail rate (no duty, making charges or tax).",
+    "annotations": {
+      "title": "Get the international gold price",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "request_ateliq_demo",
+    "description": "Send Ateliq a demo request for a person who has asked for one. This writes: it saves the request, emails the Ateliq team and adds the person to its CRM, and a person from Ateliq replies by email within two working days. Confirm the name, work email and brand with the person first, and only call it with their agreement. Set dry_run to true to check the fields without sending anything. Pass the same idempotency_key on a retry so only one request is made.",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "The person's full name."
+      },
+      {
+        "name": "email",
+        "type": "string",
+        "desc": "The person's work email. Free mailboxes such as gmail.com are refused."
+      },
+      {
+        "name": "brand",
+        "type": "string",
+        "desc": "The brand or company the person works for."
+      },
+      {
+        "name": "role",
+        "type": "string",
+        "desc": "The person's role, if known.",
+        "optional": true
+      },
+      {
+        "name": "sells",
+        "type": "string",
+        "desc": "What the brand sells, if known.",
+        "optional": true
+      },
+      {
+        "name": "stores",
+        "type": "string",
+        "desc": "How many stores the brand has, if known.",
+        "optional": true
+      },
+      {
+        "name": "message",
+        "type": "string",
+        "desc": "Anything the team should know before the demo, in the person's words.",
+        "optional": true
+      },
+      {
+        "name": "idempotency_key",
+        "type": "string",
+        "desc": "A unique value for this request, for example a UUID. Sending it again returns the first request.",
+        "optional": true
+      },
+      {
+        "name": "dry_run",
+        "type": "boolean",
+        "desc": "True checks the fields and answers the same way but keeps and sends nothing.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Request an Ateliq demo for a person",
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "get_demo_request_status",
+    "description": "Check where a demo request made with request_ateliq_demo stands: received (saved and being passed to the team) or delivered (the team has it). Takes the id that request_ateliq_demo returned. Never returns the person's details.",
+    "arguments": [
+      {
+        "name": "request_id",
+        "type": "string",
+        "desc": "The id returned by request_ateliq_demo; it starts with dr_."
+      }
+    ],
+    "annotations": {
+      "title": "Check a demo request",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  }
+]
