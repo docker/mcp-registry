@@ -13,12 +13,12 @@
   },
   {
     "name": "sodax_check_chain_support",
-    "description": "Check whether SODAX supports a specific blockchain, given its name, ticker, chain key or EVM chain id (e.g. 'Hedera', 'HBAR', 'hedera', 'Base', 'Arbitrum', '8453'). Use this to answer 'does SODAX support X?' questions authoritatively instead of guessing \u2014 it resolves the name to a chain key and confirms against the live network registry.",
+    "description": "Check whether SODAX supports a specific blockchain, given its name, ticker, chain key or EVM chain id (e.g. 'Hedera', 'HBAR', 'hedera', 'Base', 'Arbitrum', '8453'). Use this to answer 'does SODAX support X?' questions authoritatively instead of guessing — it resolves the name to a chain key and confirms against the live network registry.",
     "arguments": [
       {
         "name": "chain",
         "type": "string",
-        "desc": "Chain name, ticker, key or EVM chain id \u2014 e.g. 'Hedera', 'HBAR', 'hedera', 'Robinhood', '0x2105.base', '8453'"
+        "desc": "Chain name, ticker, key or EVM chain id — e.g. 'Hedera', 'HBAR', 'hedera', 'Robinhood', '0x2105.base', '8453'"
       }
     ]
   },
@@ -678,7 +678,7 @@
   },
   {
     "name": "sodax_get_solver_oracle",
-    "description": "Get the solver's oracle USD prices per (chain, token). For quoting with sodax_get_solver_quote, filter chainId='146': chainId-146 addresses pass the quote service's compatibility check, while spoke-chain (non-146) addresses are rejected with 'not compatible with the quote service'. Caveat: passing that check (being listed/priced) does NOT guarantee a swap route \u2014 canonical bridged *_ASSET hub tokens and major stablecoins route most reliably, while many wrapped/derivative/money-market entries (e.g. WBTC, waLocBTC, SONIC_SODA_ASSET) are priced but frequently return 'No path was found', and routability is pair/amount/liquidity-dependent. Also useful for sanity-checking quote amounts against the USD prices the solver uses.",
+    "description": "Get the solver's oracle USD prices per (chain, token). For quoting with sodax_get_solver_quote, filter chainId='146': chainId-146 addresses pass the quote service's compatibility check, while spoke-chain (non-146) addresses are rejected with 'not compatible with the quote service'. Caveat: passing that check (being listed/priced) does NOT guarantee a swap route — canonical bridged *_ASSET hub tokens and major stablecoins route most reliably, while many wrapped/derivative/money-market entries (e.g. WBTC, waLocBTC, SONIC_SODA_ASSET) are priced but frequently return 'No path was found', and routability is pair/amount/liquidity-dependent. Also useful for sanity-checking quote amounts against the USD prices the solver uses.",
     "arguments": [
       {
         "name": "chainId",
@@ -702,7 +702,7 @@
   },
   {
     "name": "sodax_get_solver_quote",
-    "description": "Get a swap quote from the SODAX solver. tokenSrc/tokenDst MUST be hub-chain (Sonic, chainId 146) asset addresses \u2014 look them up with sodax_get_solver_oracle (chainId='146'). Working example: tokenSrc='0xeb0393893b5bf98a50073d6740738b08e575058b' (BTC_BTC_ASSET) \u2192 tokenDst='0xaeafa26e43f46cd83efe89b1e57c858eb5685a24' (ETH_ASSET), amount='99800', quoteType='exact_input' returns a quoted_amount. exact_input quotes the destination amount you'd receive; exact_output quotes the source amount you'd need. There are two distinct HTTP-400 failures, both naming the two addresses: (1) 'not compatible with the quote service' = an address isn't a recognized hub asset (a spoke-chain or otherwise non-chainId-146 address was passed) \u2192 use a chainId-146 address from sodax_get_solver_oracle, and for a reliable pick prefer a canonical bridged *_ASSET hub token or major stablecoin (chainId 146 alone doesn't guarantee a route). (2) 'No path was found between X and Y' = both tokens are valid hub assets but the solver couldn't route this pair for this amount \u2192 routing is pair/amount/liquidity-dependent, so retry with a smaller amount or a more liquid counterparty (a canonical bridged *_ASSET token, or a major stablecoin like SONIC_USDC_ASSET). Many wrapped/derivative entries (e.g. WBTC, waLocBTC, SONIC_SODA_ASSET) are oracle-priced but frequently have no route \u2014 prefer canonical bridged *_ASSET hub tokens.",
+    "description": "Get a swap quote from the SODAX solver. tokenSrc/tokenDst MUST be hub-chain (Sonic, chainId 146) asset addresses — look them up with sodax_get_solver_oracle (chainId='146'). Working example: tokenSrc='0xeb0393893b5bf98a50073d6740738b08e575058b' (BTC_BTC_ASSET) → tokenDst='0xaeafa26e43f46cd83efe89b1e57c858eb5685a24' (ETH_ASSET), amount='99800', quoteType='exact_input' returns a quoted_amount. exact_input quotes the destination amount you'd receive; exact_output quotes the source amount you'd need. There are two distinct HTTP-400 failures, both naming the two addresses: (1) 'not compatible with the quote service' = an address isn't a recognized hub asset (a spoke-chain or otherwise non-chainId-146 address was passed) → use a chainId-146 address from sodax_get_solver_oracle, and for a reliable pick prefer a canonical bridged *_ASSET hub token or major stablecoin (chainId 146 alone doesn't guarantee a route). (2) 'No path was found between X and Y' = both tokens are valid hub assets but the solver couldn't route this pair for this amount → routing is pair/amount/liquidity-dependent, so retry with a smaller amount or a more liquid counterparty (a canonical bridged *_ASSET token, or a major stablecoin like SONIC_USDC_ASSET). Many wrapped/derivative entries (e.g. WBTC, waLocBTC, SONIC_SODA_ASSET) are oracle-priced but frequently have no route — prefer canonical bridged *_ASSET hub tokens.",
     "arguments": [
       {
         "name": "tokenSrc",
@@ -717,7 +717,7 @@
       {
         "name": "amount",
         "type": "string",
-        "desc": "REQUIRED: Amount in the smallest unit of the input token (for exact_input) or output token (for exact_output). String to preserve precision. Note: a very large amount can exceed available liquidity and return 'No path was found' even for an otherwise-valid pair \u2014 reduce it if that happens."
+        "desc": "REQUIRED: Amount in the smallest unit of the input token (for exact_input) or output token (for exact_output). String to preserve precision. Note: a very large amount can exceed available liquidity and return 'No path was found' even for an otherwise-valid pair — reduce it if that happens."
       },
       {
         "name": "quoteType",
@@ -763,7 +763,7 @@
   },
   {
     "name": "sodax_relay_get_transaction_packets",
-    "description": "List every cross-chain packet emitted by a given source transaction. Use this to track relay status \u2014 a packet is complete when status='executed' and dst_tx_hash is populated.",
+    "description": "List every cross-chain packet emitted by a given source transaction. Use this to track relay status — a packet is complete when status='executed' and dst_tx_hash is populated.",
     "arguments": [
       {
         "name": "chainId",
@@ -811,6 +811,182 @@
     ]
   },
   {
+    "name": "sodax_resolve_token",
+    "description": "Look up a token on a chain: its address, decimals and hub asset. The other swap tools take symbols themselves; use this when one returns UNKNOWN_TOKEN. Returns resolved, ambiguous (ask the user to pick; never guess) or not_found (with suggestions).",
+    "arguments": [
+      {
+        "name": "chain",
+        "type": "string",
+        "desc": "Chain name, ticker or key, e.g. \"Arbitrum\", \"arb\" or \"0xa4b1.arbitrum\", or EVM chain id (e.g. \"42161\")."
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Token symbol (\"USDC\"), contract address, or \"native\" for the chain's gas token."
+      }
+    ]
+  },
+  {
+    "name": "sodax_get_balance",
+    "description": "Read a wallet's native balance on a chain and, optionally, one token's. Neither sodax_swap_price nor sodax_swap_prepare checks balances; use this when the user isn't sure they hold enough. Figures can be up to 5 seconds old; after sending a swap, follow it with sodax_swap_submit_and_track rather than re-reading balances.",
+    "arguments": [
+      {
+        "name": "chain",
+        "type": "string",
+        "desc": "Chain name, ticker or key, e.g. \"Arbitrum\", \"arb\" or \"0xa4b1.arbitrum\", or EVM chain id (e.g. \"42161\")."
+      },
+      {
+        "name": "address",
+        "type": "string",
+        "desc": "The wallet's address on that chain."
+      },
+      {
+        "name": "token",
+        "type": "string",
+        "desc": "Token symbol (\"USDC\"), contract address, or \"native\". Omit for the native balance only.",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "sodax_swap_price",
+    "description": "Price a cross-chain swap: what the user would receive and both sides' USD value. It builds and holds nothing, so use it to show or watch a price; call sodax_swap_prepare only once the user is ready to sign. Only some chains can start a swap: a price from another returns UNSUPPORTED_SOURCE naming the ones that can.",
+    "arguments": [
+      {
+        "name": "fromChain",
+        "type": "string",
+        "desc": "Source chain: name, ticker or key, e.g. \"Arbitrum\", \"arb\" or \"0xa4b1.arbitrum\", or EVM chain id (e.g. \"42161\"). If a swap can't start there, the error lists the chains it can."
+      },
+      {
+        "name": "fromToken",
+        "type": "string",
+        "desc": "Token the user sends: symbol (\"USDC\"), contract address, or \"native\"."
+      },
+      {
+        "name": "toChain",
+        "type": "string",
+        "desc": "Destination chain name, ticker, key or EVM chain id."
+      },
+      {
+        "name": "toToken",
+        "type": "string",
+        "desc": "Token the user receives: symbol, contract address, or \"native\"."
+      },
+      {
+        "name": "amount",
+        "type": "string",
+        "desc": "Amount the user sends, in token units, as a plain decimal string: \"0.5\", not \"1,000\" or \"1e6\"."
+      }
+    ]
+  },
+  {
+    "name": "sodax_swap_prepare",
+    "description": "Prepare a cross-chain swap for the user's wallet to sign: the transactions in order (approve if needed, then the swap) and the quoteId sodax_swap_submit_and_track needs. It holds the quote until its deadline, so call it once the user has seen the price and is ready to sign; to show or watch a price, use sodax_swap_price. This server never signs or moves funds.",
+    "arguments": [
+      {
+        "name": "fromChain",
+        "type": "string",
+        "desc": "Source chain: name, ticker or key, e.g. \"Arbitrum\", \"arb\" or \"0xa4b1.arbitrum\", or EVM chain id (e.g. \"42161\"). If a swap can't start there, the error lists the chains it can."
+      },
+      {
+        "name": "fromToken",
+        "type": "string",
+        "desc": "Token the user sends: symbol (\"USDC\"), contract address, or \"native\"."
+      },
+      {
+        "name": "toChain",
+        "type": "string",
+        "desc": "Destination chain name, ticker, key or EVM chain id."
+      },
+      {
+        "name": "toToken",
+        "type": "string",
+        "desc": "Token the user receives: symbol, contract address, or \"native\"."
+      },
+      {
+        "name": "amount",
+        "type": "string",
+        "desc": "Amount the user sends, in token units, as a plain decimal string: \"0.5\", not \"1,000\" or \"1e6\"."
+      },
+      {
+        "name": "fromAddress",
+        "type": "string",
+        "desc": "The user's wallet on the source chain, which sends the swap. Required: without it, the error names what to ask the user for.",
+        "optional": true
+      },
+      {
+        "name": "toAddress",
+        "type": "string",
+        "desc": "Recipient on the destination chain. Needed unless both chains are EVM; then it defaults to fromAddress.",
+        "optional": true
+      },
+      {
+        "name": "slippageBps",
+        "type": "integer",
+        "desc": "Most the received amount may fall below the expected one, in basis points (100 = 1%). The tighter it is, the likelier no solver fills the swap; an unfilled one is refunded after its deadline.",
+        "optional": true
+      },
+      {
+        "name": "deadlineMinutes",
+        "type": "integer",
+        "desc": "Minutes the user has to send the swap before the quote expires.",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "sodax_swap_submit_and_track",
+    "description": "Submit and track a swap once the user's wallet has sent its swap transaction. Call it right after sending; while the result has retryAfterSec, call again (each call waits up to 20 seconds for the swap to move on). A successful result without retryAfterSec is final; after an error, follow its nextStep. Repeated calls never resubmit. It checks the transaction on chain before submitting. This server never signs or moves funds.",
+    "arguments": [
+      {
+        "name": "txHash",
+        "type": "string",
+        "desc": "Hash of the swap step's transaction on the source chain, as the wallet shows it (EVM: 0x and 64 hex characters), not the approve's. From a batch, the transaction hash wallet_getCallsStatus reports, not the batch id."
+      },
+      {
+        "name": "quoteId",
+        "type": "string",
+        "desc": "The quoteId from sodax_swap_prepare.",
+        "optional": true
+      },
+      {
+        "name": "chain",
+        "type": "string",
+        "desc": "Source chain name, key or EVM chain id (\"42161\"); needed only without quoteId.",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "sodax_swap_cancel",
+    "description": "Cancel a swap that hasn't been filled: once it's submitted, or for a swap from Sonic quoted here, as soon as its tx is mined. The first call returns the cancel transaction for the user's wallet to sign; once it's sent, call again with cancelTxHash and this server relays it, or for a swap from Sonic confirms it on the hub. This server never signs or moves funds.",
+    "arguments": [
+      {
+        "name": "txHash",
+        "type": "string",
+        "desc": "Hash of the swap step's transaction on the source chain, as the wallet shows it (EVM: 0x and 64 hex characters), not the approve's. From a batch, the transaction hash wallet_getCallsStatus reports, not the batch id."
+      },
+      {
+        "name": "quoteId",
+        "type": "string",
+        "desc": "The quoteId from sodax_swap_prepare.",
+        "optional": true
+      },
+      {
+        "name": "chain",
+        "type": "string",
+        "desc": "Source chain name, key or EVM chain id (\"42161\"); needed only without quoteId.",
+        "optional": true
+      },
+      {
+        "name": "cancelTxHash",
+        "type": "string",
+        "desc": "Hash of the cancel transaction as the wallet shows it, once the user's wallet has sent the cancel step.",
+        "optional": true
+      }
+    ]
+  },
+  {
     "name": "docs_health",
     "description": "Check SDK documentation availability. Call this first if docs tools seem unavailable."
   },
@@ -824,7 +1000,7 @@
   },
   {
     "name": "docs_search_sodax_docs",
-    "description": "[SDK Docs] Search across the SODAX Docs knowledge base to find relevant information, code examples, API references, and guides. Use this tool when you need to answer questions about SODAX Docs, find specific documentation, understand how features work, or locate implementation details. The search returns contextual content with titles and direct links to the documentation pages. If you need the full content of a specific page, use the query_docs_filesystem tool to `head` or `cat` the page path (append `.mdx` to the path returned from search \u2014 e.g. a result at `/some/page` is read with `head -200 /some/page.mdx`).",
+    "description": "[SDK Docs] Search across the SODAX Docs knowledge base to find relevant information, code examples, API references, and guides. Use this tool when you need to answer questions about SODAX Docs, find specific documentation, understand how features work, or locate implementation details. The search returns contextual content with titles and direct links to the documentation pages. If you need the full content of a specific page, use the query_docs_filesystem tool to `head` or `cat` the page path (append `.mdx` to the path returned from search — e.g. a result at `/some/page` is read with `head -200 /some/page.mdx`).",
     "arguments": [
       {
         "name": "query",
@@ -835,7 +1011,7 @@
   },
   {
     "name": "docs_query_docs_filesystem_sodax_docs",
-    "description": "[SDK Docs] Run a read-only shell-like query against a virtualized, in-memory filesystem rooted at `/` that contains ONLY the SODAX Docs documentation pages. This is NOT a shell on any real machine \u2014 nothing runs on the user's computer, the server host, or any network. The filesystem is a sandbox backed by documentation chunks.\n\nThis is how you read documentation pages: there is no separate \"get page\" tool. To read a page, pass its `.mdx` path to `head` or `cat` \u2014 a page at the URL path `/some/page` lives at `/some/page.mdx`. To search the docs with exact keyword or regex matches, use `rg`. To understand the docs structure, use `tree` or `ls`.\n\n**Paths are specific to this site \u2014 never guess them.** Discover real paths with `tree / -L 2`, `ls /`, or the search tool before reading. If a path does not exist, that only means the guess was wrong; it does NOT mean the topic is undocumented \u2014 use `rg -il \"keyword\" /` to find where it is covered.\n\n**Workflow:** Start with the search tool for broad or conceptual queries like \"how to authenticate\" or \"rate limiting\". Use this tool when you need exact keyword/regex matching, structural exploration, or to read the full content of a specific page by path.\n\nSupported commands: rg (ripgrep), grep, find, tree, ls, cat, head, tail, stat, wc, sort, uniq, cut, sed, jq, plus basic text utilities. No writes, no network, no process control. Run `--help` on any command for usage.\n\nEach call is STATELESS: the working directory always resets to `/` and no shell variables, aliases, or history carry over between calls. If you need to operate in a subdirectory, chain commands in one call with `&&` or pass absolute paths (e.g., `cd /some-directory && ls` or `ls /some-directory`). Do NOT assume that `cd` in one call affects the next call.\n\nExamples (replace the placeholder paths with real ones from `tree` or search):\n- `tree / -L 2` \u2014 see the top-level directory layout\n- `rg -il \"rate limit\" /` \u2014 find all files mentioning \"rate limit\"\n- `rg -C 3 \"apiKey\" /some-directory/` \u2014 show matches with 3 lines of context around each hit\n- `head -80 /some/page.mdx` \u2014 read the top 80 lines of a specific page\n- `head -80 /page-one.mdx /page-two.mdx /section/page-three.mdx` \u2014 read multiple pages in one call\n- `cat /some/page.mdx` \u2014 read a full page when you need everything\n\nOutput is truncated to 30KB per call. Prefer targeted `rg -C` or `head -N` over broad `cat` on large files. To read only the relevant sections of a large file, use `rg -C 3 \"pattern\" /path/file.mdx`. Batch multiple file reads into a single `head` or `cat` call whenever possible.\n\nWhen referencing pages in your response to the user, convert filesystem paths to URL paths by removing the `.mdx` extension. For example, `/some/page.mdx` becomes `/some/page`.",
+    "description": "[SDK Docs] Run a read-only shell-like query against a virtualized, in-memory filesystem rooted at `/` that contains ONLY the SODAX Docs documentation pages. This is NOT a shell on any real machine — nothing runs on the user's computer, the server host, or any network. The filesystem is a sandbox backed by documentation chunks.\n\nThis is how you read documentation pages: there is no separate \"get page\" tool. To read a page, pass its `.mdx` path to `head` or `cat` — a page at the URL path `/some/page` lives at `/some/page.mdx`. To search the docs with exact keyword or regex matches, use `rg`. To understand the docs structure, use `tree` or `ls`.\n\n**Paths are specific to this site — never guess them.** Discover real paths with `tree / -L 2`, `ls /`, or the search tool before reading. If a path does not exist, that only means the guess was wrong; it does NOT mean the topic is undocumented — use `rg -il \"keyword\" /` to find where it is covered.\n\n**Workflow:** Start with the search tool for broad or conceptual queries like \"how to authenticate\" or \"rate limiting\". Use this tool when you need exact keyword/regex matching, structural exploration, or to read the full content of a specific page by path.\n\nSupported commands: rg (ripgrep), grep, find, tree, ls, cat, head, tail, stat, wc, sort, uniq, cut, sed, jq, plus basic text utilities. No writes, no network, no process control. Run `--help` on any command for usage.\n\nEach call is STATELESS: the working directory always resets to `/` and no shell variables, aliases, or history carry over between calls. If you need to operate in a subdirectory, chain commands in one call with `&&` or pass absolute paths (e.g., `cd /some-directory && ls` or `ls /some-directory`). Do NOT assume that `cd` in one call affects the next call.\n\nExamples (replace the placeholder paths with real ones from `tree` or search):\n- `tree / -L 2` — see the top-level directory layout\n- `rg -il \"rate limit\" /` — find all files mentioning \"rate limit\"\n- `rg -C 3 \"apiKey\" /some-directory/` — show matches with 3 lines of context around each hit\n- `head -80 /some/page.mdx` — read the top 80 lines of a specific page\n- `head -80 /page-one.mdx /page-two.mdx /section/page-three.mdx` — read multiple pages in one call\n- `cat /some/page.mdx` — read a full page when you need everything\n\nOutput is truncated to 30KB per call. Prefer targeted `rg -C` or `head -N` over broad `cat` on large files. To read only the relevant sections of a large file, use `rg -C 3 \"pattern\" /path/file.mdx`. Batch multiple file reads into a single `head` or `cat` call whenever possible.\n\nWhen referencing pages in your response to the user, convert filesystem paths to URL paths by removing the `.mdx` extension. For example, `/some/page.mdx` becomes `/some/page`.",
     "arguments": [
       {
         "name": "command",
