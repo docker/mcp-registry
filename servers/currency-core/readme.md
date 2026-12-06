@@ -1,1 +1,1 @@
-Docs: https://currency-core.com/docs/mcp
+Docs: https://currency-core.com/docs/mcp/
