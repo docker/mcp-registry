@@ -1,0 +1,331 @@
+[
+  {
+    "name": "list_destinations",
+    "description": "Lists the destinations this account may post to.",
+    "arguments": []
+  },
+  {
+    "name": "list_posts",
+    "description": "Lists this account’s drafts, scheduled posts, or sent posts.",
+    "arguments": [
+      {
+        "name": "status",
+        "type": "string",
+        "desc": "Which queue to read."
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Optional. How many rows to return."
+      }
+    ]
+  },
+  {
+    "name": "get_post_stats",
+    "description": "Reads engagement for one published post from LinkedIn: impressions, reach (unique viewers), reactions, comments, and reposts, plus clicks for company page posts.",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Id of a published post, from list_posts status sent."
+      }
+    ]
+  },
+  {
+    "name": "get_insights",
+    "description": "Shows whether each LinkedIn account is growing: impressions, reach, reactions, comments, and reposts for the last N days next to the equally long period before, with the percentage change, impressions per day, and how many posts PostPen published in each period.",
+    "arguments": [
+      {
+        "name": "days",
+        "type": "integer",
+        "desc": "Optional. Length of the period in days."
+      }
+    ]
+  },
+  {
+    "name": "save_draft",
+    "description": "Saves a post as a draft for LinkedIn, X, Facebook, Instagram, Threads and YouTube, or updates an existing unpublished post.",
+    "arguments": [
+      {
+        "name": "content",
+        "type": "string",
+        "desc": "Optional. The post text, used on every network without its own version in network_text."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Optional. Draft or scheduled post id to update in place."
+      },
+      {
+        "name": "destinations",
+        "type": "array",
+        "desc": "Optional. Every place the post goes: ids from list_destinations, any mix of networks, for example [\"personal\", \"x:<id>\", \"instagram:<id>\"]."
+      },
+      {
+        "name": "network_text",
+        "type": "object",
+        "desc": "Optional version of the text for one network, used there instead of content, for example { \"x\": \"A version under 280 characters\" }. null or \"\" goes back to content."
+      },
+      {
+        "name": "youtube",
+        "type": "object",
+        "desc": "Optional. Settings for the YouTube video, only when destinations include a YouTube channel: { title, privacy, tags, category, made_for_kids, thumbnail_url, playlist_id }."
+      },
+      {
+        "name": "youtube_format",
+        "type": "string",
+        "desc": "Optional, for a post that goes to a YouTube channel: \"video\" (the default) posts a normal video; \"short\" posts a YouTube Short, which has to be vertical or square (9:16 looks best) and up to 3 minutes."
+      },
+      {
+        "name": "instagram",
+        "type": "object",
+        "desc": "Optional, for a post that goes to Instagram: what it is published as, on every Instagram account of the post."
+      },
+      {
+        "name": "facebook",
+        "type": "object",
+        "desc": "Optional, for a post that goes to a Facebook Page: { format: \"feed\" }, which is what PostPen always publishes."
+      },
+      {
+        "name": "destination",
+        "type": "string",
+        "desc": "Optional. Where the post goes on LinkedIn: a LinkedIn id from list_destinations. \"personal\" (the default on a new draft) is the personal LinkedIn profile; a company page is identified by its id from list_destinations (usually the organization URN)."
+      },
+      {
+        "name": "first_comment",
+        "type": "string",
+        "desc": "Optional comment PostPen adds to the post right after it is published on each network, for example a link (a reply on X and Threads)."
+      },
+      {
+        "name": "mentions",
+        "type": "array",
+        "desc": "Optional LinkedIn company pages to tag, each as a page link such as https://www.linkedin.com/company/acme."
+      },
+      {
+        "name": "auto_react",
+        "type": "boolean",
+        "desc": "Optional. true makes PostPen like the post from the same account right after it is published; false turns that off."
+      },
+      {
+        "name": "media",
+        "type": "array",
+        "desc": "Optional attachments, one source per item: { url }, { upload_id }, or { data, content_type }."
+      },
+      {
+        "name": "media_alt_text",
+        "type": "array",
+        "desc": "Optional alt text for the images already on the post, one entry per image in the order of media_urls from list_posts."
+      }
+    ]
+  },
+  {
+    "name": "create_upload",
+    "description": "Returns a private, short-lived upload URL for a file that has no public HTTPS link (a carousel PDF, an image, or an mp4).",
+    "arguments": [
+      {
+        "name": "type",
+        "type": "string",
+        "desc": "What you will upload: image (jpeg, png, webp, gif), video (mp4), or document (pdf)."
+      },
+      {
+        "name": "content_type",
+        "type": "string",
+        "desc": "Optional MIME type, for example image/png, video/mp4, or application/pdf."
+      },
+      {
+        "name": "size_bytes",
+        "type": "integer",
+        "desc": "Optional file size in bytes, checked against the limit before you upload."
+      }
+    ]
+  },
+  {
+    "name": "schedule_post",
+    "description": "Schedules a saved draft, including any media already stored on it by save_draft, for every network in its destinations. scheduled_for is an ISO-8601 timestamp in the future and must include a timezone.",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Post id returned by save_draft."
+      },
+      {
+        "name": "scheduled_for",
+        "type": "string",
+        "desc": "Future ISO-8601 time with a timezone, for example 2026-09-28T15:00:00Z."
+      },
+      {
+        "name": "destination",
+        "type": "string",
+        "desc": "Optional. Where the post goes on LinkedIn: a LinkedIn id from list_destinations. \"personal\" (the default on a new draft) is the personal LinkedIn profile; a company page is identified by its id from list_destinations (usually the organization URN)."
+      },
+      {
+        "name": "media_alt_text",
+        "type": "array",
+        "desc": "Optional alt text for the images already on the post, one entry per image in the order of media_urls from list_posts."
+      },
+      {
+        "name": "youtube_format",
+        "type": "string",
+        "desc": "Optional, for a post that goes to a YouTube channel: \"video\" (the default) posts a normal video; \"short\" posts a YouTube Short, which has to be vertical or square (9:16 looks best) and up to 3 minutes."
+      },
+      {
+        "name": "instagram",
+        "type": "object",
+        "desc": "Optional, for a post that goes to Instagram: what it is published as, on every Instagram account of the post."
+      },
+      {
+        "name": "facebook",
+        "type": "object",
+        "desc": "Optional, for a post that goes to a Facebook Page: { format: \"feed\" }, which is what PostPen always publishes."
+      }
+    ]
+  },
+  {
+    "name": "unschedule_post",
+    "description": "Moves a scheduled post that has not been sent back to Drafts and clears its schedule time, like \"Move to draft\" on the PostPen calendar.",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Id of the scheduled post, from list_posts status scheduled."
+      },
+      {
+        "name": "confirm",
+        "type": "boolean",
+        "desc": "Must be true."
+      }
+    ]
+  },
+  {
+    "name": "publish_now",
+    "description": "Publishes a saved post now to every network in its destinations, including any media already stored on the draft by save_draft.",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Post id to publish."
+      },
+      {
+        "name": "confirm",
+        "type": "boolean",
+        "desc": "Must be true."
+      },
+      {
+        "name": "destination",
+        "type": "string",
+        "desc": "Optional. Where the post goes on LinkedIn: a LinkedIn id from list_destinations. \"personal\" (the default on a new draft) is the personal LinkedIn profile; a company page is identified by its id from list_destinations (usually the organization URN)."
+      }
+    ]
+  },
+  {
+    "name": "delete_draft",
+    "description": "Permanently deletes an unpublished draft only (is_draft, not scheduled, not sent).",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Id of the draft, from list_posts status draft."
+      },
+      {
+        "name": "confirm",
+        "type": "boolean",
+        "desc": "Must be true."
+      }
+    ]
+  },
+  {
+    "name": "list_comments",
+    "description": "Lists the comments on one published company page post: text, time, likes, replies, and the commenter as a LinkedIn id (LinkedIn does not give apps commenter names).",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Id of a published post, from list_posts status sent."
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Optional. How many comments to return."
+      }
+    ]
+  },
+  {
+    "name": "list_tags",
+    "description": "Lists the people and organisations in the user’s PostPen tag list.",
+    "arguments": []
+  },
+  {
+    "name": "list_prompts",
+    "description": "Lists PostPen Social Prompts: the user's own prompts first, then the public library, most used first.",
+    "arguments": [
+      {
+        "name": "tag",
+        "type": "string",
+        "desc": "Optional. Only prompts with this tag, e.g. hooks, listicle, hook-story."
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Optional. Words that must all appear in the title, description, instructions or tags."
+      },
+      {
+        "name": "mine",
+        "type": "boolean",
+        "desc": "Optional. true lists only the user's own prompts."
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Optional. How many prompts to return."
+      }
+    ]
+  },
+  {
+    "name": "get_prompt",
+    "description": "Reads one Social Prompt by id (from list_prompts or list_inspiration): the same fields as list_prompts plus prompt, its full instructions.",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Prompt id (uuid) from list_prompts or list_inspiration."
+      }
+    ]
+  },
+  {
+    "name": "list_inspiration",
+    "description": "Lists curated LinkedIn posts from the PostPen Inspiration Hub that performed well, newest first.",
+    "arguments": [
+      {
+        "name": "topic",
+        "type": "string",
+        "desc": "Optional. Only posts with this topic tag, e.g. ai, career, founder-story."
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "desc": "Optional. Only posts with this format tag, e.g. listicle, hook-story, pdf-carousel."
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Optional. Words that must all appear in the post text, author name or why_it_worked."
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Optional. How many posts to return."
+      }
+    ]
+  },
+  {
+    "name": "get_inspiration",
+    "description": "Reads one curated post from the PostPen Inspiration Hub by id or external_id (from list_inspiration): the same fields as list_inspiration plus text, the post's full text with contact details hidden.",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "id (uuid) or external_id (e.g. insp-b01-001) from list_inspiration."
+      }
+    ]
+  }
+]
