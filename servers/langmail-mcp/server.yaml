@@ -1,0 +1,52 @@
+name: langmail-mcp
+image: mcp/langmail-mcp
+type: server
+meta:
+  category: communication
+  tags:
+    - email
+    - calendar
+    - contacts
+    - jmap
+    - caldav
+    - stalwart
+about:
+  title: Langmail
+  description: Gives your AI agent the mail, calendar and contacts of your own Stalwart mailbox over JMAP and CalDAV, with an access level that can keep it read-only or stop it from sending.
+  icon: https://avatars.githubusercontent.com/u/262881383?s=200&v=4
+source:
+  project: https://github.com/langmail/langmail-mcp
+  commit: 83aced9c697ff20329fe59622be686b0392a81d1
+  dockerfile: Dockerfile.self-hosted
+config:
+  description: Sign in to your own Stalwart with a username and an app password.
+  secrets:
+    - name: langmail-mcp.stalwart_password
+      env: STALWART_PASSWORD
+      example: <STALWART_PASSWORD>
+      description: An app password for the account
+  env:
+    - name: STALWART_URL
+      example: https://mail.example.com
+      value: "{{langmail-mcp.stalwart_url}}"
+    - name: STALWART_USERNAME
+      example: alice
+      value: "{{langmail-mcp.stalwart_username}}"
+    - name: MCP_ACCESS
+      example: everything
+      value: "{{langmail-mcp.access}}"
+  parameters:
+    type: object
+    properties:
+      stalwart_url:
+        type: string
+        description: Stalwart's base URL; JMAP and CalDAV are reached under it
+      stalwart_username:
+        type: string
+        description: The account name to sign in with
+      access:
+        type: string
+        description: "What the agent may do: read-only, no-send or everything (the default)"
+    required:
+      - stalwart_url
+      - stalwart_username
