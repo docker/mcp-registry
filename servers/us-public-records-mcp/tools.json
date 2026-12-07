@@ -1,0 +1,496 @@
+[
+  {
+    "name": "fmcsa_carrier_triggers",
+    "description": "Dated FMCSA events for truck insurance agents and factoring vendors: new authority, insurance cancellations (re-filings removed), suspension notices, with contact, fleet and insurer data. Every record links to its FMCSA source row. No login or key. Runs the Apify Actor tidy_pollock/fmcsa-carrier-triggers on your Apify account. Price: $0.02 per trigger-record returned plus $0.001 per run (pay-per-event, billed by Apify). Set maxResults to control cost.",
+    "arguments": [
+      {
+        "name": "eventTypes",
+        "type": "array",
+        "desc": "Which trigger events to include in the output."
+      },
+      {
+        "name": "lookbackDays",
+        "type": "integer",
+        "desc": "How many days back to look for status-change / notice events (e.g. new authorities, suspensions). Max 90."
+      },
+      {
+        "name": "cancellationWindowDays",
+        "type": "integer",
+        "desc": "How many days forward from today to look for upcoming insurance cancellation effective dates. Max 120."
+      },
+      {
+        "name": "states",
+        "type": "array",
+        "desc": "Two-letter state codes to include (business/physical address). Leave empty for all states."
+      },
+      {
+        "name": "minPowerUnits",
+        "type": "integer",
+        "desc": "Only include carriers with at least this many power units (per Census). Leave empty for no minimum."
+      },
+      {
+        "name": "maxPowerUnits",
+        "type": "integer",
+        "desc": "Only include carriers with at most this many power units (per Census). Leave empty for no maximum."
+      },
+      {
+        "name": "requireContact",
+        "type": "boolean",
+        "desc": "Only include records that have a phone number or email address on file."
+      },
+      {
+        "name": "includeInsuranceDetails",
+        "type": "boolean",
+        "desc": "Fetch and include each carrier's current insurance filings (currentInsurers). Disabling this speeds up the run."
+      },
+      {
+        "name": "excludeReplaced",
+        "type": "boolean",
+        "desc": "For insurance_cancellation events, exclude cancellations where a newer active filing of the same type already exists on file (i.e. the policy was replaced, not actually lapsed)."
+      },
+      {
+        "name": "maxResults",
+        "type": "integer",
+        "desc": "Maximum number of output records per selected event type (applied independently per type, so a high-volume event type like new_authority can't crowd out the others you selected)."
+      },
+      {
+        "name": "socrataAppToken",
+        "type": "string",
+        "desc": "Optional free Socrata app token (from data.transportation.gov) to raise API rate limits. Not required."
+      }
+    ]
+  },
+  {
+    "name": "contractor_license_triggers",
+    "description": "Contractor trigger events from official WA, OR and CT open data: new licenses, insurance and bond expirations or cancellations (replaced filings removed), suspensions. Every record links to its government source row. No login or key. Runs the Apify Actor tidy_pollock/contractor-license-triggers on your Apify account. Price: $0.01 per trigger-record returned plus $0.001 per run (pay-per-event, billed by Apify). Set maxResults to control cost.",
+    "arguments": [
+      {
+        "name": "states",
+        "type": "array",
+        "desc": "Which states to pull data for."
+      },
+      {
+        "name": "eventTypes",
+        "type": "array",
+        "desc": "Which trigger event types to emit. Not every event type is available in every state (e.g. CT has no public insurance/bond data, OR/CT have no suspension feed) \u2014 see the README for a coverage matrix."
+      },
+      {
+        "name": "lookbackDays",
+        "type": "integer",
+        "desc": "For backward-looking events (new_license, insurance_cancelled, bond_cancelled, license_suspended): how many days back from today to include."
+      },
+      {
+        "name": "windowDays",
+        "type": "integer",
+        "desc": "For forward-looking events (insurance_expiring, bond_expiring, license_expiring): how many days ahead of today to include."
+      },
+      {
+        "name": "cities",
+        "type": "array",
+        "desc": "Optional. Only include records whose city matches one of these (case-insensitive)."
+      },
+      {
+        "name": "trades",
+        "type": "array",
+        "desc": "Optional. Only include records whose trade/specialty/endorsement/credential text contains one of these keywords (case-insensitive), e.g. \"roofing\", \"electrical\", \"plumbing\"."
+      },
+      {
+        "name": "requirePhone",
+        "type": "boolean",
+        "desc": "Only include records that have a non-empty phone number on file (WA and OR only; CT's public dataset has no phone field)."
+      },
+      {
+        "name": "excludeReplaced",
+        "type": "boolean",
+        "desc": "For Washington insurance/bond events, drop records where the license also holds another uncancelled, still-in-force filing of the same kind (the flagged filing was replaced, so the contractor is not actually uncovered). Default on."
+      },
+      {
+        "name": "excludeIndividuals",
+        "type": "boolean",
+        "desc": "Washington law (RCW 42.56.070(8)) restricts commercial use of lists of individuals. When enabled (default), Washington licensees registered as 'Individual' are dropped. Oregon and Connecticut are unaffected."
+      },
+      {
+        "name": "maxResults",
+        "type": "integer",
+        "desc": "Maximum number of output records to push in this run (also bounded by your Actor pay-per-event budget)."
+      },
+      {
+        "name": "socrataAppToken",
+        "type": "string",
+        "desc": "Optional Socrata/SODA app token to raise API rate limits. Not required \u2014 all sources used here are public and work without a token."
+      }
+    ]
+  },
+  {
+    "name": "us_new_business_filings",
+    "description": "Newly registered LLCs and corporations from official state open-data APIs (Colorado, New York, Connecticut, Oregon, Texas): formation date, address, registered agent, officers and email where the state publishes it. Source link on every record. No scraping, no key. Runs the Apify Actor tidy_pollock/us-new-business-filings on your Apify account. Price: $0.003 per business-record returned plus $0.001 per run (pay-per-event, billed by Apify). Set maxResults to control cost.",
+    "arguments": [
+      {
+        "name": "states",
+        "type": "array",
+        "desc": "Which states' official open-data business registries to query."
+      },
+      {
+        "name": "lookbackDays",
+        "type": "integer",
+        "desc": "How many days back (from today) to look for new filings/registrations."
+      },
+      {
+        "name": "entityTypes",
+        "type": "string",
+        "desc": "Free-text filter: only keep records whose raw entity type contains this text (case-insensitive), e.g. \"LLC\" or \"CORPORATION\". Leave empty for all entity types."
+      },
+      {
+        "name": "cities",
+        "type": "array",
+        "desc": "Only include records whose principal/mailing city matches one of these (case-insensitive). Leave empty for all cities."
+      },
+      {
+        "name": "zipPrefixes",
+        "type": "array",
+        "desc": "Only include records whose ZIP code starts with one of these prefixes. Leave empty for all ZIPs."
+      },
+      {
+        "name": "counties",
+        "type": "array",
+        "desc": "Only include records whose county matches one of these (case-insensitive). Only populated for CO/NY/TX. Leave empty for all counties."
+      },
+      {
+        "name": "nameContains",
+        "type": "string",
+        "desc": "Only include records whose entity name contains this text (case-insensitive)."
+      },
+      {
+        "name": "requireEmail",
+        "type": "boolean",
+        "desc": "Only include records with an email address on file. Only the Connecticut source ever has an email, so enabling this excludes all other states."
+      },
+      {
+        "name": "excludeForeign",
+        "type": "boolean",
+        "desc": "Exclude entities formed/registered in a different state than the one being queried (\"foreign\" filings). Not derivable for Texas, so Texas records are never excluded by this filter."
+      },
+      {
+        "name": "maxResults",
+        "type": "integer",
+        "desc": "Maximum number of output records per selected state (applied independently per state)."
+      },
+      {
+        "name": "socrataAppToken",
+        "type": "string",
+        "desc": "Optional free Socrata app token to raise API rate limits. Not required."
+      }
+    ]
+  },
+  {
+    "name": "ucc_lien_filings_leads",
+    "description": "New UCC-1 financing statements and lapsing liens from official Colorado, Connecticut and Oregon open data: debtor business, secured party (lender), filing and lapse dates, collateral. For MCA, equipment finance and business lenders, and lien due diligence. Source link on every record. Runs the Apify Actor tidy_pollock/ucc-lien-filings-leads on your Apify account. Price: $0.005 per ucc-filing returned plus $0.001 per run (pay-per-event, billed by Apify). Set maxResults to control cost.",
+    "arguments": [
+      {
+        "name": "states",
+        "type": "array",
+        "desc": "Which states' UCC filing data to pull from."
+      },
+      {
+        "name": "lookbackDays",
+        "type": "integer",
+        "desc": "How many days back to look for new filings (by filing date). Ignored when 'Lapsing within days' is set. Max 90."
+      },
+      {
+        "name": "filingTypes",
+        "type": "array",
+        "desc": "Which filing types to include. 'initial' = new UCC-1 financing statements (the core lead signal). Note: Oregon's data has no separate continuation/termination category, so those options return no Oregon rows."
+      },
+      {
+        "name": "lapsingWithinDays",
+        "type": "integer",
+        "desc": "Instead of new filings, return active filings whose lapse date falls within this many days from today (refinance-timing leads). Leave empty to use the default new-filings mode. Max 365."
+      },
+      {
+        "name": "securedPartyContains",
+        "type": "string",
+        "desc": "Only include filings where a secured party's name contains this text (case-insensitive), e.g. \"capital\" or \"funding\"."
+      },
+      {
+        "name": "debtorNameContains",
+        "type": "string",
+        "desc": "Only include filings where a debtor's name contains this text (case-insensitive)."
+      },
+      {
+        "name": "excludeIndividualDebtors",
+        "type": "boolean",
+        "desc": "Only include filings with at least one business (organization) debtor. UCC data is a notice filing, not proof of debt."
+      },
+      {
+        "name": "maxResults",
+        "type": "integer",
+        "desc": "Maximum number of output records across all selected states."
+      },
+      {
+        "name": "socrataAppToken",
+        "type": "string",
+        "desc": "Optional free Socrata app token to raise API rate limits. Not required."
+      }
+    ]
+  },
+  {
+    "name": "sec_form_d_funding_leads",
+    "description": "Companies that just filed SEC Form D (startup and private fund raises): issuer address and phone, offering amount and amount sold, industry, executives and directors, from official SEC EDGAR filings. Source link on every record. Runs the Apify Actor tidy_pollock/sec-form-d-funding-leads on your Apify account. Price: $0.01 per form-d-filing returned plus $0.001 per run (pay-per-event, billed by Apify). Set maxResults to control cost.",
+    "arguments": [
+      {
+        "name": "lookbackDays",
+        "type": "integer",
+        "desc": "How many recent business days (Mon-Fri) of EDGAR daily filing indexes to scan for new Form D / D-A filings. Max 30."
+      },
+      {
+        "name": "includeAmendments",
+        "type": "boolean",
+        "desc": "Include Form D/A amendments in addition to original Form D filings."
+      },
+      {
+        "name": "states",
+        "type": "array",
+        "desc": "Two-letter issuer address state/country codes to include (e.g. \"CA\", \"NY\", \"DE\"). Leave empty for all states."
+      },
+      {
+        "name": "industryGroups",
+        "type": "array",
+        "desc": "Only include filings whose industryGroup exactly matches one of these (e.g. \"Other Technology\", \"Pooled Investment Fund\", \"Commercial\", \"Other Real Estate\"). Leave empty for all industry groups."
+      },
+      {
+        "name": "excludePooledFunds",
+        "type": "boolean",
+        "desc": "Exclude filings where industryGroup is \"Pooled Investment Fund\" (hedge funds, VC funds, PE funds, etc.), useful when you only want operating-company raises."
+      },
+      {
+        "name": "minOfferingAmount",
+        "type": "integer",
+        "desc": "Only include filings with a numeric totalOfferingAmount at or above this value. Filings reporting an \"Indefinite\" offering amount are excluded when this is set. Leave empty for no minimum."
+      },
+      {
+        "name": "maxResults",
+        "type": "integer",
+        "desc": "Maximum number of output records for this run."
+      },
+      {
+        "name": "userAgent",
+        "type": "string",
+        "desc": "SEC requires a declared User-Agent identifying the requester (e.g. \"Your Company Name you@example.com\") for fair access to EDGAR. The default works without any setup; override it with your own contact string if you run this at high volume."
+      }
+    ]
+  },
+  {
+    "name": "us_business_entity_search",
+    "description": "Look up companies by name or ID in official CO, NY, CT, OR and TX business registries via open-data APIs: status, type, formation date, addresses, registered agent, officers. Bulk KYB and vendor verification. Not-found queries are free. Runs the Apify Actor tidy_pollock/us-business-entity-search on your Apify account. Price: $0.003 per entity-result returned plus $0.001 per run (pay-per-event, billed by Apify). Set maxResults to control cost.",
+    "arguments": [
+      {
+        "name": "queries",
+        "type": "array",
+        "desc": "Company names (fuzzy/contains match) or exact state entity IDs to look up across the selected states."
+      },
+      {
+        "name": "companies",
+        "type": "array",
+        "desc": "Optional bulk input for KYB: objects like {\"name\": \"Acme LLC\", \"state\": \"CO\"}. `state` is optional; omit it to search all selected states. If you only want this batch, clear the `queries` field (set it to an empty list) so the sample Tesla/Acme queries don't also run."
+      },
+      {
+        "name": "states",
+        "type": "array",
+        "desc": "Two-letter state codes to search."
+      },
+      {
+        "name": "matchMode",
+        "type": "string",
+        "desc": "How a query string is matched against entity names (case-insensitive). Ignored for exact entity-ID matches, which are always exact."
+      },
+      {
+        "name": "includeInactive",
+        "type": "boolean",
+        "desc": "Include dissolved/inactive/forfeited entities where the state's dataset distinguishes them (CO, CT, TX). NY and OR's source datasets only ever carry active entities, so this has no effect there."
+      },
+      {
+        "name": "maxResultsPerQuery",
+        "type": "integer",
+        "desc": "Maximum number of matching entities returned for each query, in each state searched."
+      },
+      {
+        "name": "socrataAppToken",
+        "type": "string",
+        "desc": "Optional free Socrata app token to raise API rate limits. Not required."
+      }
+    ]
+  },
+  {
+    "name": "real_estate_agent_leads",
+    "description": "Newly licensed real estate agents, brokers and mortgage loan originators from official TX (TREC) and CO (DRE) open data, plus TX agents who just joined a new brokerage and NY roster search. For recruiting and partner outreach. Runs the Apify Actor tidy_pollock/real-estate-agent-leads on your Apify account. Price: $0.004 per agent-record returned plus $0.001 per run (pay-per-event, billed by Apify). Set maxResults to control cost.",
+    "arguments": [
+      {
+        "name": "mode",
+        "type": "string",
+        "desc": "newLicenses: recently first-licensed agents/brokers (TX + CO). brokerageChanges: TX agents/brokers who just moved to a new sponsoring brokerage. roster: search the current license roster by brokerage/city/zip/county/license type (TX + CO + NY)."
+      },
+      {
+        "name": "states",
+        "type": "array",
+        "desc": "Two-letter state codes to include. Ignored (forced to TX) in brokerageChanges mode. NY is only usable in roster mode (its dataset has no license-issue date). Leave empty for the mode's default set."
+      },
+      {
+        "name": "daysBack",
+        "type": "integer",
+        "desc": "How many days back to look for newly issued licenses (newLicenses mode) or new-sponsor start dates (brokerageChanges mode). Not used in roster mode. Max 365."
+      },
+      {
+        "name": "licenseTypes",
+        "type": "array",
+        "desc": "Optional normalized license-category filter. Leave empty for all types."
+      },
+      {
+        "name": "onlyActive",
+        "type": "boolean",
+        "desc": "Only include licenses whose current status is Active."
+      },
+      {
+        "name": "brokerageName",
+        "type": "string",
+        "desc": "Case-insensitive substring filter on sponsor/brokerage/business name. Used in roster mode."
+      },
+      {
+        "name": "city",
+        "type": "string",
+        "desc": "Exact city match (case-insensitive). Used in roster mode (CO city / NY business city)."
+      },
+      {
+        "name": "zip",
+        "type": "string",
+        "desc": "Exact ZIP code match. Used in roster mode (CO zipcode / NY business zip)."
+      },
+      {
+        "name": "county",
+        "type": "string",
+        "desc": "Exact county match (case-insensitive). Used in roster mode (TX county / NY county)."
+      },
+      {
+        "name": "maxResults",
+        "type": "integer",
+        "desc": "Maximum number of output records for this run."
+      },
+      {
+        "name": "socrataAppToken",
+        "type": "string",
+        "desc": "Optional free Socrata app token to raise API rate limits. Not required; all three portals work without one."
+      }
+    ]
+  },
+  {
+    "name": "new_healthcare_provider_npi_leads",
+    "description": "Brand-new NPIs from the official CMS NPPES weekly files: new doctors, nurse practitioners, therapists, dentists and new practices, filtered by state, city, ZIP and specialty, with practice address and phone from the source. Runs the Apify Actor tidy_pollock/new-healthcare-provider-npi-leads on your Apify account. Price: $0.004 per provider-record returned plus $0.001 per run (pay-per-event, billed by Apify). Set maxResults to control cost.",
+    "arguments": [
+      {
+        "name": "weeksBack",
+        "type": "integer",
+        "desc": "How many of the most recent weekly NPPES dissemination files to scan (each covers one week). Max 4."
+      },
+      {
+        "name": "states",
+        "type": "array",
+        "desc": "Two-letter practice-location state codes to include. Leave empty for all states."
+      },
+      {
+        "name": "cities",
+        "type": "array",
+        "desc": "Practice-location city names to include (case-insensitive exact match). Leave empty for all cities."
+      },
+      {
+        "name": "zipPrefixes",
+        "type": "array",
+        "desc": "Practice-location ZIP code prefixes to include, e.g. [\"752\", \"750\"]. Leave empty for all ZIPs."
+      },
+      {
+        "name": "entityTypes",
+        "type": "array",
+        "desc": "Individual providers and/or organizations (practices/groups)."
+      },
+      {
+        "name": "taxonomyCodes",
+        "type": "array",
+        "desc": "Exact NUCC healthcare provider taxonomy codes to include, e.g. [\"207Q00000X\"]. Leave empty for no code filter."
+      },
+      {
+        "name": "taxonomyKeywords",
+        "type": "array",
+        "desc": "Case-insensitive keywords matched against taxonomy descriptions, e.g. [\"dentist\", \"nurse practitioner\"]. Leave empty for no keyword filter."
+      },
+      {
+        "name": "includeUpdates",
+        "type": "boolean",
+        "desc": "Also emit NPIs that were merely updated this week (eventType \"updated\"), not newly enumerated. Off by default."
+      },
+      {
+        "name": "maxResults",
+        "type": "integer",
+        "desc": "Maximum number of output records to return."
+      }
+    ]
+  },
+  {
+    "name": "insurance_agent_license_leads",
+    "description": "Daily list of newly licensed insurance agents, adjusters and agencies from official Texas Department of Insurance open data, with carrier appointments and agency affiliations when published. For producer recruiting. Runs the Apify Actor tidy_pollock/insurance-agent-license-leads on your Apify account. Price: $0.004 per licensee-record returned plus $0.001 per run (pay-per-event, billed by Apify). Set maxResults to control cost.",
+    "arguments": [
+      {
+        "name": "mode",
+        "type": "string",
+        "desc": "Which newly licensed entities to list: individual agents/adjusters, or agencies/businesses."
+      },
+      {
+        "name": "daysBack",
+        "type": "integer",
+        "desc": "How many days back from today to look for newly issued licenses. Max 365."
+      },
+      {
+        "name": "onlyFirstLicense",
+        "type": "boolean",
+        "desc": "Individuals mode only. Off (default): include any license newly issued in the window, even for existing agents adding a new line. On: only include NPNs whose EARLIEST license ever on file falls in the window (requires an extra lookup per NPN to check their full history)."
+      },
+      {
+        "name": "includeAppointments",
+        "type": "boolean",
+        "desc": "Join each individual/agency's active insurance company appointments by NPN."
+      },
+      {
+        "name": "includeAffiliations",
+        "type": "boolean",
+        "desc": "Join each individual/agency's business relationships (e.g. agency affiliations) by NPN."
+      },
+      {
+        "name": "licenseTypes",
+        "type": "array",
+        "desc": "Raw license_type values to match (case-insensitive, contains match), e.g. \"General Lines Agent\", \"Life Agent\", \"Adjuster\", \"Public Insurance Adjuster\", \"Surplus Lines Agent\". Leave empty for any type."
+      },
+      {
+        "name": "residentState",
+        "type": "string",
+        "desc": "Two-letter state code to keep only licensees resident in that state (e.g. \"TX\" for Texas residents only). Leave empty for any state (Texas licenses both residents and non-residents)."
+      },
+      {
+        "name": "cities",
+        "type": "array",
+        "desc": "City names to include (case-insensitive exact match on the licensee's city on file). Leave empty for all cities."
+      },
+      {
+        "name": "zipPrefixes",
+        "type": "array",
+        "desc": "ZIP code prefixes to include (e.g. \"787\" for Austin-area ZIPs). Leave empty for all ZIPs."
+      },
+      {
+        "name": "maxResults",
+        "type": "integer",
+        "desc": "Maximum number of output records to return."
+      },
+      {
+        "name": "socrataAppToken",
+        "type": "string",
+        "desc": "Optional free Socrata app token (from data.texas.gov) to raise API rate limits. Not required."
+      }
+    ]
+  }
+]
