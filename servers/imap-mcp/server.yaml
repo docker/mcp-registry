@@ -1,0 +1,57 @@
+name: imap-mcp
+image: mcp/imap-mcp
+type: server
+meta:
+  category: communication
+  tags:
+    - email
+    - imap
+    - communication
+about:
+  title: IMAP
+  description: Your AI agent searches, reads, files and drafts email in any IMAP mailbox that accepts a password login. An access level can keep it read-only.
+  icon: https://avatars.githubusercontent.com/u/262881383?s=200&v=4
+source:
+  project: https://github.com/langmail/imap-mcp
+  commit: 0fd743f236550b882e4eb173d1963a2eab1488cf
+config:
+  description: Sign in to your IMAP mailbox with your username and an app password.
+  secrets:
+    - name: imap-mcp.imap_password
+      env: IMAP_PASSWORD
+      example: <IMAP_PASSWORD>
+      description: An app password where your provider offers one
+  env:
+    - name: IMAP_HOST
+      example: imap.example.com
+      value: "{{imap-mcp.imap_host}}"
+    - name: IMAP_PORT
+      example: "993"
+      value: "{{imap-mcp.imap_port}}"
+    - name: IMAP_USERNAME
+      example: you@example.com
+      value: "{{imap-mcp.imap_username}}"
+    - name: IMAP_USE_SSL
+      example: "true"
+      value: "true"
+    - name: MCP_ACCESS
+      example: everything
+      value: "{{imap-mcp.access}}"
+  parameters:
+    type: object
+    properties:
+      imap_host:
+        type: string
+        description: Hostname of the IMAP server, such as imap.example.com
+      imap_port:
+        type: string
+        description: Port of the IMAP server for a TLS connection (993 when left empty)
+      imap_username:
+        type: string
+        description: Username to log in with, usually your email address
+      access:
+        type: string
+        description: "What the agent may do: read-only, no-send or everything (everything when left empty)"
+    required:
+      - imap_host
+      - imap_username
