@@ -1,0 +1,966 @@
+[
+  {
+    "name": "velruna_add",
+    "description": "Store a verified fact: file locations, config and endpoint values, behavior. Re-use the same key to correct a fact \u2014 the fact is updated to point at a preallocated journal-entry id (doc-first), then the entry is appended under it (over an obsolete fact a changed value resurrects it too: status back to verified, observed_at moves). Re-adding the same value is a touch: no journal entry, observed_at stays (staleness keeps aging \u2014 a re-read is not a re-verification), notes move when supplied and source is recorded (tool:mcp when omitted) (plus category always, and ttl_days/keywords when given), updated_by moves \u2014 except an obsolete fact, whose re-add resurrects it: status returns to verified, observed_at moves, and the event is journaled. The answer says what happened: created/changed (changed=false is a same-value touch) and previous_summary names the superseded version. Values longer than summary_min_len require a summary (kept under summary_max_len): it is the store's table of contents. For cheap partial updates (dated note, status flip) use velruna_patch \u2014 no value resend. Never store secrets (passwords, tokens, keys): the store is plaintext and the secret_guard refuses credential shapes and redacts heuristic hits (the answer lists redactions) on writes.",
+    "arguments": [
+      {
+        "name": "key",
+        "type": "string",
+        "desc": "stable fact key, e.g. proj:foo:loc:bar.py \u2014 re-use the same key to update"
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "desc": "the fact text"
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "desc": "location | config | endpoint | behavior | context_map | recipe | rule"
+      },
+      {
+        "name": "project",
+        "type": "string",
+        "desc": "project name; defaults to 'global'",
+        "optional": true
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "desc": "where the fact came from (tool:read_file, doc:README, user:confirmed); defaults to tool:mcp",
+        "optional": true
+      },
+      {
+        "name": "notes",
+        "type": "string",
+        "desc": "qualifiers: what was checked, how far, caveats \u2014 carried to later sessions",
+        "optional": true
+      },
+      {
+        "name": "keywords",
+        "type": "array",
+        "desc": "tags for cross-project slices and filtered search (normalized to lowercase single tokens, max 10, deduplicated); an empty list leaves the stored tags alone on a same-value re-add",
+        "optional": true
+      },
+      {
+        "name": "ttl_days",
+        "type": "integer",
+        "desc": "optional staleness window in days, set it only when you know this fact rots faster than its category default; it may only shorten the window (cap: config/endpoint 14, location/behavior 30, recipe 180, rule 90; context_map uncapped)",
+        "optional": true
+      },
+      {
+        "name": "summary",
+        "type": "string",
+        "desc": "short table-of-contents rendering of the value (under summary_max_len chars); required when the value is longer than summary_min_len; not applied on same-value re-adds, but an over-cap summary is still refused at every edge",
+        "optional": true
+      },
+      {
+        "name": "confirm_secret",
+        "type": "boolean",
+        "desc": "confirm a guard hit is a false positive (secret_guard=ask only); set only after the user approved the exact finding",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_add_batch",
+    "description": "Store 1..10 facts in one call (the session-end ritual: open-items, git-state, ... in a single round-trip). Per-item guard and confirm_secret (one approved false positive never whitewashes the rest); duplicate keys are rejected; partial success is legal \u2014 the per-item answer says created/changed/error for each. Same semantics as velruna_add.",
+    "arguments": [
+      {
+        "name": "items",
+        "type": "array",
+        "desc": "1..10 add-shaped items (key, value, category, ...); duplicate keys are rejected"
+      }
+    ]
+  },
+  {
+    "name": "velruna_fetch_doc",
+    "description": "Fetch a web page, store its snapshot in the docs index as blocks (headings/sections), and return the outline (hash, title, sections). max_chars caps the stored text in runes (0 = the whole page; default fetch_doc_chars), block_chars sets the target block size (1000..64000; default fetch_block_chars); the budget drops whole blocks, never cuts one. A second fetch of the same URL returns the stored snapshot (cached=true) until its TTL expires; refresh=true forces a fresh check with the origin (a 304 keeps the stored snapshot). block_chars applies when the page is extracted: a cached snapshot with all its text keeps its stored split (a revalidating 304 included), while a truncated snapshot re-extracted for a larger max_chars is re-blocked at the requested size when that budget stores more text. Section text is read with velruna_get_doc; the raw page is never returned (context economy). Requests send no cookies and no credentials; a host outside fetch_allow_hosts is rejected before the request. GitHub URLs that match a local clone resolve to a local path (local=true) with no network and no store write. Bot-walled sites (403/422/429) may be retried through the opt-in obscura renderer (via=obscura).",
+    "arguments": [
+      {
+        "name": "url",
+        "type": "string",
+        "desc": "page url to fetch; a missing scheme becomes https, utm_* parameters are stripped"
+      },
+      {
+        "name": "project",
+        "type": "string",
+        "desc": "tag the document with this project",
+        "optional": true
+      },
+      {
+        "name": "refresh",
+        "type": "boolean",
+        "desc": "force a revalidation even when a stored snapshot exists (a 304 answer keeps it)",
+        "optional": true
+      },
+      {
+        "name": "probe",
+        "type": "boolean",
+        "desc": "pre-fetch probe: return status, content_type, bytes_total (-1 = unknown), bytes_sampled, method, final_url and note; nothing is stored and no hash is returned (refresh/max_chars/block_chars are ignored)",
+        "optional": true
+      },
+      {
+        "name": "max_chars",
+        "type": "integer",
+        "desc": "characters to store; 0 = the whole document; default: fetch_doc_chars",
+        "optional": true
+      },
+      {
+        "name": "block_chars",
+        "type": "integer",
+        "desc": "target block size in runes (1000..64000); default: fetch_block_chars",
+        "optional": true
+      },
+      {
+        "name": "confirm_secret",
+        "type": "boolean",
+        "desc": "confirm a guard hit is a false positive (secret_guard=ask only); set only after the user approved the exact finding",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_get",
+    "description": "Get facts by exact key: key=... for one fact (found=false when there is no such fact \u2014 that is not an error), keys=[...] for a batch of up to 10 (items[] with per-key found). History is omitted unless include_history=true. Answers carry age_days/age_hours/stale: a stale fact must be re-verified against the source before being trusted.",
+    "arguments": [
+      {
+        "name": "key",
+        "type": "string",
+        "desc": "exact fact key (single-key contract)",
+        "optional": true
+      },
+      {
+        "name": "keys",
+        "type": "array",
+        "desc": "batch lookup: up to 10 exact keys; returns items[] with found per key (mutually exclusive with key)",
+        "optional": true
+      },
+      {
+        "name": "include_history",
+        "type": "boolean",
+        "desc": "include the full history chain (default: current value only)",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_get_doc",
+    "description": "Read a stored document snapshot by hash: the outline by default, section=N for one block or a run of them (blocks=N, default 1, max 10), full=true for every block. One answer is capped at 32000 runes of block text; when the cap cuts the read, next names the section to continue from. The outline in the answer is capped too (sections_hidden counts the blocks it left out, hint summarizes their range); block_chars is applied at fetch/re-extraction, so a cached snapshot keeps its own split unless more text was requested. Prefer one section: full bloats the context. Never touches the network: stale=true means the snapshot is past its TTL \u2014 refresh it with velruna_fetch_doc before quoting.",
+    "arguments": [
+      {
+        "name": "hash",
+        "type": "string",
+        "desc": "document id from velruna_fetch_doc/velruna_search_docs"
+      },
+      {
+        "name": "section",
+        "type": "integer",
+        "desc": "section number to return in full (from the outline); omit for the outline only",
+        "optional": true
+      },
+      {
+        "name": "blocks",
+        "type": "integer",
+        "desc": "how many consecutive blocks to return (default 1, max 10)",
+        "optional": true
+      },
+      {
+        "name": "full",
+        "type": "boolean",
+        "desc": "return every section (bloats the context; prefer one section)",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_history_info",
+    "description": "Compact per-key history overview: writes, rediscoveries, first/last timestamp, current_ref \u2014 without the entry bodies. Answers 'did this fact change, how often, when was the last time' for fast scouting before a full journal read; a context-cheap summary for reports and trust judgments. Counts are LOWER BOUNDS (admin index pruning is invisible to the app).",
+    "arguments": [
+      {
+        "name": "key",
+        "type": "string",
+        "desc": "exact fact key"
+      }
+    ]
+  },
+  {
+    "name": "velruna_job_cancel",
+    "description": "Cancel a job. Without force this sets a flag the worker reads on its next pulse and uses to terminate the command's process group. With force it verifies the recorded pid, pid start time and command-line prefix and terminates the group from this process; it refuses a record from another host, a mismatched pid or command line, and a platform that cannot expose the start time/command line (nothing is killed). A forced cancel on a lost record closes it as failed.",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "job id"
+      },
+      {
+        "name": "force",
+        "type": "boolean",
+        "desc": "verify the recorded pid/start time/command line and kill the process group; without it the cancel is a flag the worker reads on its next pulse",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_job_log",
+    "description": "Read a job's output: the consolidated segment documents once it finished (final=true), otherwise the live chunks of a running job. grep filters lines case-insensitively before the tail is taken; lines defaults to 50. segment reads one segment (a live one while the job runs, a consolidated one afterwards). A live read is capped at 10000 chunks; when the cap is hit, note says the tail may be missing. The output never enters the tool answer beyond the requested tail.",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "job id"
+      },
+      {
+        "name": "grep",
+        "type": "string",
+        "desc": "only lines containing this text (case-insensitive), applied before the tail",
+        "optional": true
+      },
+      {
+        "name": "lines",
+        "type": "integer",
+        "desc": "print only the last N matching lines (default 50)",
+        "optional": true
+      },
+      {
+        "name": "segment",
+        "type": "integer",
+        "desc": "read one live segment; omitted reads every segment (or the consolidated final document)",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_job_start",
+    "description": "Start one command (argv) or a batch (jobs[]) as detached jobs recorded in the store. Returns one row per command with {id, state, exit_code?, error?, over_limit?, deduped?, busy?, masked?}. A batch never hides a partial refusal: the refused rows carry their own error while the rest start. The same command from the same directory is idempotent while it is active: that row is a SUCCESS with deduped=true and busy=true (nothing was started), and the top-level hint says so \u2014 poll it instead of retrying. A batch also hints failed rows (a created record whose worker did not reach the command or whose outcome could not be read). Soft concurrency limits (job_max_exec/fetch/total, fetch per host) refuse the start unless force=true, which also starts a second copy of an active command; a forced start is marked over_limit. Secret-shaped argv entries are stored masked (paths and host names stay readable); raw argv travels to the worker over a pipe. The store is written and read back before the command starts, so an unwritable store refuses the job instead of running an unobservable command. Prefer an explicit absolute cwd: the server's own directory is not the agent's project.",
+    "arguments": [
+      {
+        "name": "argv",
+        "type": "array",
+        "desc": "a single command: command and arguments (no shell)",
+        "optional": true
+      },
+      {
+        "name": "cwd",
+        "type": "string",
+        "desc": "working directory for the single command",
+        "optional": true
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "desc": "limiter class for the single command: exec (default) or fetch",
+        "optional": true
+      },
+      {
+        "name": "timeout_s",
+        "type": "integer",
+        "desc": "timeout for the single command, in seconds (0 = default)",
+        "optional": true
+      },
+      {
+        "name": "force",
+        "type": "boolean",
+        "desc": "force the single command past a soft limit and start a second copy of an already active command",
+        "optional": true
+      },
+      {
+        "name": "jobs",
+        "type": "array",
+        "desc": "a batch of commands; each item is answered separately, including refusals (do not mix with argv)",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_job_status",
+    "description": "Show job state, pulse age and outcome; empty ids lists active and stale jobs. state is the EFFECTIVE one: a pulse that stopped for six intervals renders as 'lost', with stored_state and heartbeat_age_s beside it (lost is derived, never stored). wait_s polls until the jobs are terminal; the budget covers the whole call and may not exceed 30 seconds. Each row carries doc_hash, exit_code, error, masked and the log counters.",
+    "arguments": [
+      {
+        "name": "ids",
+        "type": "array",
+        "desc": "job ids to inspect; empty lists active and stale jobs",
+        "optional": true
+      },
+      {
+        "name": "wait_s",
+        "type": "integer",
+        "desc": "poll until the jobs are terminal; the budget covers the whole call and may not exceed 30 seconds",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_journal",
+    "description": "Read the journal for a key: the append-only history of accepted values (newest first, bounded by limit; changes = writes-1). op=write is an accepted value; op=rediscovery is a re-confirmation of the same value (velruna_patch reverify); op=retire marks a verified\u2192obsolete transition; op=supersede records a superseded_by link (a relation between records, not a value change). Counts after an admin deleted old journal indices are lower bounds. Use velruna_history_info first for the cheap overview, the full journal only when the history matters.",
+    "arguments": [
+      {
+        "name": "key",
+        "type": "string",
+        "desc": "exact fact key"
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "newest entries to return (default 20, cap 1000)",
+        "optional": true
+      },
+      {
+        "name": "since",
+        "type": "string",
+        "desc": "only entries at or after this RFC3339 timestamp (UTC), e.g. 2026-11-10T00:00:00Z \u2014 answers \"what changed since last session\"",
+        "optional": true
+      },
+      {
+        "name": "until",
+        "type": "string",
+        "desc": "only entries at or before this RFC3339 timestamp (UTC)",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_keys",
+    "description": "Find facts by key across all projects: prefix (key start, e.g. 'proj:foo:loc:') and/or match (key substring; * and ? wildcards). At least one is required; results are sorted by key. The key-level navigation tool \u2014 use it to scope before velruna_list/get; project is an optional extra filter. Rows are compact (key/summary/age: navigation is scanned, not read). Defaults to trusted ('verified') facts only.",
+    "arguments": [
+      {
+        "name": "prefix",
+        "type": "string",
+        "desc": "key prefix, e.g. 'proj:foo:loc:'; trailing * allowed",
+        "optional": true
+      },
+      {
+        "name": "match",
+        "type": "string",
+        "desc": "key substring; * and ? work as wildcards",
+        "optional": true
+      },
+      {
+        "name": "project",
+        "type": "string",
+        "desc": "limit to this project (default: all projects)",
+        "optional": true
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "desc": "limit results to this status: verified (default), obsolete, or any",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_list",
+    "description": "List the facts stored for a project. Defaults to trusted ('verified') facts only. prefix keeps only keys starting with it (trailing * allowed; keys conventionally start with the project name, e.g. prefix '<project>:state:'). COMPACT by default: key/summary/category/status/source/notes-head/age rows (a project listing is the most expensive agent call otherwise \u2014 full values cost ~5x); compact=false restores full rows, velruna_get reads any single fact. SORT by default updated (newest activity first: 'what moved since last session'; note a same-value touch moves updated_at without changing age/stale); sort=key for stable navigation. History ships only on full rows (include_history: true with compact: false); velruna_journal is the history tool. A zero-hit answer carries a hint naming the next right move.",
+    "arguments": [
+      {
+        "name": "project",
+        "type": "string",
+        "desc": "project name to list facts for (required, never blank; velruna_keys navigates across projects)"
+      },
+      {
+        "name": "prefix",
+        "type": "string",
+        "desc": "keep only keys starting with this prefix (trailing * allowed), e.g. '<project>:state:'",
+        "optional": true
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "desc": "limit results to this status: verified (default), obsolete, or any",
+        "optional": true
+      },
+      {
+        "name": "since",
+        "type": "string",
+        "desc": "only facts whose updated_at is at or after this RFC3339 timestamp (e.g. 2026-12-01T00:00:00Z) \u2014 the activity window, the journal since/until semantics",
+        "optional": true
+      },
+      {
+        "name": "until",
+        "type": "string",
+        "desc": "only facts whose updated_at is at or before this RFC3339 timestamp",
+        "optional": true
+      },
+      {
+        "name": "author",
+        "type": "string",
+        "desc": "only facts written by this author label (exact on a current store; analyzed on a pre-marker store \u2014 the answer's notes say which)",
+        "optional": true
+      },
+      {
+        "name": "include_history",
+        "type": "boolean",
+        "desc": "include the full history chain (default: current value only)",
+        "optional": true
+      },
+      {
+        "name": "compact",
+        "type": "boolean",
+        "desc": "compact rows: key/summary/category/status/source/notes-head/age (DEFAULT true); false = full values, ~5x the tokens",
+        "optional": true
+      },
+      {
+        "name": "sort",
+        "type": "string",
+        "desc": "'updated' (default: newest activity first; a touch moves updated_at, not age/stale) or 'key' (stable navigation order)",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_obsolete",
+    "description": "Mark a fact obsolete because its subject is gone (file deleted, endpoint removed). Use velruna_add when the value changed, velruna_patch to flip status \u2014 the transition is journaled either way. Refused while other verified facts point at the target with superseded_by (the refusal names the referrers: repoint or retire them first). The value is kept for reference; the reason is appended to notes.",
+    "arguments": [
+      {
+        "name": "key",
+        "type": "string",
+        "desc": "key of the fact whose subject is gone"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "why it is gone (file deleted, endpoint removed); appended to notes",
+        "optional": true
+      },
+      {
+        "name": "confirm_secret",
+        "type": "boolean",
+        "desc": "confirm a guard hit is a false positive (secret_guard=ask only); set only after the user approved the exact finding",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_patch",
+    "description": "Partial update of an EXISTING fact (never creates \u2014 use velruna_add): change value/summary/source, replace notes, append a dated note line (notes_append \u2014 the cheap qualifier update, atomic server-side), flip status (verified|obsolete; a transition is journaled, obsolete\u2192verified sets observed_at=now; reason goes with obsolete). Omitted fields are untouched. Journal semantics match velruna_add: value changes and status transitions append entries, notes/summary/source moves are touches. On a value change the old summary is CLEARED unless you pass a new one (a stale table of contents is a lie). superseded_by sets the successor link: the fact key that replaces this one, which a reader should trust instead (one link per fact; a later patch may repoint it; the target must exist and be verified; cycles refused). A link-only patch is journaled as op=supersede.",
+    "arguments": [
+      {
+        "name": "key",
+        "type": "string",
+        "desc": "exact fact key of an EXISTING fact (patch never creates: use velruna_add)"
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "desc": "new value: journaled, observed_at moves; the summary resets with it (pass a new summary for a long value)",
+        "optional": true
+      },
+      {
+        "name": "summary",
+        "type": "string",
+        "desc": "new table of contents (with a value change: omitting it CLEARS the old summary \u2014 an old summary for a new value is a lie)",
+        "optional": true
+      },
+      {
+        "name": "notes",
+        "type": "string",
+        "desc": "replaces notes (non-empty = provided, add's convention)",
+        "optional": true
+      },
+      {
+        "name": "notes_append",
+        "type": "string",
+        "desc": "append a dated line 'YYYY-MM-DD: text' to notes (atomic server-side; the cheap qualifier update \u2014 no need to resend the value)",
+        "optional": true
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "desc": "replaces source when non-empty",
+        "optional": true
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "desc": "verified | obsolete: a transition is journaled; a flip to obsolete is refused while other verified facts point at the target with superseded_by; obsolete\u2192verified sets observed_at=now (re-declaring alive is a fresh verification)",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "why it became obsolete (only with status=obsolete; folded into notes)",
+        "optional": true
+      },
+      {
+        "name": "reverify",
+        "type": "boolean",
+        "desc": "re-confirm the current value: observed_at moves to now, the journal gains op=rediscovery, the writer joins confirmed_by; cannot be combined with value/summary/status/superseded_by",
+        "optional": true
+      },
+      {
+        "name": "ttl_days",
+        "type": "integer",
+        "desc": "retune the staleness window in days (bounded by the category cap: config/endpoint 14, location/behavior 30, recipe 180, rule 90; context_map uncapped); omitted = untouched; a qualifier touch, not journaled",
+        "optional": true
+      },
+      {
+        "name": "keywords",
+        "type": "array",
+        "desc": "replaces the tag set when non-empty (same normalization as add: lowercase single tokens, max 10); a qualifier touch, not journaled \u2014 the tags appear in the history with the next accepted value",
+        "optional": true
+      },
+      {
+        "name": "superseded_by",
+        "type": "string",
+        "desc": "key of the fact that replaces this one (the successor to trust instead): one link per fact, a later patch may repoint it; the target must exist and be verified and the chain must stay cycle-free; a link-only patch is journaled as op=supersede",
+        "optional": true
+      },
+      {
+        "name": "confirm_secret",
+        "type": "boolean",
+        "desc": "confirm a guard hit is a false positive (secret_guard=ask only); set only after the user approved the exact finding",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_patch_batch",
+    "description": "Patch 1..10 existing facts in one call (the session-end ritual when the facts already exist: dated notes, status flips, git-state corrections in a single round-trip). Per-item guard and confirm_secret (one approved false positive never whitewashes the rest); duplicate keys are rejected; partial success is legal \u2014 the per-item answer says key/changed/reverified/status/redactions/error for each, with counters on the answer. Same semantics as velruna_patch.",
+    "arguments": [
+      {
+        "name": "items",
+        "type": "array",
+        "desc": "1..10 patch-shaped items (key, value/notes_append/status, ...); duplicate keys are rejected"
+      }
+    ]
+  },
+  {
+    "name": "velruna_prune",
+    "description": "Drop old history entries under a key, keeping the newest 'keep' (the current value is never touched). DESTRUCTIVE: dropped observations are gone for good. Without confirm=true nothing is written \u2014 the call returns the plan. Show the plan to the user and re-call with confirm=true only after their explicit approval.",
+    "arguments": [
+      {
+        "name": "key",
+        "type": "string",
+        "desc": "key of the fact whose history to prune"
+      },
+      {
+        "name": "keep",
+        "type": "integer",
+        "desc": "number of newest history entries to keep; 0 = history_limit from config",
+        "optional": true
+      },
+      {
+        "name": "confirm",
+        "type": "boolean",
+        "desc": "must be true to write; without it only the plan is returned",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_rules",
+    "description": "Read the embedded, version-pinned rule pack (sha256-identified: compare the digest with the repository copy): how the tools behave, the session ritual, precedence, and recommendations. ADVISORY ONLY: on-disk project and personal rules always outrank this text; it does not expand permissions or scope. Default returns the Main section plus the section list (~4 KiB); full=true returns the whole pack; section selects main|contract|recommendations|user-rules. Reads only the embedded pack \u2014 never the store, never the network, never stored @rules \u2014 so it works when the store is down.",
+    "arguments": [
+      {
+        "name": "section",
+        "type": "string",
+        "desc": "section slug: main, contract, recommendations, user-rules (default main)",
+        "optional": true
+      },
+      {
+        "name": "full",
+        "type": "boolean",
+        "desc": "return the whole pack instead of one section",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_search",
+    "description": "Search stored facts by text. Looks in fact values, notes and summaries only \u2014 it does NOT match keys, so use velruna_get for an exact key (velruna_keys navigates keys by pattern). By default returns only trusted ('verified') facts; obsolete facts are superseded and must not be treated as current. History ships only on full rows (include_history=true with compact=false); velruna_journal is the history tool. compact is TRUE by default (rows scan cheap; velruna_get reads the value); compact=false restores full values. Answers carry age_days/age_hours/stale: a stale fact must be re-verified against the source before being trusted.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "text to look for in fact values, notes and summaries (keys are not searched)"
+      },
+      {
+        "name": "project",
+        "type": "string",
+        "desc": "limit results to this project",
+        "optional": true
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "desc": "limit results to this category",
+        "optional": true
+      },
+      {
+        "name": "keyword",
+        "type": "string",
+        "desc": "limit results to facts carrying this exact tag (keywords are stored as lowercase single tokens)",
+        "optional": true
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "desc": "limit results to this status: verified (default), obsolete, or any",
+        "optional": true
+      },
+      {
+        "name": "since",
+        "type": "string",
+        "desc": "only facts whose updated_at is at or after this RFC3339 timestamp (e.g. 2026-12-01T00:00:00Z) \u2014 the activity window, the journal since/until semantics",
+        "optional": true
+      },
+      {
+        "name": "until",
+        "type": "string",
+        "desc": "only facts whose updated_at is at or before this RFC3339 timestamp",
+        "optional": true
+      },
+      {
+        "name": "author",
+        "type": "string",
+        "desc": "only facts written by this author label (exact on a current store; analyzed on a pre-marker store \u2014 the answer's notes say which)",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "max hits to return (default 10, cap 50): the context budget for search results",
+        "optional": true
+      },
+      {
+        "name": "include_history",
+        "type": "boolean",
+        "desc": "include the full history chain (default: current value only); ships only on full rows (compact=false)",
+        "optional": true
+      },
+      {
+        "name": "compact",
+        "type": "boolean",
+        "desc": "compact rows (no value/authorship; notes truncated): DEFAULT true \u2014 velruna_get reads the value; compact=false restores full rows (~5x the tokens)",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_search_docs",
+    "description": "BM25 search over stored page snapshots (section text only; the raw html is write-only and never searched). Returns hash+url+title+project per doc, with the MATCHED section (order, heading, a snippet centered on the match): velruna_get_doc(hash, section=order) reads that section in full. Complements velruna_search, which searches verified facts, not pages.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "text to search in stored document sections (the raw html is never searched)"
+      },
+      {
+        "name": "project",
+        "type": "string",
+        "desc": "limit to documents tagged with this project",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "max documents to return (default 5, cap 20): the context budget for search results",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_status",
+    "description": "Check whether the facts store (OpenSearch) is reachable and report the effective configuration, plus storage state: cluster and index health, disk usage of the busiest data node, and whether the index is read-only. Never fails: returns ok=false plus an explanation when the store is unavailable, so you can tell the user what to fix instead of retrying."
+  },
+  {
+    "name": "velruna_workset_add",
+    "description": "Add one or more fact ids and/or nested workset references to a workset. The initial phase defaults to todo; done is accepted for reference entries (work already finished). Duplicate references in one call are collapsed. worksets resolves each name to its stable id; a reference that would close a cycle is refused (v2). priority orders the queue for velruna_workset_next.",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "workset name or alias"
+      },
+      {
+        "name": "fact_ids",
+        "type": "array",
+        "desc": "fact ids to add (a nested reference or fact id is required)",
+        "optional": true
+      },
+      {
+        "name": "worksets",
+        "type": "array",
+        "desc": "nested workset references by name or alias (v2)",
+        "optional": true
+      },
+      {
+        "name": "phase",
+        "type": "string",
+        "desc": "initial phase: todo|in_progress|blocked|testing|done|cancelled|failed (default todo); done is accepted for reference entries",
+        "optional": true
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "desc": "note stored on each added entry",
+        "optional": true
+      },
+      {
+        "name": "priority",
+        "type": "integer",
+        "desc": "queue priority for the added entries (larger is claimed first by velruna_workset_next)",
+        "optional": true
+      },
+      {
+        "name": "confirm_secret",
+        "type": "boolean",
+        "desc": "confirm a guard hit on note is a false positive (secret_guard=ask only); set only after the user approved the exact finding",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_workset_create",
+    "description": "Create a named workset: a shared ordered queue of fact references with a per-entry phase. The name is a slug (1..64 chars: a-z, 0-9, '_'); names are globally unique and a project label (default global) groups them for listing. Use velruna_workset_add to fill the queue.",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "workset slug: 1..64 characters from a-z, 0-9 and '_' (no leading/trailing '_', no '__')"
+      },
+      {
+        "name": "project",
+        "type": "string",
+        "desc": "project label; defaults to global",
+        "optional": true
+      },
+      {
+        "name": "confirm_secret",
+        "type": "boolean",
+        "desc": "confirm a guard hit on the project label is a false positive (secret_guard=ask only); set only after the user approved the exact finding",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_workset_cursor",
+    "description": "Read or move this reader's cursor (key author@host). With neither at nor clear it only reads the current position. A cursor is navigation state, not a journaled change: movers do not append to the workset journal. author and host are stored identity: the secret guard refuses a credential-like label.",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "workset name or alias"
+      },
+      {
+        "name": "at",
+        "type": "integer",
+        "desc": "set the cursor to this 1-based position (0 is a valid position)",
+        "optional": true
+      },
+      {
+        "name": "clear",
+        "type": "boolean",
+        "desc": "clear this reader's cursor",
+        "optional": true
+      },
+      {
+        "name": "author",
+        "type": "string",
+        "desc": "author label; defaults to the resolved writer label",
+        "optional": true
+      },
+      {
+        "name": "host",
+        "type": "string",
+        "desc": "host label; defaults to the resolved host label",
+        "optional": true
+      },
+      {
+        "name": "confirm_secret",
+        "type": "boolean",
+        "desc": "confirm a guard hit on author/host is a false positive (secret_guard=ask only); set only after the user approved the exact finding",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_workset_delete",
+    "description": "Delete a workset and its cursors. DESTRUCTIVE and shared: every reader of the queue loses it and there is no undo. MCP has no interactive prompt: pass confirm=true only after showing the name to the user; without it the call is refused.",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "workset name or alias to delete (destructive, no undo)"
+      },
+      {
+        "name": "confirm",
+        "type": "boolean",
+        "desc": "must be true to delete; without it the call is refused with the workset name for confirmation",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_workset_list",
+    "description": "List worksets, optionally limited to one project label. Each row carries name, project, aliases, entry count, version and updated_at \u2014 enough to pick the queue; velruna_workset_show reads the entries.",
+    "arguments": [
+      {
+        "name": "project",
+        "type": "string",
+        "desc": "project label to list; empty lists every project",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_workset_next",
+    "description": "Claim the next queue entry atomically: the highest priority, then the oldest added_at, moved to in_progress owned by author@host. A CAS conflict re-reads and retries, so two concurrent callers never win the same entry. An empty queue returns queue_empty=true with a hint (not an error). takeover extends the candidates to in_progress/blocked rows when no todo row remains.",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "workset name or alias"
+      },
+      {
+        "name": "takeover",
+        "type": "boolean",
+        "desc": "claim an in_progress/blocked entry when no todo row remains",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_workset_phase",
+    "description": "Move workset entries to another phase. The phase matrix and the ownership lock are enforced: done is reachable only through testing, failed is reachable from in_progress/blocked and reopens only through todo/in_progress, and an in_progress/blocked claim held by another author is broken only by takeover, by moving the entry to todo, or by staleness (workset_takeover_seconds). note is the journaled reason; priority rewrites the next-queue order.",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "workset name or alias"
+      },
+      {
+        "name": "fact_ids",
+        "type": "array",
+        "desc": "fact ids or nested workset ids to move (at least one)"
+      },
+      {
+        "name": "to",
+        "type": "string",
+        "desc": "target phase: todo|in_progress|blocked|testing|done|cancelled|failed"
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "desc": "reason for the move (stored in the journal)",
+        "optional": true
+      },
+      {
+        "name": "takeover",
+        "type": "boolean",
+        "desc": "break a claim held by another author (journaled as an explicit takeover)",
+        "optional": true
+      },
+      {
+        "name": "priority",
+        "type": "integer",
+        "desc": "also set the entry priority (larger is claimed first by velruna_workset_next)",
+        "optional": true
+      },
+      {
+        "name": "confirm_secret",
+        "type": "boolean",
+        "desc": "confirm a guard hit on note is a false positive (secret_guard=ask only); set only after the user approved the exact finding",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "velruna_workset_remove",
+    "description": "Remove one or more fact ids from a workset. Removing an entry drops its phase and claim; the change is journaled.",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "workset name or alias"
+      },
+      {
+        "name": "fact_ids",
+        "type": "array",
+        "desc": "fact ids to remove (at least one)"
+      }
+    ]
+  },
+  {
+    "name": "velruna_workset_rename",
+    "description": "Rename a workset. The old slug remains resolvable as an alias, so another agent's saved handle keeps working; entries and cursors are kept.",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "current workset name or alias"
+      },
+      {
+        "name": "new_name",
+        "type": "string",
+        "desc": "new slug; the old name stays resolvable as an alias"
+      }
+    ]
+  },
+  {
+    "name": "velruna_workset_show",
+    "description": "Show a workset's entries with fact_state (verified|obsolete|missing|unknown), phase, phase owner and phase age. Filters apply in order: phase/live_only first, then 1-based after/before positions in the filtered view (both exclusive), then limit (default 50, cap 200). live_only keeps only verified facts. The answer also carries the in_progress presence (author@host@index), every reader's cursor positions (author@host@index, newest first), self_verified done entries (only with journal>0, when the loaded rows prove the same author tested and closed them), and the newest journal entries when journal>0. Presence and cursors describe the whole workset, not the filtered window. A limit cut is reported as truncated_entries plus a hint.",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "workset name or alias"
+      },
+      {
+        "name": "after",
+        "type": "integer",
+        "desc": "keep entries after this 1-based position (exclusive)",
+        "optional": true
+      },
+      {
+        "name": "before",
+        "type": "integer",
+        "desc": "keep entries before this 1-based position (exclusive)",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "max entries to return (default 50, cap 200)",
+        "optional": true
+      },
+      {
+        "name": "phase",
+        "type": "array",
+        "desc": "phase filter (todo|in_progress|blocked|testing|done|cancelled|failed); applied before the positional window",
+        "optional": true
+      },
+      {
+        "name": "live_only",
+        "type": "boolean",
+        "desc": "keep only entries whose fact or workset reference is still verified",
+        "optional": true
+      },
+      {
+        "name": "journal",
+        "type": "integer",
+        "desc": "also return the newest N journal entries (0: no journal)",
+        "optional": true
+      },
+      {
+        "name": "expand",
+        "type": "boolean",
+        "desc": "also walk nested workset references (default depth 1, cap 5)",
+        "optional": true
+      },
+      {
+        "name": "depth",
+        "type": "integer",
+        "desc": "expansion depth with expand (default 1, cap 5)",
+        "optional": true
+      },
+      {
+        "name": "with_facts",
+        "type": "boolean",
+        "desc": "with expand, include the facts of every child workset",
+        "optional": true
+      }
+    ]
+  }
+]
