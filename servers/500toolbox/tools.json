@@ -1,0 +1,596 @@
+[
+  {
+    "name": "dns-lookup",
+    "description": "Queries public DNS for a hostname and returns every record of the requested type. Use it to verify a domain's mail routing before sending, confirm a DNS change has propagated, or find which nameservers a domain is on. Costs 1 credit per call.",
+    "arguments": [
+      {
+        "name": "hostname",
+        "description": "Domain to resolve, without a scheme. Example: example.com",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "recordType",
+        "description": "DNS record type to query. Defaults to A.",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "ssl-check",
+    "description": "Opens a TLS connection to the host and reports what certificate it presents - who issued it, when it expires, which hostnames it covers and whether the chain validates. The usual reason to call this is to catch a certificate that is about to expire before a visitor does. Costs 2 credits per call.",
+    "arguments": [
+      {
+        "name": "host",
+        "description": "Hostname to connect to, without a scheme. Example: example.com",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "ip-lookup",
+    "description": "Returns the approximate location, ASN, ISP and timezone behind an IP address. Commonly used to attribute traffic in logs or to spot that a request came from a hosting provider rather than a consumer connection. Costs 1 credit per call.",
+    "arguments": [
+      {
+        "name": "ip",
+        "description": "IPv4 or IPv6 address to look up.",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "reverse-ip",
+    "description": "Performs a reverse DNS lookup, returning the hostname an address claims. Useful when verifying that a crawler hitting your site really belongs to the search engine it says it does. Costs 1 credit per call.",
+    "arguments": [
+      {
+        "name": "ip",
+        "description": "IPv4 or IPv6 address to reverse-resolve.",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "http-request",
+    "description": "Issues an arbitrary HTTP request - any method, your own headers and body - and returns the full response including headers a browser would hide. Requests to private and loopback address ranges are refused. Costs 2 credits per call.",
+    "arguments": [
+      {
+        "name": "url",
+        "description": "Absolute http or https URL to request.",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "method",
+        "description": "HTTP method. Defaults to GET.",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "headers",
+        "description": "Request headers as a JSON object, or the same object encoded as a string. Example: {\"Accept\":\"application/json\"}.",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "body",
+        "description": "Request body, sent as-is for methods that allow one.",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "redirect-chain",
+    "description": "Walks a URL's redirect chain one hop at a time and reports the status code and destination of each. Use it to find redirect loops, unnecessary hops costing you crawl budget, or an HTTPS upgrade that silently drops the path. Costs 2 credits per call.",
+    "arguments": [
+      {
+        "name": "url",
+        "description": "Absolute URL to start from.",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "broken-links",
+    "description": "Downloads a page, pulls out every unique outbound link and checks each one, returning the status of all of them and flagging failures. This is the most expensive tool in the catalogue because it makes one request per link found. Costs 10 credits per call.",
+    "arguments": [
+      {
+        "name": "url",
+        "description": "Absolute URL of the page whose links should be checked.",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "maxLinks",
+        "description": "How many links to check, newest first. Defaults to 30, which is also the maximum.",
+        "type": "integer",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "seo-meta",
+    "description": "Fetches a page and extracts everything search engines and social platforms read from its head - title, meta description, canonical URL, robots directives, Open Graph and Twitter Card tags - plus the heading outline. Returns the raw values so an agent can judge them rather than being handed a score. Costs 2 credits per call.",
+    "arguments": [
+      {
+        "name": "url",
+        "description": "Absolute URL of the page to analyse.",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "hash-text",
+    "description": "Returns the hexadecimal digest of the supplied text. MD5 and SHA-1 are offered for checksum and legacy interoperability work only - neither is safe for passwords or signatures, and this tool will not pretend otherwise. Costs 1 credit per call.",
+    "arguments": [
+      {
+        "name": "text",
+        "description": "The string to hash.",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "algorithm",
+        "description": "Digest algorithm. Defaults to sha256.",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "bcrypt-hash",
+    "description": "Produces a BCrypt hash suitable for storing a password. BCrypt is intentionally slow, and the work factor controls how slow - higher is more resistant to offline cracking and costs proportionally more time. Costs 2 credits per call.",
+    "arguments": [
+      {
+        "name": "password",
+        "description": "Plaintext password to hash. Sent over TLS and never stored.",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "workFactor",
+        "description": "BCrypt cost parameter. Defaults to 11. Each step up doubles the time taken.",
+        "type": "integer",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "bcrypt-verify",
+    "description": "Verifies whether a password matches a stored BCrypt hash. The work factor is read from the hash itself, so verification costs the same as the hashing did. Costs 2 credits per call.",
+    "arguments": [
+      {
+        "name": "password",
+        "description": "Plaintext password to test.",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "hash",
+        "description": "The stored BCrypt hash to test against.",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "argon2-hash",
+    "description": "Produces an Argon2id hash. Argon2 is memory-hard as well as slow, which is what makes it resistant to GPU and ASIC cracking in a way BCrypt is not. Prefer this over BCrypt for new systems. Costs 3 credits per call.",
+    "arguments": [
+      {
+        "name": "password",
+        "description": "Plaintext password to hash. Sent over TLS and never stored.",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "argon2-verify",
+    "description": "Verifies whether a password matches a stored Argon2 hash, reading the cost parameters from the hash itself. Costs 3 credits per call.",
+    "arguments": [
+      {
+        "name": "password",
+        "description": "Plaintext password to test.",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "hash",
+        "description": "The stored Argon2 hash to test against.",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "qr-generate",
+    "description": "Encodes text or a URL as a QR code and returns it as a base64 PNG, ready to embed or save. Size and error-correction level are adjustable. Costs 1 credit per call.",
+    "arguments": [
+      {
+        "name": "text",
+        "description": "Text or URL to encode.",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "size",
+        "description": "Image edge length in pixels. Defaults to 300.",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "errorCorrection",
+        "description": "Error-correction level. Higher survives more damage but encodes less data. Defaults to M.",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "currency-rates",
+    "description": "Returns current exchange rates against a base currency. Rates are cached, so repeated calls inside the cache window return the same figures and stay fast. Indicative rates for calculation and display - not a dealing price. Costs 1 credit per call.",
+    "arguments": [
+      {
+        "name": "baseCurrency",
+        "description": "ISO 4217 code to quote against. Defaults to USD.",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "pdf-metadata",
+    "description": "Reads a PDF's document information dictionary and returns its metadata along with page count and encryption status. Only the metadata is parsed - page content is never rendered - so this stays cheap regardless of how large the document is. Costs 2 credits per call.",
+    "arguments": [
+      {
+        "name": "fileUrl",
+        "description": "Publicly reachable URL of the PDF to inspect.",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "word-to-pdf",
+    "description": "Downloads a Word-compatible file from a public URL and converts it to PDF with LibreOffice, preserving headings, fonts and layout. Supported uploads: .doc, .docx, .odt, .rtf. The converted PDF is returned as base64. Costs 15 credits per call.",
+    "arguments": [
+      {
+        "name": "fileUrl",
+        "description": "Publicly reachable URL of the Word/ODT/RTF file.",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "ppt-to-pdf",
+    "description": "Downloads a presentation from a public URL and converts it to PDF. Supported uploads: .ppt, .pptx, .odp. Costs 15 credits per call.",
+    "arguments": [
+      {
+        "name": "fileUrl",
+        "description": "Publicly reachable URL of the PPT/PPTX/ODP file.",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "pdf-to-word",
+    "description": "Downloads a PDF from a public URL and converts it to DOCX. Page count is capped on the worker (typically 40 pages). Returns the DOCX as base64. Costs 20 credits per call.",
+    "arguments": [
+      {
+        "name": "fileUrl",
+        "description": "Publicly reachable URL of the PDF.",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "pdf-to-excel",
+    "description": "Downloads a PDF from a public URL and extracts tables into sheets. Best on text-based PDFs with real tables. Page count is capped on the worker. Costs 20 credits per call.",
+    "arguments": [
+      {
+        "name": "fileUrl",
+        "description": "Publicly reachable URL of the PDF.",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "pdf-to-ppt",
+    "description": "Downloads a PDF from a public URL and builds a PowerPoint file with one slide per page. Page count is capped on the worker. Costs 20 credits per call.",
+    "arguments": [
+      {
+        "name": "fileUrl",
+        "description": "Publicly reachable URL of the PDF.",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "remove-background",
+    "description": "Downloads a PNG, JPEG, WebP or BMP from a public URL and runs ISNet background removal on the media worker. Returns a transparent PNG as base64. Costs 25 credits per call.",
+    "arguments": [
+      {
+        "name": "fileUrl",
+        "description": "Publicly reachable URL of the image.",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "image-upscale",
+    "description": "Downloads a PNG, JPEG, WebP or BMP from a public URL and upscales it on the media worker. Factor 2 is the default; factor 4 costs the same credits but takes longer and rejects larger source files. Costs 30 credits per call.",
+    "arguments": [
+      {
+        "name": "fileUrl",
+        "description": "Publicly reachable URL of the image.",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "factor",
+        "description": "Upscale factor. 2 or 4. Defaults to 2.",
+        "type": "integer",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "website-screenshot",
+    "description": "Loads a public URL in a real browser at the viewport you choose, waits for web fonts and the network to settle, then captures the visible area or the whole scrolling page. Requests to private or link-local addresses are refused, and ad/tracker hosts can be dropped before they render. Costs 25 credits per call.",
+    "arguments": [
+      {
+        "name": "url",
+        "description": "Public http(s) address to capture.",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "width",
+        "description": "Viewport width in CSS pixels. The page lays itself out at this width, so responsive breakpoints apply. Defaults to 1440.",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "height",
+        "description": "Viewport height in CSS pixels. Ignored when fullPage is true. Defaults to 900.",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "fullPage",
+        "description": "Capture the entire scrollable page. Scrolls first so lazy-loaded images are present. Defaults to False.",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "deviceScaleFactor",
+        "description": "1 for standard density, 2 for a Retina capture. Defaults to 1.",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "format",
+        "description": "png or jpeg. Defaults to png.",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "quality",
+        "description": "JPEG quality, 40-100. Ignored for png. Defaults to 85.",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "blockAds",
+        "description": "Drop known ad and tracker hosts before they render. Defaults to True.",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "hideOverlays",
+        "description": "Remove cookie banners, newsletter modals and large sticky panels after load. Defaults to False.",
+        "type": "boolean",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "html-to-image",
+    "description": "Renders markup you pass in - not a URL - using the same browser engine, so grid, flexbox, gradients and web fonts all behave normally. The markup is rendered with no base URL, so images must use absolute https addresses or data URIs. Useful for turning email templates, invoices and social cards into pictures without deploying them. Costs 25 credits per call.",
+    "arguments": [
+      {
+        "name": "html",
+        "description": "A full document or a bare fragment. Fragments are wrapped for you.",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "width",
+        "description": "Canvas width in CSS pixels; this is the viewport your CSS lays out against. Defaults to 1440.",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "height",
+        "description": "Canvas height in CSS pixels. Ignored when fullPage is true. Defaults to 900.",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "fullPage",
+        "description": "Capture the whole document rather than one canvas-sized frame. Defaults to False.",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "deviceScaleFactor",
+        "description": "1 for standard density, 2 for a Retina render. Defaults to 1.",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "format",
+        "description": "png or jpeg. Defaults to png.",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "quality",
+        "description": "JPEG quality, 40-100. Ignored for png. Defaults to 85.",
+        "type": "integer",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "ping",
+    "description": "Probes a public host and reports min/avg/max round-trip time, jitter and packet loss. ICMP is used where the environment permits raw sockets; otherwise a TCP handshake to the given port is timed instead. The response says which method produced the numbers, because the two are not interchangeable. Private, loopback and link-local addresses are refused. Costs 2 credits per call.",
+    "arguments": [
+      {
+        "name": "host",
+        "description": "Hostname or IP address. A full URL is accepted and its host is used.",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "count",
+        "description": "How many probes to send. Defaults to 4.",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "port",
+        "description": "TCP port used when ICMP is unavailable. Defaults to 443.",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "timeoutMs",
+        "description": "Per-probe timeout in milliseconds. Defaults to 2000.",
+        "type": "integer",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "smtp-test",
+    "description": "Speaks SMTP to the server: connects, reads the banner, sends EHLO, upgrades with STARTTLS where offered, inspects the TLS certificate, and - only when credentials are supplied - verifies that AUTH is accepted. It CANNOT send mail, by design, so it is not usable as a relay. Only ports 25, 465, 587 and 2525 are permitted, and private addresses are refused. Costs 3 credits per call.",
+    "arguments": [
+      {
+        "name": "host",
+        "description": "Mail server hostname.",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "port",
+        "description": "25, 465, 587 or 2525. Defaults to 587.",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "encryption",
+        "description": "starttls, ssl or none. Port 465 always uses implicit TLS. Defaults to starttls.",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "username",
+        "description": "Optional. Supplying credentials adds an AUTH check; they are used once and never stored.",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "password",
+        "description": "Optional, required only alongside username.",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "web-scrape",
+    "description": "Downloads a page through the SSRF-guarded client and returns its structure: title, meta description, canonical, language, Open Graph tags, every heading, deduplicated links marked internal/external and nofollow, images with alt text, and the readable text with a word count. An optional simple selector (tag name, .class or #id) returns just the text of matching elements. Costs 3 credits per call.",
+    "arguments": [
+      {
+        "name": "url",
+        "description": "Absolute http(s) address of the page.",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "selector",
+        "description": "Optional simple selector: a tag name, .class or #id. Full CSS is not supported.",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "includeText",
+        "description": "Include the page's readable text. Turn off for a smaller response. Defaults to True.",
+        "type": "boolean",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "gold-price",
+    "description": "Returns the current spot price in one of 32 currencies, converted to troy ounce, gram and tola, plus a per-karat breakdown for gold (24K down to 10K) using exact purity constants. Quotes are cached briefly; if the upstream feed is unavailable the last good value is returned with stale set to true rather than failing. Costs 1 credit per call.",
+    "arguments": [
+      {
+        "name": "metal",
+        "description": "gold or silver. Defaults to gold.",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "currency",
+        "description": "USD, GBP, EUR, CAD, AUD, JPY, CNY, PKR, INR, AED, SAR, TRY, BDT, NGN, ZAR, CHF, SGD, HKD, MYR, THB, IDR, EGP, PHP, KRW, MXN, BRL, NZD, SEK, NOK, DKK, PLN or CZK. Defaults to USD.",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "watermark-image",
+    "description": "Downloads an image from a public URL and draws a text watermark over it. Position and opacity are configurable, so the same call covers a discreet corner credit and a full diagonal proof stamp. Runs on the same code path as the browser tool. Costs 2 credits per call.",
+    "arguments": [
+      {
+        "name": "fileUrl",
+        "description": "Publicly reachable URL of a PNG, JPEG or WebP image.",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "text",
+        "description": "Watermark text to draw.",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "opacity",
+        "description": "0.05 to 1. Lower is more discreet. Defaults to 0.35.",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "position",
+        "description": "center, top-left, top-right, bottom-left, bottom-right or tile. Defaults to bottom-right.",
+        "type": "string",
+        "required": false
+      }
+    ]
+  }
+]
