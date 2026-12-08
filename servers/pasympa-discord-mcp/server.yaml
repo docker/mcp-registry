@@ -1,0 +1,48 @@
+name: pasympa-discord-mcp
+image: mcp/pasympa-discord-mcp
+type: server
+longLived: true
+meta:
+  category: communication
+  tags:
+    - discord
+    - discord-bot
+    - moderation
+    - community-management
+about:
+  title: Discord (PaSympa)
+  description: "Run your Discord through your own bot: messages, moderation, roles, channels, forums, webhooks and scheduled events. Toolset selection, read-only mode, a guild allow-list and dry runs for mass actions."
+  icon: https://raw.githubusercontent.com/PaSympa/discord-mcp/main/.github/assets/logo-512.png
+source:
+  project: https://github.com/PaSympa/discord-mcp
+  branch: stable
+  commit: f8115ac5c55e3e8f34adce5de38329e12c4f32e6
+config:
+  description: Connect your Discord bot and choose which tools to expose
+  secrets:
+    - name: pasympa-discord-mcp.token
+      env: DISCORD_TOKEN
+      example: <DISCORD_TOKEN>
+      description: Bot token from the [Discord Developer Portal](https://discord.com/developers/applications), under Bot then Reset Token. Enable the Server Members and Message Content intents on the same page.
+  env:
+    - name: DISCORD_MCP_TOOLSETS
+      example: all
+      value: "{{pasympa-discord-mcp.toolsets}}"
+    - name: DISCORD_MCP_READ_ONLY
+      example: "false"
+      value: "{{pasympa-discord-mcp.read_only}}"
+    - name: DISCORD_ALLOWED_GUILDS
+      example: ""
+      value: "{{pasympa-discord-mcp.allowed_guilds}}"
+  parameters:
+    type: object
+    properties:
+      toolsets:
+        type: string
+        description: Comma-separated toolsets to expose, such as discovery,messages. Empty or all exposes every tool. Toolsets are discovery, messages, channels, permissions, members, roles, moderation, screening, stats, forums, webhooks, scheduled_events, invites, dm and polls.
+      read_only:
+        type: boolean
+        description: Expose only the tools annotated readOnlyHint, within the selected toolsets.
+      allowed_guilds:
+        type: string
+        description: Comma-separated guild IDs the server may act on. Empty allows every guild the bot is in.
