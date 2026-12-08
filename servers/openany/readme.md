@@ -1,1 +1,1 @@
-Docs: https://github.com/openanysi/openany-mcp
+Docs: https://github.com/siopenany/openany-mcp
