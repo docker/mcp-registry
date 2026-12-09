@@ -1,0 +1,87 @@
+name: claix-core
+image: mcp/claix-core
+type: server
+meta:
+  category: database
+  tags:
+    - database
+    - sql
+    - postgres
+    - mysql
+    - sqlite
+about:
+  title: Claix Core
+  description: Deterministic AST-based SQL firewall and row-scoped database reads for AI agents (zero LLM calls at check time)
+  icon: https://avatars.githubusercontent.com/u/316215210?s=200&v=4
+source:
+  project: https://github.com/claix-dev/claix-core
+  branch: main
+  commit: beae894aa73936481a9f24f0124706ed3b4e7919
+run:
+  volumes:
+    - "{{claix-core.config_path}}:/claix:ro"
+config:
+  description: Database connection and the Claix config folder (agents, guards, routes) mounted at /claix
+  secrets:
+    - name: claix-core.db_password
+      env: CLAIX_DB_PASSWORD
+      example: <CLAIX_DB_PASSWORD>
+      description: Password for the database role Claix uses.
+  env:
+    - name: CLAIX_DB_ENGINE
+      example: postgres
+      value: "{{claix-core.db_engine}}"
+    - name: CLAIX_DB_HOST
+      example: db.internal
+      value: "{{claix-core.db_host}}"
+    - name: CLAIX_DB_PORT
+      example: "5432"
+      value: "{{claix-core.db_port}}"
+    - name: CLAIX_DB_NAME
+      example: app
+      value: "{{claix-core.db_name}}"
+    - name: CLAIX_DB_USER
+      example: claix_agent
+      value: "{{claix-core.db_user}}"
+    - name: CLAIX_DB_SCHEMA
+      example: public
+      value: "{{claix-core.db_schema}}"
+    - name: CLAIX_DB_SSL
+      example: require
+      value: "{{claix-core.db_ssl}}"
+    - name: CLAIX_DB_PATH
+      example: /claix/shop.sqlite
+      value: "{{claix-core.db_path}}"
+    - name: CLAIX_CONFIG_DIR
+      example: /claix
+      value: /claix
+  parameters:
+    type: object
+    properties:
+      db_engine:
+        type: string
+        description: postgres, mysql, mariadb, sqlserver, or sqlite.
+      db_host:
+        type: string
+        description: Database host. Not used for SQLite.
+      db_port:
+        type: string
+        description: Database port. 5432, 3306, or 1433 when omitted.
+      db_name:
+        type: string
+        description: Database name.
+      db_user:
+        type: string
+        description: Database role. Not used for SQLite.
+      db_schema:
+        type: string
+        description: Schema for unqualified table names. public, the database name, dbo, or main when omitted.
+      db_ssl:
+        type: string
+        description: require, verify-full, or disable. SQL Server cannot use disable.
+      db_path:
+        type: string
+        description: SQLite file inside the container. Set CLAIX_DB_ENGINE to sqlite.
+      config_path:
+        type: string
+        description: Host path of the Claix config folder. Mounted read-only at /claix.
