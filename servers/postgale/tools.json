@@ -1,1 +1,540 @@
-[]
+[
+  {
+    "name": "get_api_key_info",
+    "description": "Shows the credential in use (type api_key or oauth; name, prefix or connected app and user, organization) and the effective approval policy: whether this API key or connected app, the organization or each connected account requires human approval. When any applies, posts created or published through this key are held as pending_approval until a human approves them in the Postgale dashboard.",
+    "arguments": [],
+    "annotations": {
+      "title": "API key info",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_accounts",
+    "description": "Lists the social accounts connected to this organization (id, platform, account name, externalId, status active|needs_reconnect, token expiry, per-account approval). Use the id as accountId in create_post.",
+    "arguments": [
+      {
+        "name": "externalId",
+        "type": "string",
+        "desc": "Only accounts with this customer reference",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "List accounts",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_account_health",
+    "description": "Checks connected accounts (read-only): token validity and expiry, status (needs_reconnect), granted scopes, missing permissions with the features they block, publishing limit (Instagram/Threads) and recommendations. Results are cached for 10 minutes unless refresh is true. Without accountId returns every account.",
+    "arguments": [
+      {
+        "name": "accountId",
+        "type": "string",
+        "desc": "One account id; omit for all accounts",
+        "optional": true
+      },
+      {
+        "name": "refresh",
+        "type": "boolean",
+        "desc": "Re-check with the platform instead of using the 10-minute cache",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Account health",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "connect_account",
+    "description": "Returns an OAuth URL that the account owner must open in a browser to connect a social account to this organization (valid for 10 minutes). Instagram, TikTok, Facebook Pages, Threads, WhatsApp, Telegram, Discord, Bluesky, Mastodon and LinkedIn personal profiles can be connected live; X is coming soon; LinkedIn Pages (company pages, variant pages) are coming soon; other platforms are not available yet. Facebook lets the owner pick which Pages to connect (one account per Page; see select_connection). WhatsApp: the link opens Meta's Embedded Signup, where the owner picks or creates the WhatsApp Business Account and phone number; the number is then subscribed to webhooks and registered (one account per number; with several numbers the result may be a pending selection). To connect a number with a token you already have, use whatsapp_connect_number. Telegram has no OAuth: the result is a one-time code (15 minutes) with instructions instead of a URL; give them to the person who runs the channel or group (add the bot as an admin with the right to post, then send /connect <code> in the chat); the chat then shows up in list_accounts. Discord: the link lets a server admin install Postgale's bot in a server and pick the channels (one account per channel; discord_connect_channel binds more later). Mastodon: pass instance (the server's domain, e.g. hachyderm.io); the link opens that server's authorization page. Bluesky has no OAuth link: pass handle and appPassword (an app password the owner creates in Bluesky under Settings → Privacy and security → App passwords, never their account password) and the account is connected right away; when you do not have them, ask the owner to connect Bluesky in Dashboard → Accounts instead.",
+    "arguments": [
+      {
+        "name": "platform",
+        "type": "string",
+        "desc": "Platform to connect: instagram, tiktok, facebook, threads, linkedin, whatsapp, telegram, discord, bluesky or mastodon; x is coming soon (refused while X cannot be connected)"
+      },
+      {
+        "name": "externalId",
+        "type": "string",
+        "desc": "Your own reference (e.g. your user id), stored on the connected account(s)",
+        "optional": true
+      },
+      {
+        "name": "variant",
+        "type": "string",
+        "desc": "linkedin: pages = LinkedIn Pages (company pages), coming soon (answers 400 while not enabled); omit for personal profiles",
+        "optional": true
+      },
+      {
+        "name": "instance",
+        "type": "string",
+        "desc": "mastodon (required): the server's domain, e.g. mastodon.social",
+        "optional": true
+      },
+      {
+        "name": "handle",
+        "type": "string",
+        "desc": "bluesky (required): the handle, e.g. yourname.bsky.social",
+        "optional": true
+      },
+      {
+        "name": "appPassword",
+        "type": "string",
+        "desc": "bluesky (required): a Bluesky app password (xxxx-xxxx-xxxx-xxxx), stored encrypted",
+        "optional": true
+      },
+      {
+        "name": "accountId",
+        "type": "string",
+        "desc": "Reconnecting: the id of the existing account (from list_accounts). A reconnect takes no new seat when billing applies",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Connect account",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "upload_media",
+    "description": "Stores an image or video from a public URL or base64 data. Allowed types: image/jpeg, image/png, image/webp, image/gif, video/mp4, video/quicktime, application/pdf, application/vnd.ms-powerpoint, application/vnd.openxmlformats-officedocument.presentationml.presentation, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document. The result's publicUrl is what to pass as mediaUrl/mediaUrls for Instagram and TikTok (Instagram images must be JPEG). Documents (PDF, PPT, PPTX, DOC, DOCX, up to 100 MB) are accepted too, for LinkedIn document posts (mediaItems type document). base64 is limited to about 3 MB of file (an MCP request carries at most 4 MiB); for anything larger, and for videos, pass url instead.",
+    "arguments": [
+      {
+        "name": "url",
+        "type": "string",
+        "desc": "Public http(s) URL to import (provide url or base64); recommended, and required for files over about 3 MB",
+        "optional": true
+      },
+      {
+        "name": "base64",
+        "type": "string",
+        "desc": "File contents as base64 (a data: URL prefix is accepted); only for files up to about 3 MB",
+        "optional": true
+      },
+      {
+        "name": "fileName",
+        "type": "string",
+        "desc": "File name to store, e.g. photo.jpg",
+        "optional": true
+      },
+      {
+        "name": "mimeType",
+        "type": "string",
+        "desc": "MIME type; required with base64, otherwise taken from the URL response",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Upload media",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "list_media",
+    "description": "Lists the most recent 200 uploaded media files (id, fileName, mimeType, publicUrl, size).",
+    "arguments": [],
+    "annotations": {
+      "title": "List media",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "validate_post",
+    "description": "Checks a post without creating it: runs every check create_post and publishing would (content, targets, account ownership and health, per-platform options and media rules, approval, 24-hour duplicate content, requestId replay) and returns ALL problems at once: {valid, errors, warnings, targets[{accountId, ok, errors}], wouldRequireApproval, approvalReasons, duplicateOfPostId, replayOfPostId, status}. Same arguments as create_post. Call it before create_post when unsure; fix every error, then create. Media URLs are only checked offline unless checkMedia is true (then each URL is requested).",
+    "arguments": [
+      {
+        "name": "content",
+        "type": "string",
+        "desc": "Post text"
+      },
+      {
+        "name": "platforms",
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "desc": "Target accounts (1-20, distinct accountIds)"
+      },
+      {
+        "name": "scheduledFor",
+        "type": "string",
+        "desc": "ISO 8601 date-time with a UTC offset (naive = UTC, warned as schedule_without_offset; in the past = schedule_in_past error)",
+        "optional": true
+      },
+      {
+        "name": "publishNow",
+        "type": "boolean",
+        "desc": "Validate as a live publish",
+        "optional": true
+      },
+      {
+        "name": "requestId",
+        "type": "string",
+        "desc": "Checked for replay, never used up",
+        "optional": true
+      },
+      {
+        "name": "checkMedia",
+        "type": "boolean",
+        "desc": "Also request each media URL (slower)",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Validate post",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "create_post",
+    "description": "Creates a post for one or more connected accounts.\n- Neither publishNow nor scheduledFor: saved as a draft (publish later with publish_post), or pending_approval when approval applies.\n- scheduledFor: scheduled for that time (ISO 8601 with a UTC offset, e.g. 2026-11-01T15:00:00+01:00; without an offset it is read as UTC and a schedule_without_offset warning is returned; more than a minute in the past is refused with schedule_in_past). publishNow: published LIVE to the real platforms right away.\n- If approval is required (see get_api_key_info) the post becomes pending_approval and waits for a human in the dashboard.\n- TikTok direct posts (not draft) always become pending_approval: a person chooses their privacy, interaction and disclosure settings in the dashboard.\n- The same content cannot be posted twice to the same account within 24 hours (409 duplicate_content; failed and rejected posts do not count); pass requestId to retry safely.\nPer-platform platformSpecificData:\n- instagram: {mediaUrl (public HTTPS; images must be JPEG; use upload_media publicUrl), mediaType?: IMAGE|VIDEO|REELS|STORIES|CAROUSEL (CAROUSEL takes mediaUrls, 2-20; mediaKinds?: image|video per URL when a URL has no file extension), firstComment?, collaborators?, userTags?, locationId?, altText?/altTexts?, Reels: shareToFeed?, thumbOffset?, coverUrl?, audioName?, trialParams?; commentsEnabled?}; content is the caption (max 2200 chars, max 30 hashtags).\n- facebook: {contentType?: feed|reel|story, mediaUrl?/mediaUrls? (up to 10 photos) or a video, link?, title?, firstComment?, draft?, geoRestriction? {countries: 1-25 two-letter codes; feed posts only}}; content is the post message.\n- threads: {mediaUrl?/mediaUrls? (carousel 2-20), mediaType?, topicTag?, replyControl?, altText?/altTexts?, linkAttachment?, firstComment?, threadItems?}; content max 500 chars.\n- tiktok: {privacyLevel (REQUIRED for direct posts: one of tiktok_get_creator_info's levels; SELF_ONLY while the app is unaudited), mediaUrl (one video) or mediaType photo + mediaUrls (1-35 JPEG/WebP), allowComment?, allowDuet?, allowStitch? (all off unless true), commercialContentType?, title?/description? (photos), photoCoverIndex?, videoCoverTimestampMs?, isAigc?, autoAddMusic? (photos), uploadMode?, draft? (Creator Inbox draft instead of a direct post)}; content is the video caption (max 2200). Zernio-style tiktokSettings are accepted too.\n- tiktok_business: like tiktok, read tiktok_business_get_settings first. Videos: mediaUrl (MP4/MOV/WebM, 3-600 s, verified domain), always public (privacyLevel PUBLIC_TO_EVERYONE or omitted), customThumbnailUrl?, videoCoverTimestampMs?, locationId?+locationName?, musicSoundId? (+musicSoundVolume 0-100, musicSoundStart?, musicSoundEnd?, videoOriginalSoundVolume?), isAigc?, isAdsOnly?, ttoInviteLink? (TikTok One campaign link; needs commercialContentType brand_content), allowComment/allowDuet/allowStitch?; photos: mediaType photo, mediaUrls (1-35 JPEG/WebP), privacyLevel (REQUIRED), title? (max 90), description? (caption, max 4000), photoCoverIndex?, autoAddMusic?, locationId?+locationName?; commercialContentType?; draft? (sent to the account's TikTok inbox). tiktokBusinessSettings (camel or snake case) wins over top-level keys. Captions: max 2200 (videos), 30 mentions.\n- telegram: {mediaUrl? (one photo, video or document) or mediaUrls? (album of 2-10; documents cannot be mixed with photos/videos), mediaType?: text|photo|video|document, parseMode?: MarkdownV2|HTML, disableNotification?, disableLinkPreview?}; content is the message (max 4096) or, with media, the caption (max 1024).\n- discord: {mediaUrl?/mediaUrls? (up to 10 attachments, ≤10 MB each, 25 MB in all), embeds? (≤10 Discord embed objects), poll? (not with attachments), tts?, forumThreadName? (required on forum channels), forumAppliedTags?, threadFromMessage?, crosspost?, username?/webhookUsername?, avatarUrl?/webhookAvatarUrl?, silent?, mentionEveryone?}; content is the message (max 2000).\n- bluesky: {mediaUrl?/mediaUrls? (≤4 images ≤1 MB each, or one MP4 video ≤100 MB and ≤3 min), altText?/altTexts?, threadItems?, replyTo?, langs?, disableLinkPreview?}; content max 300 graphemes.\n- mastodon: {mediaUrl?/mediaUrls? (up to the server's maximum, usually 4, or one video), altText?/altTexts?, visibility?: public|unlisted|private|direct, spoilerText?, sensitive?, language?, threadItems?, inReplyToId?}; content up to the server's limit (usually 500; links count 23).\n- linkedin (personal profiles): {mediaItems? [{type: image|video|document, url, thumbnail? (video), title?, altText?}] or mediaUrl?/mediaUrls? with mediaType? image|video|document (≤20 images, or 1 video, or 1 document ≤100 MB; never mixed), documentTitle? (documents), poll? {question ≤140, options 2-4 of ≤30 chars, duration? ONE_DAY|THREE_DAYS|SEVEN_DAYS|FOURTEEN_DAYS} (no media), reshareOf? (share/ugcPost URN or post link; no media or poll)}; content max 3000 (for a reshare, the commentary), mentions as @[Name](urn:li:person:…|urn:li:organization:…) or @[company URL]. Pending LinkedIn approval, refused on personal profiles: firstComment, organizationUrn of a Company Page, and person profile URL mentions.",
+    "arguments": [
+      {
+        "name": "content",
+        "type": "string",
+        "desc": "Post text (Instagram caption, TikTok description, X/Bluesky/LinkedIn post text, Mastodon status, Telegram message or caption, Discord message)"
+      },
+      {
+        "name": "platforms",
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "desc": "Target accounts (1-20, distinct accountIds)"
+      },
+      {
+        "name": "scheduledFor",
+        "type": "string",
+        "desc": "ISO 8601 date-time with a UTC offset, e.g. 2026-11-01T15:00:00+01:00 or 2026-11-01T14:00:00Z (naive = UTC, with a schedule_without_offset warning); must be in the future",
+        "optional": true
+      },
+      {
+        "name": "publishNow",
+        "type": "boolean",
+        "desc": "Publish live immediately (subject to approval)",
+        "optional": true
+      },
+      {
+        "name": "requestId",
+        "type": "string",
+        "desc": "Idempotency key: a retry with the same key returns the original post instead of creating another",
+        "optional": true
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "true: only validate (same result as validate_post); nothing is created and requestId is not used up",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Create post",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "get_post",
+    "description": "Gets one post with per-platform target status, platformPostId, URL and error.",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Post id"
+      }
+    ],
+    "annotations": {
+      "title": "Get post",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_posts",
+    "description": "Lists posts with their per-platform targets, newest first, optionally filtered by status: up to limit per page (default and max 100); pass the answer's nextBefore as before for the next (older) page (null on the last page).",
+    "arguments": [
+      {
+        "name": "status",
+        "type": "string",
+        "desc": "Only posts with this status",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Maximum posts (default 100)",
+        "optional": true
+      },
+      {
+        "name": "before",
+        "type": "string",
+        "desc": "nextBefore of the previous page",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "List posts",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_platform_posts",
+    "description": "Lists the account's most recent posts as they exist on the platform (published through Postgale or directly), with text, url, media, publish time and metrics where the platform reports them, and postgalePostId when Postgale published it. Read-only.",
+    "arguments": [
+      {
+        "name": "accountId",
+        "type": "string",
+        "desc": "Account id"
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Max posts (default 25)",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "List platform posts",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "get_analytics",
+    "description": "Read-only insights:\n- post: per-target insights of a Postgale post (postId; stored for best_time)\n- account: account insights (accountId; metrics, period, since, until, metricType, breakdown, timeframe)\n- demographics: audience by breakdown age|city|country|gender (accountId; metric, timeframe). Instagram needs 100+ followers\n- online_followers: followers online per hour (Instagram)\n- best_time: best UTC weekday/hour slots from past posts (accountId optional, days default 90), falling back to online followers or defaults\n- publishing_limit: posts used/allowed in the 24-hour window (Instagram, Threads)",
+    "arguments": [
+      {
+        "name": "type",
+        "type": "string",
+        "desc": "Which analytics"
+      },
+      {
+        "name": "accountId",
+        "type": "string",
+        "desc": "Account id (account, demographics, online_followers, publishing_limit; optional for post/best_time)",
+        "optional": true
+      },
+      {
+        "name": "postId",
+        "type": "string",
+        "desc": "Postgale post id (post)",
+        "optional": true
+      },
+      {
+        "name": "metrics",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "desc": "Metric names to request instead of the defaults",
+        "optional": true
+      },
+      {
+        "name": "period",
+        "type": "string",
+        "desc": "account: day | week | days_28 | lifetime",
+        "optional": true
+      },
+      {
+        "name": "since",
+        "type": "string",
+        "desc": "account: start (ISO date or unix seconds)",
+        "optional": true
+      },
+      {
+        "name": "until",
+        "type": "string",
+        "desc": "account: end (ISO date or unix seconds)",
+        "optional": true
+      },
+      {
+        "name": "metricType",
+        "type": "string",
+        "desc": "account (Instagram): total_value | time_series",
+        "optional": true
+      },
+      {
+        "name": "breakdown",
+        "type": "string",
+        "desc": "demographics: age | city | country | gender; account: optional breakdown",
+        "optional": true
+      },
+      {
+        "name": "metric",
+        "type": "string",
+        "desc": "demographics metric",
+        "optional": true
+      },
+      {
+        "name": "timeframe",
+        "type": "string",
+        "desc": "demographics (Instagram): this_month | this_week",
+        "optional": true
+      },
+      {
+        "name": "days",
+        "type": "integer",
+        "desc": "best_time: look-back window in days (default 90)",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Analytics",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "list_actions",
+    "description": "Lists agent actions (comment replies and moderation, DMs, published-post changes, X engagement) queued for human approval in this organization, newest first, with their status: pending_approval, approved, rejected, executed (with the result) or failed (with the error). Read-only: approving, editing and rejecting happens in the Postgale dashboard.",
+    "arguments": [
+      {
+        "name": "status",
+        "type": "string",
+        "desc": "Only this status",
+        "optional": true
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "desc": "Only this kind, e.g. comment.reply or message.send",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Maximum actions (default 50)",
+        "optional": true
+      },
+      {
+        "name": "before",
+        "type": "string",
+        "desc": "nextBefore of the previous page",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "List queued actions",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "search_tools",
+    "description": "Finds Postgale tools that are not in the tool list: 135 tools for posts, comments, direct messages, WhatsApp, Telegram, Discord, TikTok, LinkedIn, Instagram/Facebook, Meta Ads, analytics, media, profiles and webhooks. Pass keywords (e.g. \"reply comment\", \"whatsapp template\", \"best time to post\") and/or a group; returns names with one-line summaries. Then describe_tool for the input schema and call_tool to run it. Without query and group it returns the groups.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Keywords or a tool name",
+        "optional": true
+      },
+      {
+        "name": "group",
+        "type": "string",
+        "desc": "Only tools of this group (case-insensitive, partial match): Accounts & connect; Approvals; Media; Posts; Comments & mentions; Direct messages; Telegram; Instagram & Facebook; X (coming soon); WhatsApp; Broadcasts & contacts; TikTok (see /docs/tiktok); TikTok Business (TikTok API for Business); Discord (see /docs/discord); LinkedIn (see /docs/linkedin); Meta Ads (see /docs/ads); Analytics; Webhooks",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Results per page (default 10, at most 50)",
+        "optional": true
+      },
+      {
+        "name": "offset",
+        "type": "integer",
+        "desc": "Results to skip: the nextOffset of the previous page",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Search tools",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "describe_tool",
+    "description": "Returns the full definition of up to 10 tools found with search_tools: description, input schema (JSON Schema) and annotations (readOnlyHint, destructiveHint). Read it before call_tool; do not guess arguments.",
+    "arguments": [
+      {
+        "name": "names",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "desc": "Tool names"
+      }
+    ],
+    "annotations": {
+      "title": "Describe tools",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "call_tool",
+    "description": "Runs any Postgale tool by name with its arguments (from describe_tool), exactly as calling it directly: same validation, permissions, approval queue and result. Writes made this way publish or send live unless approval holds them; follow each tool's own description and annotations.",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Tool name (from search_tools)"
+      },
+      {
+        "name": "arguments",
+        "type": "object",
+        "desc": "The tool's arguments, per its input schema",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Run a tool",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  }
+]
