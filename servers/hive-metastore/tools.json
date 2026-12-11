@@ -1,0 +1,368 @@
+[
+  {
+    "name": "get_metastore_info",
+    "description": "Check the connection: server version, catalogs, database count and this server's\n        settings (endpoints, timeout, limits)."
+  },
+  {
+    "name": "list_catalogs",
+    "description": "List the metastore's catalogs (Hive 3+) with their descriptions and locations."
+  },
+  {
+    "name": "list_databases",
+    "description": "List database names matching a pattern, sorted.",
+    "arguments": [
+      {
+        "name": "pattern",
+        "type": "string",
+        "desc": "Metastore name pattern: '*' wildcard, '|' between alternatives",
+        "optional": true
+      },
+      {
+        "name": "catalog",
+        "type": "string",
+        "desc": "Catalog (Hive 3+). Defaults to HMS_CATALOG, else the metastore default",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Most items to return (capped by HMS_MAX_RESULTS)",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "get_database",
+    "description": "Describe a database: location, managed location, owner, parameters, and for\n        Hive 4 remote databases the data connector.",
+    "arguments": [
+      {
+        "name": "database",
+        "type": "string",
+        "desc": "Database name"
+      },
+      {
+        "name": "catalog",
+        "type": "string",
+        "desc": "Catalog (Hive 3+). Defaults to HMS_CATALOG, else the metastore default",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "list_tables",
+    "description": "List tables in a database with their types and comments, optionally filtered by\n        name pattern and table type.",
+    "arguments": [
+      {
+        "name": "database",
+        "type": "string",
+        "desc": "Database name"
+      },
+      {
+        "name": "pattern",
+        "type": "string",
+        "desc": "Metastore name pattern: '*' wildcard, '|' between alternatives",
+        "optional": true
+      },
+      {
+        "name": "table_type",
+        "type": "string",
+        "desc": "MANAGED_TABLE, EXTERNAL_TABLE, VIRTUAL_VIEW or MATERIALIZED_VIEW",
+        "optional": true
+      },
+      {
+        "name": "catalog",
+        "type": "string",
+        "desc": "Catalog (Hive 3+). Defaults to HMS_CATALOG, else the metastore default",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Most items to return (capped by HMS_MAX_RESULTS)",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "get_table",
+    "description": "Describe a table: columns, partition keys, location, InputFormat/OutputFormat/SerDe,\n        parameters, basic statistics, view text, and the detected format (Iceberg, Delta,\n        Hudi or plain Hive files, with the evidence for it).",
+    "arguments": [
+      {
+        "name": "database",
+        "type": "string",
+        "desc": "Database name"
+      },
+      {
+        "name": "table",
+        "type": "string",
+        "desc": "Table name"
+      },
+      {
+        "name": "catalog",
+        "type": "string",
+        "desc": "Catalog (Hive 3+). Defaults to HMS_CATALOG, else the metastore default",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "list_partitions",
+    "description": "List a page of a table's partitions in partition-name order, with location,\n        creation time and statistics parameters. Use next_offset to fetch the next page.",
+    "arguments": [
+      {
+        "name": "database",
+        "type": "string",
+        "desc": "Database name"
+      },
+      {
+        "name": "table",
+        "type": "string",
+        "desc": "Table name"
+      },
+      {
+        "name": "filter",
+        "type": "string",
+        "desc": "Partition filter on partition keys, e.g. ds >= \"2024-01-01\" AND region = \"eu\" (string literals in double quotes)",
+        "optional": true
+      },
+      {
+        "name": "offset",
+        "type": "integer",
+        "desc": "Partitions to skip, for paging",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Most items to return (capped by HMS_MAX_RESULTS)",
+        "optional": true
+      },
+      {
+        "name": "catalog",
+        "type": "string",
+        "desc": "Catalog (Hive 3+). Defaults to HMS_CATALOG, else the metastore default",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "get_partition",
+    "description": "Describe one partition: values, storage, all parameters and statistics, and its\n        schema if it differs from the table's.",
+    "arguments": [
+      {
+        "name": "database",
+        "type": "string",
+        "desc": "Database name"
+      },
+      {
+        "name": "table",
+        "type": "string",
+        "desc": "Table name"
+      },
+      {
+        "name": "partition",
+        "type": "string",
+        "desc": "Partition name, e.g. ds=2024-01-01/hr=00"
+      },
+      {
+        "name": "catalog",
+        "type": "string",
+        "desc": "Catalog (Hive 3+). Defaults to HMS_CATALOG, else the metastore default",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "get_partition_stats",
+    "description": "Count a table's partitions and summarise the most recent ones (greatest partition\n        names): files, bytes, rows and average file size.",
+    "arguments": [
+      {
+        "name": "database",
+        "type": "string",
+        "desc": "Database name"
+      },
+      {
+        "name": "table",
+        "type": "string",
+        "desc": "Table name"
+      },
+      {
+        "name": "recent",
+        "type": "integer",
+        "desc": "How many of the newest partitions to summarise",
+        "optional": true
+      },
+      {
+        "name": "catalog",
+        "type": "string",
+        "desc": "Catalog (Hive 3+). Defaults to HMS_CATALOG, else the metastore default",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "get_table_statistics",
+    "description": "Table-level statistics (rows, files, size, accuracy flags) and per-column\n        statistics (nulls, distinct values, min/max, lengths).",
+    "arguments": [
+      {
+        "name": "database",
+        "type": "string",
+        "desc": "Database name"
+      },
+      {
+        "name": "table",
+        "type": "string",
+        "desc": "Table name"
+      },
+      {
+        "name": "columns",
+        "type": "array",
+        "desc": "Columns to fetch statistics for (default all)",
+        "items": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      {
+        "name": "catalog",
+        "type": "string",
+        "desc": "Catalog (Hive 3+). Defaults to HMS_CATALOG, else the metastore default",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "list_functions",
+    "description": "List permanent user-defined functions with their classes and resource URIs.",
+    "arguments": [
+      {
+        "name": "database",
+        "type": "string",
+        "desc": "Database to list; omit to search all databases",
+        "optional": true
+      },
+      {
+        "name": "pattern",
+        "type": "string",
+        "desc": "Metastore name pattern: '*' wildcard, '|' between alternatives",
+        "optional": true
+      },
+      {
+        "name": "catalog",
+        "type": "string",
+        "desc": "Catalog (Hive 3+). Defaults to HMS_CATALOG, else the metastore default",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Most items to return (capped by HMS_MAX_RESULTS)",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "get_table_lineage_lite",
+    "description": "Where a table's data lives and how it is written: location and storage root,\n        format, Iceberg metadata file, engines that wrote it, where partitions live, and for\n        a view the tables it reads.",
+    "arguments": [
+      {
+        "name": "database",
+        "type": "string",
+        "desc": "Database name"
+      },
+      {
+        "name": "table",
+        "type": "string",
+        "desc": "Table name"
+      },
+      {
+        "name": "catalog",
+        "type": "string",
+        "desc": "Catalog (Hive 3+). Defaults to HMS_CATALOG, else the metastore default",
+        "optional": true
+      },
+      {
+        "name": "partition_sample",
+        "type": "integer",
+        "desc": "Recent partitions to inspect for locations",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "find_tables",
+    "description": "Search tables across databases by table name, by column name, or both. A column\n        search opens table definitions, so it scans at most max_tables_scanned tables and\n        reports whether it stopped early.",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Table name or pattern; a plain word matches as a substring",
+        "optional": true
+      },
+      {
+        "name": "column",
+        "type": "string",
+        "desc": "Column name or pattern; a plain word matches as a substring",
+        "optional": true
+      },
+      {
+        "name": "database_pattern",
+        "type": "string",
+        "desc": "Databases to search (metastore pattern)",
+        "optional": true
+      },
+      {
+        "name": "table_type",
+        "type": "string",
+        "desc": "MANAGED_TABLE, EXTERNAL_TABLE, VIRTUAL_VIEW or MATERIALIZED_VIEW",
+        "optional": true
+      },
+      {
+        "name": "catalog",
+        "type": "string",
+        "desc": "Catalog (Hive 3+). Defaults to HMS_CATALOG, else the metastore default",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Most items to return (capped by HMS_MAX_RESULTS)",
+        "optional": true
+      },
+      {
+        "name": "max_tables_scanned",
+        "type": "integer",
+        "desc": "Most tables to open when searching by column",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "diagnose_table",
+    "description": "Check a table for common problems and explain each one: too many partitions,\n        missing, inaccurate or stale statistics, small files, InputFormat/OutputFormat/SerDe\n        mismatches, managed versus external semantics, partitions outside the table\n        location, and Iceberg tables with a missing or unexpected metadata_location.\n        Findings are ordered critical, warning, info.",
+    "arguments": [
+      {
+        "name": "database",
+        "type": "string",
+        "desc": "Database name"
+      },
+      {
+        "name": "table",
+        "type": "string",
+        "desc": "Table name"
+      },
+      {
+        "name": "catalog",
+        "type": "string",
+        "desc": "Catalog (Hive 3+). Defaults to HMS_CATALOG, else the metastore default",
+        "optional": true
+      },
+      {
+        "name": "partition_sample",
+        "type": "integer",
+        "desc": "Recent partitions to inspect",
+        "optional": true
+      }
+    ]
+  }
+]
