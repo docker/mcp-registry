@@ -1,8 +1,34 @@
 [
   {
     "name": "sandy.reload",
-    "description": "Pick up changes to sandy.json or its MCP server manifest now, e.g. after `sandy import --apply` added a server. Every other sandy.* call also does this first, so this is only needed to check. A config that can't start is refused and the previous one keeps serving.",
+    "description": "Pick up changes to sandy.json or its MCP server manifest now, e.g. after you edited it, or `sandy import --apply` ran in a terminal. Every other sandy.* call also does this first, so this is only needed to check. A config that can't start is refused and the previous one keeps serving.",
     "arguments": []
+  },
+  {
+    "name": "sandy.import",
+    "description": "Add an MCP server to Sandy, in two steps. 1) Call with `source` (an https URL or a file in the sandbox holding an mcp-servers.json or MCP Registry server.json) and `tools` (the allowlist per server; ask the user which tools): Sandy validates it, stages it and returns the review. A URL is fetched only after the user confirms in a dialog Sandy shows them. 2) Show the user the review; if they agree, call with `staged` (the returned hash) to apply it. The new server is usable on the next call, with no reconnect.",
+    "arguments": [
+      {
+        "name": "source",
+        "type": "string",
+        "desc": "Where the server's manifest is: an https URL (fetched once, only after the user confirms), or a file inside the sandbox. A Sandy mcp-servers.json or an MCP Registry server.json."
+      },
+      {
+        "name": "tools",
+        "type": "object",
+        "desc": "The allowlist, per server name: which of its tools Sandy may call. Required for a server.json, which lists no tools. Ask the user; never widen it yourself."
+      },
+      {
+        "name": "registrySource",
+        "type": "string",
+        "desc": "For a server.json offering both: its hosted remote, or its local package. Ask the user; a remote sends every query to a third party."
+      },
+      {
+        "name": "staged",
+        "type": "string",
+        "desc": "Apply this staged import (the hash from step 1), after the user has reviewed it."
+      }
+    ]
   },
   {
     "name": "sandy.gather",
