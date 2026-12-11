@@ -1,0 +1,329 @@
+[
+  {
+    "name": "get_calendar_links",
+    "description": "Get a subscription link for a prayer-times calendar (week, month, year or Ramadan) as https, webcal://, a Google Calendar link and an Outlook link, optionally with an alarm N minutes before each prayer. This is the dependable way to get an alarm on a phone: the person's own calendar app rings, with nothing running in this chat. Nothing is created or sent; the person opens the link.",
+    "arguments": [
+      {
+        "name": "place",
+        "type": "string",
+        "desc": "City or place name or latitude,longitude. Coordinates are the most precise.",
+        "optional": true
+      },
+      {
+        "name": "feed",
+        "type": "string",
+        "desc": "week, month (default, about 40 days), year (rest of this year) or ramadan (adds Suhoor and Iftar)",
+        "optional": true
+      },
+      {
+        "name": "alert_minutes",
+        "type": "integer",
+        "desc": "add an alarm this many minutes before each prayer (0 = at the prayer time, up to 120). Without it the events have no alarm.",
+        "optional": true
+      },
+      {
+        "name": "method",
+        "type": "string",
+        "desc": "Optional override: a calculation method or timetable id from the method list. When omitted, the local mosque's timetable for the place is used.",
+        "optional": true
+      },
+      {
+        "name": "asr",
+        "type": "string",
+        "desc": "Optional override of the Asr rule: standard (Shafi'i, Maliki, Hanbali) or hanafi. When omitted, the local mosque's own Asr is used.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Get calendar links",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get_hijri_date",
+    "description": "Convert a Gregorian date (default today) to the Hijri date, with the month name and whether it is Ramadan. The Islamic day begins at Maghrib, and calculated dates can differ by a day from local moon sighting.",
+    "arguments": [
+      {
+        "name": "date",
+        "type": "string",
+        "desc": "Gregorian date YYYY-MM-DD; default today",
+        "optional": true
+      },
+      {
+        "name": "place",
+        "type": "string",
+        "desc": "optional; the calculated date does not depend much on the place. Default Makkah.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Get the Hijri date",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get_integration_setup",
+    "description": "Get ready-to-paste setup text for connecting MuslimSalat prayer times to another system: Home Assistant (YAML), Apple Shortcuts, IFTTT, Zapier, Make, n8n, or the plain JSON API. It only returns text; nothing is created. Those systems poll a web address on their own schedule, MuslimSalat cannot push to them.",
+    "arguments": [
+      {
+        "name": "target",
+        "type": "string",
+        "desc": "home_assistant, shortcuts, ifttt, zapier, make, n8n or api"
+      },
+      {
+        "name": "place",
+        "type": "string",
+        "desc": "City or place name or latitude,longitude. Coordinates are the most precise.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Get integration setup",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get_next_prayer",
+    "description": "Say which prayer is on now and which is next, with an exact countdown, worked out on the server's clock in the place's own time zone (after Isha it uses tomorrow's Fajr; in Ramadan it adds iftar and suhoor). Answers questions such as 'how long until the next prayer' or 'when is iftar'. By default the local mosque's timetable is used.",
+    "arguments": [
+      {
+        "name": "place",
+        "type": "string",
+        "desc": "City or place name or latitude,longitude. Coordinates are the most precise.",
+        "optional": true
+      },
+      {
+        "name": "method",
+        "type": "string",
+        "desc": "Optional override: a calculation method or timetable id from the method list. When omitted, the local mosque's timetable for the place is used.",
+        "optional": true
+      },
+      {
+        "name": "asr",
+        "type": "string",
+        "desc": "Optional override of the Asr rule: standard (Shafi'i, Maliki, Hanbali) or hanafi. When omitted, the local mosque's own Asr is used.",
+        "optional": true
+      },
+      {
+        "name": "at",
+        "type": "string",
+        "desc": "optional RFC 3339 time to ask 'what is next at this moment'; default is the server's clock now",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Get the next prayer",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get_prayer_times",
+    "description": "Get Islamic prayer times (Fajr, sunrise, Dhuhr, Asr, Maghrib, Isha) for a place on a day, a week (7 days), the rest of a month, or the rest of a year, with the Hijri date and the name of the timetable used. Without a date it uses today at the place. By default the local mosque's timetable is used and named in the answer; method and asr are optional overrides. Answers questions such as 'when is Asr in London' or 'prayer times this week'. The one-line summary reads as a message on its own.",
+    "arguments": [
+      {
+        "name": "place",
+        "type": "string",
+        "desc": "City or place name (for example London) or latitude,longitude (for example 51.5074,-0.1278). Coordinates are the most precise, because names can be ambiguous.",
+        "optional": true
+      },
+      {
+        "name": "date",
+        "type": "string",
+        "desc": "YYYY-MM-DD; default today at the place. For week, month and year this is the first day.",
+        "optional": true
+      },
+      {
+        "name": "period",
+        "type": "string",
+        "desc": "day (default), week (7 days), month (to the end of that calendar month) or year (to the end of that calendar year, a long answer)",
+        "optional": true
+      },
+      {
+        "name": "method",
+        "type": "string",
+        "desc": "Optional override: a calculation method or timetable id from the method list. When omitted, the local mosque's timetable for the place is used.",
+        "optional": true
+      },
+      {
+        "name": "asr",
+        "type": "string",
+        "desc": "Optional override of the Asr rule: standard (Shafi'i, Maliki, Hanbali) or hanafi. When omitted, the local mosque's own Asr is used.",
+        "optional": true
+      },
+      {
+        "name": "country",
+        "type": "string",
+        "desc": "optional: the expected country (for example US); a warning is returned if the place resolves elsewhere",
+        "optional": true
+      },
+      {
+        "name": "time_format",
+        "type": "string",
+        "desc": "12h (default) or 24h",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Get prayer times",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get_qibla",
+    "description": "Get the Qibla direction for a place: bearing in degrees from true north, compass point, distance to the Kaaba in Makkah, a compass picture and the live Qibla finder link. The bearing is from true north, not magnetic north.",
+    "arguments": [
+      {
+        "name": "place",
+        "type": "string",
+        "desc": "City or place name or latitude,longitude. Coordinates are the most precise.",
+        "optional": true
+      },
+      {
+        "name": "country",
+        "type": "string",
+        "desc": "optional: the expected country (for example US); a warning is returned if the place resolves elsewhere",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Get the Qibla direction",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get_ramadan",
+    "description": "Ramadan for a place: whether it is Ramadan now (Hijri month 9) and which day, how many days until the next Ramadan, the expected first day, today's suhoor (Fajr) and iftar (Maghrib) times and optionally the whole month's table. The start follows local moon sighting and can differ by a day from the calculated date. By default the local mosque's timetable is used.",
+    "arguments": [
+      {
+        "name": "place",
+        "type": "string",
+        "desc": "City or place name or latitude,longitude. Coordinates are the most precise.",
+        "optional": true
+      },
+      {
+        "name": "full_month",
+        "type": "boolean",
+        "desc": "also return the whole month's daily table (about 30 rows)",
+        "optional": true
+      },
+      {
+        "name": "method",
+        "type": "string",
+        "desc": "Optional override: a calculation method or timetable id from the method list. When omitted, the local mosque's timetable for the place is used.",
+        "optional": true
+      },
+      {
+        "name": "asr",
+        "type": "string",
+        "desc": "Optional override of the Asr rule: standard (Shafi'i, Maliki, Hanbali) or hanafi. When omitted, the local mosque's own Asr is used.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Get Ramadan dates and times",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "list_calculation_methods",
+    "description": "List the calculation methods and local mosque timetables MuslimSalat knows (about 67), with their angles and adjustments, filtered by a name fragment. For someone who wants to know about or change the method. Choosing one is not needed: without it the local mosque's timetable is used.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "part of a name or id, for example london, karachi, mwl, diyanet",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "List calculation methods",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "plan_reminders",
+    "description": "Work out exact reminder times for prayers, for example 'remind me 10 minutes before each prayer', for the next 1 to 7 days: each reminder's instant (with offset and in UTC) and the text to remind with. This server does not set or send reminders: it only returns the times and wording. An alarm that rings by itself needs a reminder or calendar app. By default the local mosque's timetable is used.",
+    "arguments": [
+      {
+        "name": "place",
+        "type": "string",
+        "desc": "City or place name or latitude,longitude. Coordinates are the most precise.",
+        "optional": true
+      },
+      {
+        "name": "minutes_before",
+        "type": "integer",
+        "desc": "minutes before each prayer, 0 to 120 (default 10; 0 = at the prayer time)",
+        "optional": true
+      },
+      {
+        "name": "prayers",
+        "type": "array",
+        "desc": "which ones: fajr, dhuhr, asr, maghrib, isha, sunrise (default the five prayers)",
+        "items": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      {
+        "name": "days",
+        "type": "integer",
+        "desc": "how many days ahead from now, 1 to 7 (default 1)",
+        "optional": true
+      },
+      {
+        "name": "ramadan",
+        "type": "boolean",
+        "desc": "add suhoor and iftar wording (default: automatic, on during Ramadan)",
+        "optional": true
+      },
+      {
+        "name": "method",
+        "type": "string",
+        "desc": "Optional override: a calculation method or timetable id from the method list. When omitted, the local mosque's timetable for the place is used.",
+        "optional": true
+      },
+      {
+        "name": "asr",
+        "type": "string",
+        "desc": "Optional override of the Asr rule: standard (Shafi'i, Maliki, Hanbali) or hanafi. When omitted, the local mosque's own Asr is used.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Plan prayer reminders",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "search_place",
+    "description": "Shows which place MuslimSalat uses for a name, with its coordinates, time zone and the timetable it picks. Helps with ambiguous names (Birmingham, Springfield); given a country, it warns when the match is in another one.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "the place name as the person said it, for example Birmingham, AL"
+      },
+      {
+        "name": "country",
+        "type": "string",
+        "desc": "optional: the expected country (for example US or United Kingdom); a warning is returned if it resolves elsewhere",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Find a place",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  }
+]
