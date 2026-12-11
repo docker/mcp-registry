@@ -1,0 +1,326 @@
+[
+  {
+    "name": "cluster_overview",
+    "description": "Flink version, task managers, task slots and job counts by state."
+  },
+  {
+    "name": "get_jobmanager_config",
+    "description": "The JobManager's effective Flink configuration, as key/value pairs.\n\n        Flink itself replaces values of keys that look secret (password, token...)\n        with \"******\".\n        ",
+    "arguments": [
+      {
+        "name": "filter",
+        "type": "string",
+        "desc": "Only keys containing this text (case-insensitive).",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Limit",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "list_jobs",
+    "description": "Jobs on the cluster, newest first, with state, start time and task counts.",
+    "arguments": [
+      {
+        "name": "state",
+        "type": "string",
+        "desc": "Only jobs in this state, e.g. RUNNING, FAILED, CANCELED.",
+        "optional": true
+      },
+      {
+        "name": "name_contains",
+        "type": "string",
+        "desc": "Only jobs whose name contains this.",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Limit",
+        "optional": true
+      },
+      {
+        "name": "offset",
+        "type": "integer",
+        "desc": "Offset",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "get_job",
+    "description": "A job's state, timings and vertices (operators), with parallelism, task\n        states, record counts and upstream vertex IDs.",
+    "arguments": [
+      {
+        "name": "job_id",
+        "type": "string",
+        "desc": "The 32-character hex job ID, as listed by list_jobs."
+      },
+      {
+        "name": "include_config",
+        "type": "boolean",
+        "desc": "Also return the job's execution configuration.",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "get_job_exceptions",
+    "description": "A job's latest failure and exception history. Each entry has the\n        innermost cause (``root_cause``), the cause chain and a few stack frames;\n        full stack traces are cut.",
+    "arguments": [
+      {
+        "name": "job_id",
+        "type": "string",
+        "desc": "The 32-character hex job ID, as listed by list_jobs."
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "How many history entries to return.",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "get_checkpoints",
+    "description": "Checkpoint counts, the latest completed, failed, savepoint and restored\n        checkpoints, duration and size statistics, recent history and the\n        checkpointing configuration.",
+    "arguments": [
+      {
+        "name": "job_id",
+        "type": "string",
+        "desc": "The 32-character hex job ID, as listed by list_jobs."
+      },
+      {
+        "name": "history_limit",
+        "type": "integer",
+        "desc": "History Limit",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "get_backpressure",
+    "description": "Backpressure per vertex: level (ok/low/high), and the highest\n        backpressure and busy ratios over its subtasks.",
+    "arguments": [
+      {
+        "name": "job_id",
+        "type": "string",
+        "desc": "The 32-character hex job ID, as listed by list_jobs."
+      },
+      {
+        "name": "vertex_id",
+        "type": "string",
+        "desc": "One vertex; all vertices when omitted.",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "get_job_metrics",
+    "description": "Read job metrics (numRestarts, uptime, lastCheckpointDuration...) or,\n        with vertex_id, vertex metrics aggregated over subtasks\n        (numRecordsInPerSecond, busyTimeMsPerSecond, backPressuredTimeMsPerSecond,\n        currentInputWatermark...). Without metric names, lists what is available.",
+    "arguments": [
+      {
+        "name": "job_id",
+        "type": "string",
+        "desc": "The 32-character hex job ID, as listed by list_jobs."
+      },
+      {
+        "name": "metrics",
+        "type": "array",
+        "desc": "Metric names to read. Leave empty to list the available names.",
+        "items": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      {
+        "name": "vertex_id",
+        "type": "string",
+        "desc": "Read vertex metrics, aggregated over its subtasks.",
+        "optional": true
+      },
+      {
+        "name": "aggregation",
+        "type": "array",
+        "desc": "Aggregations for vertex metrics; default min, max, avg, sum.",
+        "items": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      {
+        "name": "filter",
+        "type": "string",
+        "desc": "When listing, only names containing this.",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "get_watermarks",
+    "description": "The current input watermark of every vertex: lowest and highest over its\n        subtasks, subtasks with no watermark yet, and lag behind wall-clock time.",
+    "arguments": [
+      {
+        "name": "job_id",
+        "type": "string",
+        "desc": "The 32-character hex job ID, as listed by list_jobs."
+      }
+    ]
+  },
+  {
+    "name": "diagnose_job",
+    "description": "Check a job's health in one call and return a short list of findings,\n        worst first: failures and their root cause, restarts, recent exceptions,\n        failed or stale checkpoints, backpressure with the likely bottleneck\n        vertex, and missing or lagging watermarks. ``status`` is healthy,\n        degraded, critical or stopped.",
+    "arguments": [
+      {
+        "name": "job_id",
+        "type": "string",
+        "desc": "The 32-character hex job ID, as listed by list_jobs."
+      }
+    ]
+  },
+  {
+    "name": "list_taskmanagers",
+    "description": "Task managers with their slots, free slots, CPU and memory.",
+    "arguments": [
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Limit",
+        "optional": true
+      },
+      {
+        "name": "offset",
+        "type": "integer",
+        "desc": "Offset",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "get_taskmanager",
+    "description": "One task manager: resources, memory configuration, JVM memory and\n        garbage collection metrics, and the slots allocated to jobs.",
+    "arguments": [
+      {
+        "name": "taskmanager_id",
+        "type": "string",
+        "desc": "An ID from list_taskmanagers."
+      }
+    ]
+  },
+  {
+    "name": "get_taskmanager_metrics",
+    "description": "Read task manager metrics (Status.JVM.CPU.Load, Status.JVM.Memory.Heap.Used,\n        Status.Shuffle.Netty.UsedMemory...). Without names, lists what is available.",
+    "arguments": [
+      {
+        "name": "taskmanager_id",
+        "type": "string",
+        "desc": "An ID from list_taskmanagers."
+      },
+      {
+        "name": "metrics",
+        "type": "array",
+        "desc": "Metric names to read. Leave empty to list the available names.",
+        "items": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      {
+        "name": "filter",
+        "type": "string",
+        "desc": "When listing, only names containing this.",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "run_sql",
+    "description": "Run one Flink SQL statement through the SQL Gateway and return its columns and rows. Read-only: only SELECT, WITH, VALUES, SHOW, DESCRIBE and EXPLAIN of a query are accepted; anything else is refused before it reaches Flink. A query on an unbounded source returns the rows that arrive before max_rows or timeout_seconds, then its job is cancelled. Values longer than 2000 characters are cut.",
+    "arguments": [
+      {
+        "name": "statement",
+        "type": "string",
+        "desc": "One Flink SQL statement."
+      },
+      {
+        "name": "max_rows",
+        "type": "integer",
+        "desc": "Stop after this many rows.",
+        "optional": true
+      },
+      {
+        "name": "timeout_seconds",
+        "type": "number",
+        "desc": "Stop waiting for rows after this many seconds.",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "list_catalogs",
+    "description": "Catalogs registered in the SQL Gateway session, and the current one."
+  },
+  {
+    "name": "list_databases",
+    "description": "Databases in a catalog.",
+    "arguments": [
+      {
+        "name": "catalog",
+        "type": "string",
+        "desc": "Defaults to the current catalog.",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "list_tables",
+    "description": "Tables and views in a database (Flink's SHOW TABLES lists both), and\n        which of them are views.",
+    "arguments": [
+      {
+        "name": "catalog",
+        "type": "string",
+        "desc": "Defaults to the current catalog.",
+        "optional": true
+      },
+      {
+        "name": "database",
+        "type": "string",
+        "desc": "Defaults to the current database.",
+        "optional": true
+      },
+      {
+        "name": "include_views",
+        "type": "boolean",
+        "desc": "Also list which of them are views.",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "describe_table",
+    "description": "A table's columns: name, type, nullability, primary key, computed\n        column expression and watermark.",
+    "arguments": [
+      {
+        "name": "table",
+        "type": "string",
+        "desc": "Table or view name (not qualified)."
+      },
+      {
+        "name": "catalog",
+        "type": "string",
+        "desc": "Defaults to the current catalog.",
+        "optional": true
+      },
+      {
+        "name": "database",
+        "type": "string",
+        "desc": "Defaults to the current database.",
+        "optional": true
+      }
+    ]
+  }
+]
