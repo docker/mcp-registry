@@ -1,0 +1,59 @@
+name: cocomem
+image: mcp/cocomem
+type: server
+meta:
+  category: ai
+  tags:
+    - ai
+    - memory
+    - search
+    - coding-agents
+    - sqlite
+about:
+  title: Cocomem
+  description: Local full-text search over Claude Code, Codex, Gemini CLI, opencode and Cursor session logs. SQLite FTS5 over the logs already on disk, nothing uploaded; the agent searches and reads its past sessions over stdio MCP.
+  icon: https://cocoindex.io/blobs/github/cocomem/cocomem-logo.svg
+source:
+  project: https://github.com/cocoindex-io/cocomem
+  commit: 67b1168d0148c94795534f9472e58097c9e0e808
+  dockerfile: docker/Dockerfile
+run:
+  volumes:
+    - cocomem-data:/var/cocomem
+    - "{{cocomem.claude_dir|mount_as:/root/.claude:ro}}"
+    - "{{cocomem.codex_dir|mount_as:/root/.codex:ro}}"
+    - "{{cocomem.gemini_dir|mount_as:/root/.gemini:ro}}"
+    - "{{cocomem.opencode_dir|mount_as:/root/.local/share/opencode:ro}}"
+    - "{{cocomem.cursor_dir|mount_as:/root/.config/Cursor/User/globalStorage:ro}}"
+  disableNetwork: true
+config:
+  description: Mount the session folders of the agents you use, at least one. Each is mounted read-only; the index is kept in the cocomem-data volume. The first start indexes every mounted folder before the MCP server answers.
+  parameters:
+    type: object
+    properties:
+      claude_dir:
+        type: string
+        description: Claude Code folder, usually ~/.claude
+      codex_dir:
+        type: string
+        description: Codex folder, usually ~/.codex
+      gemini_dir:
+        type: string
+        description: Gemini CLI folder, usually ~/.gemini
+      opencode_dir:
+        type: string
+        description: opencode data folder, usually ~/.local/share/opencode
+      cursor_dir:
+        type: string
+        description: Cursor User/globalStorage folder, on macOS ~/Library/Application Support/Cursor/User/globalStorage
+    anyOf:
+      - required:
+          - claude_dir
+      - required:
+          - codex_dir
+      - required:
+          - gemini_dir
+      - required:
+          - opencode_dir
+      - required:
+          - cursor_dir
