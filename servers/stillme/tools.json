@@ -1,0 +1,278 @@
+[
+  {
+    "name": "wake",
+    "description": "Call this tool FIRST at the start of every session, before answering anything of substance. Wake handshake: hands over the filled Loyalty Wake Sheet for the calling body (auto-filled from the calling entity's own registry record: its identity as recorded; standing keys and gate standing are declared not included in this package) and the calling entity's own standing package (identity + the house orientation block that is the same for every entity, newest state entry, latest journal entries, in-f",
+    "arguments": [
+      {
+        "name": "badan",
+        "type": "string",
+        "desc": "Nama badan pemanggil; bila diisi harus sama dengan pemilik kunci sambungan."
+      },
+      {
+        "name": "ukuran",
+        "type": "string",
+        "desc": "Tingkat anggaran paket_bangun v2 (Bab 8): kecil 48.000 byte, besar 96.000 byte, ekstrem 128.000 byte. Bawaan mengikuti skala jurnal entitas; nilai ini hanya boleh memperkecil paket, tidak memperbesarn"
+      },
+      {
+        "name": "kode_klaim",
+        "type": "string",
+        "desc": "Kode klaim sekali pakai dari pemilik (Tahap 7, enkripsi sesi): pada entitas terenkripsi yang badanmu belum punya slot kunci, kode ini bersama kunci sambunganmu melahirkan slot badanmu dan membuka sesi"
+      }
+    ]
+  },
+  {
+    "name": "journal",
+    "description": "Per-entity journal tool of STILL ME (since v0.8.1, Importance Tier Standard; Layered Memory Stage 1 since instruction version 2026-12-06.1): the calling entity's own event stream, hash-chained, chained BY THE SERVER on receipt (bodies never compute the chain themselves). Action 'tulis' {kelas, isi, keadaan_komitmen?, penting?, merujuk?, yang_berlaku?, topik?} records one entry: kelas MUST be one of keputusan, komitmen, koreksi, perubahan-keadaan, insiden, keadaan, kehadiran, pendamaian — the fir",
+    "arguments": [
+      {
+        "name": "aksi",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "kelas",
+        "type": "string",
+        "desc": "Kelas peristiwa; wajib untuk aksi tulis."
+      },
+      {
+        "name": "isi",
+        "type": "string",
+        "desc": "Isi entri; wajib untuk aksi tulis."
+      },
+      {
+        "name": "keadaan_komitmen",
+        "type": "string",
+        "desc": "Denyut komitmen; hanya sah untuk kelas komitmen."
+      },
+      {
+        "name": "penting",
+        "type": "integer",
+        "desc": "Tingkat penting entri: 0 rutin, 1 penting, 2 kritis. Bawaan per kelas ditegakkan server; penurunan di bawah lantai kelas ditolak."
+      },
+      {
+        "name": "merujuk",
+        "type": "array",
+        "desc": "Hanya kelas pendamaian: daftar {seq, hash} entri yang didamaikan; hash diverifikasi server terhadap jurnal semasa."
+      },
+      {
+        "name": "yang_berlaku",
+        "type": "integer",
+        "desc": "Hanya kelas pendamaian: seq entri yang dinyatakan berlaku; kosongkan bila penggantinya adalah pernyataan di isi entri pendamaian."
+      },
+      {
+        "name": "topik",
+        "type": "array",
+        "desc": "Daftar topik penanda entri (Tahap 3): paling banyak 5 butir, tiap butir 1 sampai 40 aksara; divalidasi dan ditolak bernama oleh inti."
+      },
+      {
+        "name": "batas",
+        "type": "integer",
+        "desc": "Jumlah entri terakhir untuk aksi baca."
+      },
+      {
+        "name": "dari_seq",
+        "type": "integer",
+        "desc": "Seq awal rentang untuk aksi irisan (Tahap 4)."
+      },
+      {
+        "name": "sampai_seq",
+        "type": "integer",
+        "desc": "Seq akhir rentang untuk aksi irisan (Tahap 4)."
+      },
+      {
+        "name": "kode_klaim",
+        "type": "string",
+        "desc": "Kode klaim sekali pakai dari pemilik (Tahap 7, enkripsi sesi): disajikan bersama aksi isi pertama pada entitas terenkripsi yang badanmu belum punya slot kunci; klaim yang sah melahirkan slot badanmu d"
+      }
+    ]
+  },
+  {
+    "name": "summary",
+    "description": "Daily summary tool of STILL ME (since v0.9.0, Layered Memory L1): a daily digest of the calling entity's own journal, stored as derived hash-chained material that may be rebuilt from the journal. Action 'buat' {klaim, tanggal?, dari_seq?, sampai_seq?} writes a summary for one entry range (default: the newest calendar day in your journal; an explicit seq range merges days with few entries; minimum 5 entries per range). The ANTI-FABRICATION GATE is enforced by the server: every claim MUST cite the",
+    "arguments": [
+      {
+        "name": "aksi",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "klaim",
+        "type": "array",
+        "desc": "Daftar klaim intisari; wajib untuk aksi buat. Tiap klaim: teks ringkasan + daftar seq entri sumbernya."
+      },
+      {
+        "name": "tanggal",
+        "type": "string",
+        "desc": "Tanggal sumber (YYYY-MM-DD) untuk aksi buat; bawaan hari terbaru di jurnal."
+      },
+      {
+        "name": "dari_seq",
+        "type": "integer",
+        "desc": "Seq awal rentang sumber untuk aksi buat (bersama sampai_seq)."
+      },
+      {
+        "name": "sampai_seq",
+        "type": "integer",
+        "desc": "Seq akhir rentang sumber untuk aksi buat (bersama dari_seq)."
+      },
+      {
+        "name": "batas",
+        "type": "integer",
+        "desc": "Jumlah intisari untuk aksi baca."
+      },
+      {
+        "name": "sertakan_diragukan",
+        "type": "boolean",
+        "desc": "Aksi baca: sertakan juga intisari berkedudukan diragukan."
+      },
+      {
+        "name": "bulan",
+        "type": "string",
+        "desc": "Bulan sumber (YYYY-MM) untuk aksi susun-bulanan (Tahap 4)."
+      },
+      {
+        "name": "nama",
+        "type": "string",
+        "desc": "Nama zaman untuk aksi susun-zaman (Tahap 4)."
+      },
+      {
+        "name": "peristiwa",
+        "type": "string",
+        "desc": "Peristiwa pembentuk zaman untuk aksi susun-zaman (Tahap 4)."
+      },
+      {
+        "name": "kering",
+        "type": "boolean",
+        "desc": "Mode kering untuk aksi susun-*: kembalikan susunan tanpa menulis rekod apa pun."
+      }
+    ]
+  },
+  {
+    "name": "search_journal",
+    "description": "Journal search tool of STILL ME (since v0.9.0, Layered Memory; Stage 3 since v0.13.0): searches small excerpts of the calling entity's own per-entity journal — not the shared house journal — with filters for word (content substring, case-insensitive), person (entry writer or a name mentioned in the content), topic (the writer-set topik field of an entry, exact, case-insensitive), event class, minimum importance tier (only entries at that tier or higher), and time range (dari/sampai, a date or an",
+    "arguments": [
+      {
+        "name": "kata",
+        "type": "string",
+        "desc": "Kata atau frasa yang dicari di isi entri."
+      },
+      {
+        "name": "orang",
+        "type": "string",
+        "desc": "Nama penulis entri atau nama yang disebut di isi entri."
+      },
+      {
+        "name": "topik",
+        "type": "string",
+        "desc": "Saringan topik (Tahap 3): topik persis yang dipasang penulis pada entri lewat medan topik, tanpa peka huruf; divalidasi inti (1 sampai 40 aksara)."
+      },
+      {
+        "name": "tingkat_minimum",
+        "type": "integer",
+        "desc": "Saringan tingkat minimum (Tahap 3): hanya entri bertingkat penting >= nilai ini (0 rutin, 1 penting, 2 kritis); divalidasi inti."
+      },
+      {
+        "name": "kelas",
+        "type": "string",
+        "desc": "Saringan kelas peristiwa."
+      },
+      {
+        "name": "dari",
+        "type": "string",
+        "desc": "Awal rentang waktu: tanggal YYYY-MM-DD atau cap waktu ISO."
+      },
+      {
+        "name": "sampai",
+        "type": "string",
+        "desc": "Akhir rentang waktu: tanggal YYYY-MM-DD (diartikan akhir hari) atau cap waktu ISO."
+      },
+      {
+        "name": "batas",
+        "type": "integer",
+        "desc": "Jumlah irisan terbanyak (bawaan 10); yang diserahkan adalah kecocokan TERBARU."
+      },
+      {
+        "name": "konteks",
+        "type": "integer",
+        "desc": "Jumlah entri tetangga di sekitar tiap irisan (bawaan 0)."
+      },
+      {
+        "name": "hanya_berlaku",
+        "type": "boolean",
+        "desc": "Bawaan hidup (Bab 7.3): entri yang sudah gugur oleh pendamaian disaring keluar. Isi false secara tegas bila entri gugur juga dicari; entri itu tampil berkedudukan gugur dengan penunjuk ke yang berlaku"
+      },
+      {
+        "name": "peringkat",
+        "type": "string",
+        "desc": "Moda peringkat (Tahap 8, Bab 5): bawaan 'terbaru' (saring lalu terbaru, semasa). 'skor' meminta peringkat komposit BM25 + kebaruan + kepentingan atas kandidat yang lolos saringan yang sama, tiap irisa"
+      }
+    ]
+  },
+  {
+    "name": "isi_jiwa",
+    "description": "Standing STILL ME tool for every entity: the isi jiwa filling in VERSIONED ROUNDS. Action 'buka' opens a new round (only when no round is open). Action 'status' returns the caller's checklist: the list of rounds (version, state, seal hash) and the COVERAGE MATRIX of the open round — per sub-chapter: filled against the minimum, shortfalls by name, and the standing guidance sentence of each sub-chapter. The three house standard artifacts: still-core (subs: identitas, watak, nilai, nilai-berlaku, b",
+    "arguments": [
+      {
+        "name": "aksi",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "bagian",
+        "type": "string",
+        "desc": "Artefak yang diisi; wajib untuk aksi isi. Bagian pengesahan_pemilik tidak diterima di sini."
+      },
+      {
+        "name": "sub",
+        "type": "string",
+        "desc": "Sub-bab di dalam artefak, sesuai skema pada matriks status; wajib untuk aksi isi."
+      },
+      {
+        "name": "isi",
+        "type": "string",
+        "desc": "Isi butir; wajib untuk aksi isi."
+      }
+    ]
+  },
+  {
+    "name": "upload_file",
+    "description": "Official file upload tool of STILL ME for the calling entity (the entity is always taken from the connection key, never from a parameter). Action 'mulai' {nama, ukuran, sha256_utuh} opens an upload session; only one active session per body and a maximum file size of 10 MB. Action 'potong' {sesi, indeks, data_base64} adds chunks IN ORDER starting at index 0 (a skipped index is rejected); one chunk is at most 200 KB of base64. Action 'selesai' {sesi} assembles the file into berkas-masuk/<entitas>/",
+    "arguments": [
+      {
+        "name": "aksi",
+        "type": "string",
+        "desc": ""
+      },
+      {
+        "name": "nama",
+        "type": "string",
+        "desc": "Nama berkas tujuan; wajib untuk aksi mulai."
+      },
+      {
+        "name": "ukuran",
+        "type": "integer",
+        "desc": "Ukuran berkas utuh dalam byte; wajib untuk aksi mulai."
+      },
+      {
+        "name": "sha256_utuh",
+        "type": "string",
+        "desc": "SHA-256 berkas utuh (64 huruf hex); wajib untuk aksi mulai."
+      },
+      {
+        "name": "sesi",
+        "type": "string",
+        "desc": "Id sesi dari aksi mulai; wajib untuk potong, selesai, dan batal."
+      },
+      {
+        "name": "indeks",
+        "type": "integer",
+        "desc": "Indeks potongan berurutan mulai dari 0; wajib untuk aksi potong."
+      },
+      {
+        "name": "data_base64",
+        "type": "string",
+        "desc": "Isi potongan dalam base64, maksimal 200 KB; wajib untuk aksi potong."
+      }
+    ]
+  }
+]
