@@ -30,4 +30,4 @@ cost nothing; a restoration costs one credit, charged when the job settles and
 refunded automatically if it fails.
 
 A local stdio bridge exists for clients that prefer no remote connection:
-`npx -y pinin-mcp` with `PININ_API_KEY` set (MIT, https://github.com/UmbertoBiz/pinin-mcp).
+`npx -y pinin-mcp` with `PININ_API_KEY` set (MIT, https://github.com/Pinin-ai/pinin-mcp).
