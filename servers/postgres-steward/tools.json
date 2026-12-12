@@ -1,0 +1,160 @@
+[
+  {
+    "name": "analyze_db_health",
+    "description": "Analyzes database health. health_type is one check, a comma-separated list of them, or all (the default):\n- index - invalid, duplicate, bloated and rarely used indexes\n- connection - connection count and utilization\n- vacuum - transaction id wraparound and dead rows\n- sequence - sequences near their maximum value\n- replication - lag and slots\n- buffer - cache hit rates for indexes and tables\n- constraint - invalid constraints",
+    "arguments": [
+      {
+        "name": "health_type",
+        "type": "string",
+        "desc": "all, buffer, connection, constraint, index, replication, sequence, vacuum, or several separated by commas."
+      }
+    ]
+  },
+  {
+    "name": "analyze_locks",
+    "description": "Reports the lock waits in progress: which sessions are blocked, which sessions block them, through how many hops, on which lock and for how long, then the open transactions of the database, oldest first, each with its pid and tx_start, which together name one transaction, and with literals and comments erased from their queries. Read-only diagnosis of a single snapshot: it never cancels or terminates anything.",
+    "arguments": []
+  },
+  {
+    "name": "analyze_query_indexes",
+    "description": "Recommends indexes for up to 10 SELECT queries: candidate btree indexes are priced as hypothetical indexes (hypopg) with the planner's estimates, and each recommendation comes with its CREATE INDEX, cost change and size. For the queries the database runs most, use analyze_workload_indexes.",
+    "arguments": [
+      {
+        "name": "max_index_size_mb",
+        "type": "integer",
+        "desc": "Max index size in MB"
+      },
+      {
+        "name": "method",
+        "type": "string",
+        "desc": "Analysis method: dta, the only one supported"
+      },
+      {
+        "name": "queries",
+        "type": "array",
+        "desc": "List of Query strings to analyze"
+      }
+    ]
+  },
+  {
+    "name": "analyze_workload_indexes",
+    "description": "Recommends indexes for the workload of the current database: the statements in pg_stat_statements run at least 50 times with a mean of 5 ms or more, priced like analyze_query_indexes. Needs the pg_stat_statements and hypopg extensions. For queries you choose, use analyze_query_indexes.",
+    "arguments": [
+      {
+        "name": "max_index_size_mb",
+        "type": "integer",
+        "desc": "Max index size in MB"
+      },
+      {
+        "name": "method",
+        "type": "string",
+        "desc": "Analysis method: dta, the only one supported"
+      }
+    ]
+  },
+  {
+    "name": "execute_sql",
+    "description": "Execute a read-only SQL query. Long cells are shortened; pass max_cell to read more. The result is also capped at 32768 bytes, whatever max_rows says; the footer says so when it is cut.",
+    "arguments": [
+      {
+        "name": "sql",
+        "type": "string",
+        "desc": "SQL to run"
+      },
+      {
+        "name": "max_rows",
+        "type": "integer",
+        "desc": "Maximum rows to return (default 100, at most 1000)"
+      },
+      {
+        "name": "max_cell",
+        "type": "integer",
+        "desc": "Maximum characters per cell before it is shortened (default 200, at most 10000)"
+      }
+    ]
+  },
+  {
+    "name": "explain_query",
+    "description": "Explains the execution plan for a SQL query, showing how the database will execute it and provides detailed cost estimates. Queries with $n parameters get a generic plan. The result summarizes the costliest nodes; verbose returns the full plan. For index recommendations, use analyze_query_indexes.",
+    "arguments": [
+      {
+        "name": "analyze",
+        "type": "boolean",
+        "desc": "Runs the query, in a read-only transaction that is rolled back, and reports its real statistics instead of estimates. Slower."
+      },
+      {
+        "name": "hypothetical_indexes",
+        "type": "array",
+        "desc": "Indexes to simulate without creating them, e.g. [{\"table\":\"orders\",\"columns\":[\"user_id\",\"created_at\"]}]. using is the index method, btree by default."
+      },
+      {
+        "name": "sql",
+        "type": "string",
+        "desc": "SQL query to explain"
+      },
+      {
+        "name": "verbose",
+        "type": "boolean",
+        "desc": "When true, returns the full PostgreSQL text plan instead of the summary."
+      }
+    ]
+  },
+  {
+    "name": "get_object_details",
+    "description": "Describes one table, view, sequence or extension. A table: estimated rows and size, its columns (type, key, NOT NULL, default, foreign key, comment), indexes, checks, partitions, the foreign keys that reference it, and triggers. A view: its columns and definition. A sequence or an extension: its settings.",
+    "arguments": [
+      {
+        "name": "schema_name",
+        "type": "string",
+        "desc": "Schema name"
+      },
+      {
+        "name": "object_name",
+        "type": "string",
+        "desc": "Object name"
+      },
+      {
+        "name": "object_type",
+        "type": "string",
+        "desc": "Object type"
+      }
+    ]
+  },
+  {
+    "name": "get_top_queries",
+    "description": "Reports the slowest or most resource-intensive queries using data from the 'pg_stat_statements' extension. Only statements of the current database are reported.",
+    "arguments": [
+      {
+        "name": "sort_by",
+        "type": "string",
+        "desc": "resources: statements over 5% of time, I/O or WAL, by total time. total_time: total execution time. mean_time: mean time per call."
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Number of queries to return"
+      }
+    ]
+  },
+  {
+    "name": "list_objects",
+    "description": "Lists the tables of a schema with their kind, estimated rows and size. Pass object_type for its views or sequences, or for the extensions of the database. Then call get_object_details on one object.",
+    "arguments": [
+      {
+        "name": "schema_name",
+        "type": "string",
+        "desc": "Schema name"
+      },
+      {
+        "name": "object_type",
+        "type": "string",
+        "desc": "Object type"
+      }
+    ]
+  },
+  {
+    "name": "list_schemas",
+    "description": "Lists the schemas of the database with their owner, type (user or system) and number of tables, user schemas first. Then call list_objects on a schema.",
+    "arguments": []
+  }
+]
