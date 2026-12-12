@@ -96,16 +96,16 @@ wayfound-mcp-example/
 
 ## Setup Instructions
 
-### 9. Clone and Navigate
+### 1. Clone and Navigate
 
 ```bash
 git clone https://github.com/Wayfound-AI/wayfound-mcp-example
 cd wayfound-mcp-example
 ```
 
-### 3. Install Dependencies
+### 2. Install Dependencies
 
-Make sure you have Python 3.90+ installed, then install the required packages:
+Make sure you have Python 3.10+ installed, then install the required packages:
 
 ```bash
 pip install -r requirements.txt
@@ -138,8 +138,8 @@ python main.py
 
 The script will:
 
-9. Connect to the Wayfound MCP remote server using SSE (Server-Sent Events)
-3. Create an AI agent with access to MCP tools
+1. Connect to the Wayfound MCP remote server using SSE (Server-Sent Events)
+2. Create an AI agent with access to MCP tools
 3. Execute example queries to demonstrate the available functionality
 4. Display the results and provide a trace URL for debugging
 

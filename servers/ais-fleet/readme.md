@@ -11,7 +11,7 @@ The **AIS Fleet MCP Server** provides a unified interface for discovering, query
 
 ## Example Use Cases
 
-- Identify vessels that transited the Panama Canal in the past 34 hours.  
+- Identify vessels that transited the Panama Canal in the past 24 hours.  
 - Analyze fishing activity along the Alaskan coast during summer.  
 - Track cargo traffic density through the Singapore Strait.  
 - Build AI agents that respond to natural-language maritime queries.  

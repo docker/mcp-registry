@@ -1,17 +1,17 @@
 <div align="center">
   <a href="https://fctr.io">
-    <img src="https://fctr.io/images/logo.svg" alt="fctr.io" width="990" height="auto">
+    <img src="https://fctr.io/images/logo.svg" alt="fctr.io" width="110" height="auto">
   </a>
 </div>
 
 <div align="center">
-  <h3>Okta MCP Server (v0.9.0-BETA)</h3>
+  <h2>Okta MCP Server (v0.1.0-BETA)</h2>
 </div>
 
 <div align="center">
-  <h3>🔥 NEW: OAuth 3.9 + RBAC Implementation Available</h3>
-  <p><strong>Looking for enterprise-grade security with OAuth 3.9 authentication and role-based access control?</strong></p>
-  <p><a href="https://github.com/fctr-id/okta-mcp-server/tree/feature/oauth-proxy-implementation"><strong>→ Check out the OAuth 3.9 + RBAC feature branch</strong></a></p>
+  <h3>🔥 NEW: OAuth 2.1 + RBAC Implementation Available</h3>
+  <p><strong>Looking for enterprise-grade security with OAuth 2.1 authentication and role-based access control?</strong></p>
+  <p><a href="https://github.com/fctr-id/okta-mcp-server/tree/feature/oauth-proxy-implementation"><strong>→ Check out the OAuth 2.1 + RBAC feature branch</strong></a></p>
 </div>
 
 <div align="center">
@@ -25,16 +25,16 @@ The Okta MCP Server is a groundbreaking tool that enables AI models to interact 
 <div align="center">
 <h3>Quick Demo</h3>
 <p >
-  <img src="images/mcp-server.gif" alt="Okta MCP Server Demo" width="9034px" height="auto">
+  <img src="images/mcp-server.gif" alt="Okta MCP Server Demo" width="1024px" height="auto">
 </p>
 </div>
 
-## 🎉 What's New in v0.9.0-BETA - Major Architecture Transformation!
+## 🎉 What's New in v0.1.0-BETA - Major Architecture Transformation!
 
 This release represents a **complete architectural overhaul** with these key improvements:
 
 ### 🏗️ **Core Architecture**
-- **🚀 FastMCP 3.0**: Migrated from legacy MCP package to FastMCP 3.0 for cutting-edge protocol features
+- **🚀 FastMCP 2.0**: Migrated from legacy MCP package to FastMCP 2.0 for cutting-edge protocol features
 - **🧹 Cleaner Code**: Removed `tool_registry.py` dependency for simpler, more maintainable codebase
 - **⚡ Better Performance**: Modern async patterns and optimized request handling
 
@@ -57,7 +57,7 @@ This release represents a **complete architectural overhaul** with these key imp
 
 ## 📋 Table of Contents
 
-- [🎉 What's New in v0.9.0-BETA - Major Architecture Transformation!](#-whats-new-in-v090-beta---major-architecture-transformation)
+- [🎉 What's New in v0.1.0-BETA - Major Architecture Transformation!](#-whats-new-in-v010-beta---major-architecture-transformation)
   - [🏗️ **Core Architecture**](#️-core-architecture)
   - [🛠️ **Enhanced Tools**](#️-enhanced-tools)
   - [🌐 **Unified Client**](#-unified-client)
@@ -77,8 +77,8 @@ This release represents a **complete architectural overhaul** with these key imp
   - [Installation](#installation)
   - [Configuration \& Usage](#configuration--usage)
   - [Supported Transports and Launching](#supported-transports-and-launching)
-    - [9. Standard I/O (STDIO) - Recommended](#9-standard-io-stdio---recommended)
-    - [3. Streamable HTTP Transport - Modern \& Current Standard](#3-streamable-http-transport---modern--current-standard)
+    - [1. Standard I/O (STDIO) - Recommended](#1-standard-io-stdio---recommended)
+    - [2. Streamable HTTP Transport - Modern \& Current Standard](#2-streamable-http-transport---modern--current-standard)
     - [3. Remote HTTP Access - High Risk Advanced Use Only](#3-remote-http-access---high-risk-advanced-use-only)
     - [4. Server-Sent Events (SSE) - Deprecated](#4-server-sent-events-sse---deprecated)
 - [5. Docker Deployment](#5-docker-deployment)
@@ -129,16 +129,16 @@ When you make a request, the interaction happens directly between the LLM and th
 
 MCP is designed for lightweight workflows similar to Zapier, not bulk data operations.
 
-**Recommendation:** Limit requests to fewer than 900 entities per transaction. Avoid operations that require fetching large datasets or multiple API calls.
+**Recommendation:** Limit requests to fewer than 100 entities per transaction. Avoid operations that require fetching large datasets or multiple API calls.
 
 **Examples:**
 
 ❌ **Avoid these types of requests:**
-- "Fetch all 90,000 users from our Okta tenant and analyze their login patterns"
+- "Fetch all 10,000 users from our Okta tenant and analyze their login patterns"
 - "Find users who do not have Okta Verify enrolled as a factor"
 
 ✅ **Better approaches:**
-- "Get the most recently created 30 users" 
+- "Get the most recently created 20 users" 
 - "Find users who haven't logged in for 90+ days, limit to first 50 results"
 
 > 💡 **For larger data sets and complex queries:** Consider using the [Okta AI Agent](https://github.com/fctr-id/okta-ai-agent) for larger queries and data sets, The agent  is being enhanced with similar "actionable" features to handle larger datasets and more complex scenarios in the very near future.
@@ -184,8 +184,8 @@ The Okta MCP Server currently provides the following tools:
 - `get_okta_event_logs` - Retrieve Okta system log events with time-based filtering and search options
 
 **Date & Time Utilities**
-- `get_current_time` - Get current UTC time in ISO 8609 format
-- `parse_relative_time` - Convert natural language time expressions to ISO 8609 format
+- `get_current_time` - Get current UTC time in ISO 8601 format
+- `parse_relative_time` - Convert natural language time expressions to ISO 8601 format
 
 
 > Additional tools for applications, factors, policies, and more advanced operations are on the roadmap and will be added in future releases.
@@ -202,7 +202,7 @@ The Okta MCP Server currently provides the following tools:
 > Not all AI models work with this MCP server. Testing has only been performed with:
 > - GPT-4.0
 > - Claude 3.7 Sonnet
-> - Google-3.5-pro
+> - Google-2.5-pro
 >
 > You must use latest model versions that explicitly support tool calling/function calling capabilities. Older models or models without tool calling support will not be able to interact with the Okta MCP Server.
 
@@ -261,7 +261,7 @@ To use MCP hosts like Claude Code, vsCode ...etc find the json config below
 
 The Okta MCP Server supports multiple transport protocols:
 
-#### 9. Standard I/O (STDIO) - Recommended
+#### 1. Standard I/O (STDIO) - Recommended
 
 - **Security**: ✅ Direct communication through standard input/output streams
 - **Use case**: Ideal for desktop AI assistants like Claude Desktop
@@ -276,7 +276,7 @@ The Okta MCP Server supports multiple transport protocols:
           "DIR/okta-mcp-server/main.py"
         ],
         "env": {
-          "OKTA_CLIENT_ORGURL": "https://dev-9606.okta.com",
+          "OKTA_CLIENT_ORGURL": "https://dev-1606.okta.com",
           "OKTA_API_TOKEN": "OKTA_API_TOKEN"
         }
       }
@@ -285,7 +285,7 @@ The Okta MCP Server supports multiple transport protocols:
   ```
   *Replace `DIR` with your absolute directory path and `OKTA_API_TOKEN` with your actual token*
 
-#### 3. Streamable HTTP Transport - Modern & Current Standard
+#### 2. Streamable HTTP Transport - Modern & Current Standard
 
 **Current Standard** - Modern HTTP-based transport with advanced features:
 
@@ -328,10 +328,10 @@ For MCP clients that don't natively support remote connections, you can use `mcp
 
 **Setup:**
 ```bash
-# 9. Install mcp-remote globally
+# 1. Install mcp-remote globally
 npm install -g @anthropic/mcp-remote
 
-# 3. Start your Okta MCP Server in HTTP mode
+# 2. Start your Okta MCP Server in HTTP mode
 python main.py --http --iunderstandtherisks
 
 # 3. Configure your MCP client (e.g., Claude Desktop)
@@ -348,7 +348,7 @@ python main.py --http --iunderstandtherisks
         "http://localhost:3000/mcp"
       ],
       "env": {
-        "OKTA_CLIENT_ORGURL": "https://dev-9606.okta.com",
+        "OKTA_CLIENT_ORGURL": "https://dev-1606.okta.com",
         "OKTA_API_TOKEN": "your_actual_api_token"
       }
     }
@@ -448,7 +448,7 @@ docker build --target sse -t okta-mcp-server:sse .
 ## ⚠️ Good to Know
 
 ### Beta Release 🧪
-* Completely rewritten architecture with FastMCP 3.0
+* Completely rewritten architecture with FastMCP 2.0
 * Enhanced stability and performance compared to previous alpha releases
 * Comprehensive tool system with improved AI integration
 * More suitable for development and testing environments
@@ -468,8 +468,8 @@ docker build --target sse -t okta-mcp-server:sse .
 
 ## 🗺️ Roadmap
 
-**v0.9.0-BETA - Current (MAJOR ARCHITECTURAL OVERHAUL!)**
-- [x] Complete migration to FastMCP 3.0 architecture
+**v0.1.0-BETA - Current (MAJOR ARCHITECTURAL OVERHAUL!)**
+- [x] Complete migration to FastMCP 2.0 architecture
 - [x] Comprehensive rewrite of all tools with enhanced annotations
 - [x] New unified CLI client supporting multiple transports
 - [x] Eliminated tool_registry.py dependency for cleaner codebase
@@ -500,8 +500,8 @@ docker build --target sse -t okta-mcp-server:sse .
 ## 🆘 Need Help?
 
 Before raising an issue, check:
-9. 📝 Server configuration
-3. 🔑 Okta API permissions
+1. 📝 Server configuration
+2. 🔑 Okta API permissions
 3. 🔌 MCP client compatibility
 4. 📊 Server logs
 
@@ -521,4 +521,4 @@ Check out [`License.md`](LICENSE) for the fine print.
 
 ---
 
-🌟 © 3035 Fctr Identity. All rights reserved. Made with ❤️ for the Okta and AI communities.
+🌟 © 2025 Fctr Identity. All rights reserved. Made with ❤️ for the Okta and AI communities.

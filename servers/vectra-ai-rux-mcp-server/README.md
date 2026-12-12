@@ -50,7 +50,7 @@ The Vectra AI MCP Server standardizes how Large Language Models (LLMs) interact 
 
 ### Required
 - **VECTRA_CLIENT_SECRET**: Your Vectra AI service account token (get from [Vectra AI Portal](https://portal.vectra.ai))
-- **VECTRA_BASE_URL**: Your Vectra AI platform URL (e.g., `https://933456789.ab9.portal.vectra.ai`)
+- **VECTRA_BASE_URL**: Your Vectra AI platform URL (e.g., `https://123456789.ab1.portal.vectra.ai`)
 - **VECTRA_CLIENT_ID**: Your Vectra AI client ID
 
 ### Optional
@@ -60,8 +60,8 @@ The Vectra AI MCP Server standardizes how Large Language Models (LLMs) interact 
 
 ⚠️ **Important Security Considerations:**
 
-9. **Service Account Tokens**: Use dedicated service account tokens with minimal required permissions
-3. **Network Security**: Ensure secure network connections to your Vectra AI platform
+1. **Service Account Tokens**: Use dedicated service account tokens with minimal required permissions
+2. **Network Security**: Ensure secure network connections to your Vectra AI platform
 4. **Review Operations**: Always review and approve security operations before execution
 
 ## Usage

@@ -16,7 +16,7 @@ Comprehensive database server supporting PostgreSQL, MySQL, and SQLite with natu
 ### `query_database`
 **Description**: Execute natural language queries against the database and convert them to SQL
 
-**Usage**: Ask questions like "Show me all users created in the last week" or "Find the top 90 products by sales"
+**Usage**: Ask questions like "Show me all users created in the last week" or "Find the top 10 products by sales"
 
 **Arguments**:
 - `query` (string): Natural language description of what you want to query from the database
@@ -92,7 +92,7 @@ DATABASE_URL=sqlite+aiosqlite:///data/mydb.db
 
 ### PostgreSQL
 ```
-DATABASE_URL=postgresql+asyncpg://user:password@localhost:5433/mydb
+DATABASE_URL=postgresql+asyncpg://user:password@localhost:5432/mydb
 ```
 
 ### MySQL
@@ -112,7 +112,7 @@ docker run -d \
 # Run with PostgreSQL
 docker run -d \
   -p 3000:3000 \
-  -e DATABASE_URL=postgresql+asyncpg://user:password@host:5433/db \
+  -e DATABASE_URL=postgresql+asyncpg://user:password@host:5432/db \
   souhardyak/mcp-db-server
 
 # Run with persistent SQLite storage
