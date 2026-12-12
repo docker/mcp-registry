@@ -12,12 +12,12 @@
   },
   {
     "name": "analyze_locks",
-    "description": "Reports the lock waits in progress: which sessions are blocked, which sessions block them, through how many hops, on which lock and for how long. Read-only diagnosis of a single snapshot: it never cancels or terminates anything.",
+    "description": "Reports the lock waits in progress: which sessions are blocked, which sessions block them, through how many hops, on which lock and for how long, then the open transactions of the database, oldest first, each with its pid and tx_start, which together name one transaction, and with literals and comments erased from their queries. Read-only diagnosis of a single snapshot: it never cancels or terminates anything.",
     "arguments": []
   },
   {
     "name": "analyze_query_indexes",
-    "description": "Analyze a list of (up to 10) SQL queries and recommend optimal indexes",
+    "description": "Recommends indexes for up to 10 SELECT queries: candidate btree indexes are priced as hypothetical indexes (hypopg) with the planner's estimates, and each recommendation comes with its CREATE INDEX, cost change and size. For the queries the database runs most, use analyze_workload_indexes.",
     "arguments": [
       {
         "name": "max_index_size_mb",
@@ -27,7 +27,7 @@
       {
         "name": "method",
         "type": "string",
-        "desc": "Method to use for analysis"
+        "desc": "Analysis method: dta, the only one supported"
       },
       {
         "name": "queries",
@@ -38,7 +38,7 @@
   },
   {
     "name": "analyze_workload_indexes",
-    "description": "Analyze frequently executed queries in the database and recommend optimal indexes",
+    "description": "Recommends indexes for the workload of the current database: the statements in pg_stat_statements run at least 50 times with a mean of 5 ms or more, priced like analyze_query_indexes. Needs the pg_stat_statements and hypopg extensions. For queries you choose, use analyze_query_indexes.",
     "arguments": [
       {
         "name": "max_index_size_mb",
@@ -48,7 +48,7 @@
       {
         "name": "method",
         "type": "string",
-        "desc": "Method to use for analysis"
+        "desc": "Analysis method: dta, the only one supported"
       }
     ]
   },
@@ -75,12 +75,12 @@
   },
   {
     "name": "explain_query",
-    "description": "Explains the execution plan for a SQL query, showing how the database will execute it and provides detailed cost estimates. Queries with $n parameters get a generic plan.",
+    "description": "Explains the execution plan for a SQL query, showing how the database will execute it and provides detailed cost estimates. Queries with $n parameters get a generic plan. The result summarizes the costliest nodes; verbose returns the full plan. For index recommendations, use analyze_query_indexes.",
     "arguments": [
       {
         "name": "analyze",
         "type": "boolean",
-        "desc": "Runs the query and reports its real statistics instead of estimates. Slower."
+        "desc": "Runs the query, in a read-only transaction that is rolled back, and reports its real statistics instead of estimates. Slower."
       },
       {
         "name": "hypothetical_indexes",
@@ -101,7 +101,7 @@
   },
   {
     "name": "get_object_details",
-    "description": "Show detailed information about a database object",
+    "description": "Describes one table, view, sequence or extension. A table: estimated rows and size, its columns (type, key, NOT NULL, default, foreign key, comment), indexes, checks, partitions, the foreign keys that reference it, and triggers. A view: its columns and definition. A sequence or an extension: its settings.",
     "arguments": [
       {
         "name": "schema_name",
@@ -138,7 +138,7 @@
   },
   {
     "name": "list_objects",
-    "description": "List objects in a schema",
+    "description": "Lists the tables of a schema with their kind, estimated rows and size. Pass object_type for its views or sequences, or for the extensions of the database. Then call get_object_details on one object.",
     "arguments": [
       {
         "name": "schema_name",
@@ -154,7 +154,7 @@
   },
   {
     "name": "list_schemas",
-    "description": "List all schemas in the database",
+    "description": "Lists the schemas of the database with their owner, type (user or system) and number of tables, user schemas first. Then call list_objects on a schema.",
     "arguments": []
   }
 ]
