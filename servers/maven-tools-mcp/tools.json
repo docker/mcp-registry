@@ -18,7 +18,7 @@
   },
   {
     "name": "analyze_pom_dependencies",
-    "description": "POM-aware dependency analysis. Takes raw pom.xml content and returns per-dependency effective versions classified as EXPLICIT (declared in this POM), MANAGED (inherited from a parent or BOM), or EXPLICIT_OVERRIDE (declared here AND managed elsewhere). Resolves parent POMs, ${name}/${project.version} placeholders, dependencyManagement, and \u003cscope\u003eimport\u003c/scope\u003e BOM imports against Maven Central. Optional sideloadedPoms accepts a bundle of additional POMs (monorepo siblings, unreleased parents) used before falling back to Maven Central. Use when asked: 'analyze my pom.xml', 'what versions does this POM actually resolve to?', or for multi-module monorepos. Returns the parent chain, resolved dependencies, directly editable root dependency-management and build/plugin dependency declarations, and warnings for unresolved bits.",
+    "description": "POM-aware dependency analysis. Takes raw pom.xml content and returns per-dependency effective versions classified as EXPLICIT (declared in this POM), MANAGED (inherited from a parent or BOM), or EXPLICIT_OVERRIDE (declared here AND managed elsewhere). Resolves parent POMs, ${name}/${project.version} placeholders, dependencyManagement, and \u003cscope\u003eimport\u003c/scope\u003e BOM imports against Maven Central. Optional sideloadedPoms accepts a bundle of additional POMs (monorepo siblings, unreleased parents) used before falling back to Maven Central. Use when asked: 'analyze my pom.xml', 'what versions does this POM actually resolve to?', or for multi-module monorepos. Returns the parent chain, resolved dependencies, directly editable root dependency-management, plugin (rootPluginDeclarations) and plugin dependency declarations, propertyOverrides (root properties shadowing an ancestor property used as a version), and warnings.",
     "arguments": [
       {
         "name": "pomXml",
@@ -38,12 +38,12 @@
   },
   {
     "name": "analyze_project_health",
-    "description": "Bulk project view (PREFERRED for full audits). Summarizes health across many dependencies using age and maintenance patterns. Includes CVE vulnerability scanning and license compliance. Use this instead of check_multiple_dependencies when you need security/license info or overall project health assessment.",
+    "description": "Bulk project view (PREFERRED for full audits). Summarizes health across many dependencies using age and maintenance patterns. Includes CVE vulnerability scanning, license compliance and relocation hints. Include versions (groupId:artifactId:version) to audit what you actually run; without one the newest version per stabilityFilter is scanned (reported as scannedVersion). Use this instead of check_multiple_dependencies when you need security/license info or overall project health assessment.",
     "arguments": [
       {
         "name": "dependencies",
         "type": "string",
-        "desc": "Comma or newline separated list of Maven dependency coordinates in format 'groupId:artifactId' (NO versions). Example: 'org.springframework:spring-core,junit:junit'"
+        "desc": "Comma or newline separated Maven coordinates 'groupId:artifactId' or 'groupId:artifactId:version' (versions optional, recommended for a real audit). Example: 'org.springframework:spring-core:6.0.0,junit:junit'"
       },
       {
         "name": "includeLicenseScan",
@@ -66,7 +66,7 @@
       {
         "name": "stabilityFilter",
         "type": "string",
-        "desc": "Stability filter: ALL (any version), STABLE_ONLY (production-ready only), or PREFER_STABLE (prioritize stable). Default: PREFER_STABLE",
+        "desc": "Stability filter for the latest version (and the scanned version when none is given): ALL, STABLE_ONLY, or PREFER_STABLE. Default: PREFER_STABLE",
         "optional": true
       }
     ]
@@ -90,7 +90,7 @@
   },
   {
     "name": "check_multiple_dependencies",
-    "description": "Bulk lookup (NO versions in input). Returns latest versions by type for each dependency. Use when you have a list of dependencies without versions and need to find what versions are available. For upgrade checks, use compare_dependency_versions instead.",
+    "description": "Bulk lookup (NO versions in input). Returns latest versions by type (and any relocation) for each dependency. Use when you have a list of dependencies without versions and need to find what versions are available. For upgrade checks, use compare_dependency_versions instead.",
     "arguments": [
       {
         "name": "dependencies",
@@ -123,7 +123,7 @@
   },
   {
     "name": "compare_dependency_versions",
-    "description": "Bulk upgrade check (versions REQUIRED in input). Compares current versions to latest and suggests upgrades (major/minor/patch). Includes CVE vulnerability scanning. Use when user provides their current dependency versions and wants upgrade advice.",
+    "description": "Bulk upgrade check (versions REQUIRED in input). Compares current versions to latest and suggests upgrades (major/minor/patch), flags relocated artifacts. Includes CVE vulnerability scanning. Use when user provides their current dependency versions and wants upgrade advice.",
     "arguments": [
       {
         "name": "currentDependencies",
@@ -146,7 +146,7 @@
   },
   {
     "name": "get_latest_version",
-    "description": "Single dependency. Returns newest versions by type (stable/rc/beta/alpha/milestone). Set stabilityFilter to ALL (default), STABLE_ONLY, or PREFER_STABLE. Use when asked: 'what's the latest version of X?' Works with all JVM build tools.",
+    "description": "Single dependency. Returns newest versions by type (stable/rc/beta/alpha/milestone) and any relocation to new coordinates. Set stabilityFilter to ALL, STABLE_ONLY, or PREFER_STABLE (default). Use when asked: 'what's the latest version of X?' Results span platform variants; for an existing dependency use compare_dependency_versions to preserve its variant. Works with all JVM build tools.",
     "arguments": [
       {
         "name": "dependency",
@@ -163,28 +163,52 @@
   },
   {
     "name": "query_docs",
-    "description": "Retrieves and queries up-to-date documentation and code examples from Context7 for any programming library or framework.\n\nYou must call 'Resolve Context7 Library ID' tool first to obtain the exact Context7-compatible library ID required to use this tool, UNLESS the user explicitly provides a library ID in the format '/org/project' or '/org/project/version' in their query.\n\nDo not call this tool more than 3 times per question.",
+    "description": "Use this whenever you write code that uses a library, framework, SDK, API, CLI tool, or cloud service, or answer a question about one, even when you are confident: your training data can be out of date. Skip it for general concepts, edits that use only the library APIs already in the user's code, and docs the user pasted. Retrieves up-to-date documentation and code examples from Context7.\n\nYou must call 'Resolve Context7 Library ID' tool first to obtain the exact Context7-compatible library ID required to use this tool, UNLESS the user explicitly provides a library ID in the format '/org/project' or '/org/project/version' in their query.\n\nDo not call this tool more than 3 times per question.\n\nIf you know the programming language the user is working in, pass it as `language` so the results match their setup.\n\nIf the user's project or question names a version of the library (package.json, a lockfile, \"Next.js 14\"), pass it as `version`. Context7 serves that version's documentation, or the closest version it has, and says which one it served.",
     "arguments": [
       {
         "name": "libraryId",
         "type": "string",
-        "desc": "Exact Context7-compatible library ID (e.g., '/mongodb/docs', '/vercel/next.js', '/supabase/supabase', '/vercel/next.js/v14.3.0-canary.87') retrieved from 'resolve-library-id' or directly from user query in the format '/org/project' or '/org/project/version'."
+        "desc": "Exact Context7-compatible library ID (e.g., '/mongodb/docs', '/vercel/next.js', '/supabase/supabase') retrieved from 'resolve-library-id' or directly from user query in the format '/org/project' or '/org/project/version'."
       },
       {
         "name": "query",
         "type": "string",
         "desc": "What to look up in the library's documentation, scoped to a single concept. Be specific and include relevant details, but keep each query to one topic — if the user's question spans multiple distinct concepts, make a separate call per concept instead of combining them, unless the question is about how the concepts interact. Good: 'How to set up authentication with JWT in Express.js' or 'React useEffect cleanup function examples'. Bad (too vague): 'auth' or 'hooks'. Bad (too broad): 'routing and auth and caching in Next.js'. The query is sent to the Context7 API for processing. Do not include any sensitive or confidential information such as API keys, passwords, credentials, personal data, or proprietary code in your query."
+      },
+      {
+        "name": "language",
+        "type": "string",
+        "desc": "Programming language the user is writing code in, such as 'Python', 'TypeScript', 'Go', or 'C#'. Ranks code examples in that language first. Leave it out when the language is unknown or does not apply.",
+        "optional": true
+      },
+      {
+        "name": "version",
+        "type": "string",
+        "desc": "Version of the library the user's project uses or the question names, as written there, such as '15.4.3', '^15.4.3' or '14'. Pass it here, not as a suffix of libraryId. Leave it out for the latest documentation.",
+        "optional": true
       }
     ]
   },
   {
     "name": "recommend_pom_upgrades",
-    "description": "POM-aware upgrade recommender. Takes raw pom.xml content and returns two lists: (1) deterministic_actions — mechanical version/property edits a non-LLM agent can apply directly (explicit_bump for declared deps, bom_bump for user-editable BOMs, managed_decl_bump for direct root dependency-management entries, plugin_dep_bump for direct build/plugin dependencies); (2) needs_attention — major upgrades, multi-BOM conflicts, and explicit overrides that need human or LLM review, each carrying the Maven Central latest so the model has full context in one round-trip. Default mode MINOR_PATCH routes majors to needs_attention; mode ALL treats majors as deterministic (rarely what you want). Use when asked: 'recommend upgrades for my pom.xml', 'what can I safely bump?', or to drive an automated dependency-update workflow.",
+    "description": "POM-aware upgrade recommender. Takes raw pom.xml content and returns (1) deterministicActions — mechanical version/property edits a non-LLM agent can apply (explicit_bump, bom_bump, managed_decl_bump, plugin_dep_bump, plugin_bump); actions for vulnerable versions carry a security object with targetStatus; (2) needsAttention — vulnerable (known CVEs, first), relocated (declared dependency moved to new coordinates), major_available (alongside the same-major action when one exists), property_override (a root property pinning a parent-managed version, e.g. snakeyaml.version), conflict and explicit_override entries needing review, each with the Maven Central latest; plus securitySummary. Mode MINOR_PATCH (default) keeps majors in needsAttention; ALL makes them deterministic. minReleaseAgeDays skips too-new versions (heldBackFrom). incomplete=true: lookups failed, results partial. Use for 'recommend upgrades for my pom.xml' or automated dependency-update workflows.",
     "arguments": [
       {
         "name": "pomXml",
         "type": "string",
         "desc": "Raw \u003cproject\u003e...\u003c/project\u003e XML content of the POM to analyze."
+      },
+      {
+        "name": "includeSecurityScan",
+        "type": "boolean",
+        "desc": "Scan dependency versions for known vulnerabilities (OSV) and annotate actions / add 'vulnerable' entries. Default true.",
+        "optional": true
+      },
+      {
+        "name": "minReleaseAgeDays",
+        "type": "integer",
+        "desc": "Only target versions published at least this many days ago (e.g. 7). Default: no cooldown.",
+        "optional": true
       },
       {
         "name": "mode",
@@ -205,7 +229,7 @@
   },
   {
     "name": "resolve_library_id",
-    "description": "Resolves a package/product name to a Context7-compatible library ID and returns matching libraries.\n\nYou MUST call this function before 'Query Documentation' tool to obtain a valid Context7-compatible library ID UNLESS the user explicitly provides a library ID in the format '/org/project' or '/org/project/version' in their query.\n\nEach result includes:\n- Library ID: Context7-compatible identifier (format: /org/project)\n- Name: Library or package name\n- Description: Short summary\n- Code Snippets: Number of available code examples\n- Source Reputation: Authority indicator (High, Medium, Low, or Unknown)\n- Benchmark Score: Quality indicator (100 is the highest score)\n- Versions: List of versions if available. Use one of those versions if the user provides a version in their query. The format of the version is /org/project/version.\n\nFor best results, select libraries based on name match, source reputation, snippet coverage, benchmark score, and relevance to your use case.\n\nSelection Process:\n1. Analyze the query to understand what library/package the user is looking for\n2. Return the most relevant match based on:\n- Name similarity to the query (exact matches prioritized)\n- Description relevance to the query's intent\n- Documentation coverage (prioritize libraries with higher Code Snippet counts)\n- Source reputation (consider libraries with High or Medium reputation more authoritative)\n- Benchmark Score: Quality indicator (100 is the highest score)\n\nResponse Format:\n- Return the selected library ID in a clearly marked section\n- Provide a brief explanation for why this library was chosen\n- If multiple good matches exist, acknowledge this but proceed with the most relevant one\n- If no good matches exist, clearly state this and suggest query refinements\n\nFor ambiguous queries, request clarification before proceeding with a best-guess match.\n\nIMPORTANT: Do not call this tool more than 3 times per question. If you cannot find what you need after 3 calls, use the best result you have.",
+    "description": "Call this first for a question about a library, SDK, API, or CLI tool, unless the user pasted its docs. Returns library IDs.\n\nYou MUST call this function before 'Query Documentation' tool to obtain a valid Context7-compatible library ID UNLESS the user explicitly provides a library ID in the format '/org/project' or '/org/project/version' in their query.\n\nEach result includes:\n- Library ID: Context7-compatible identifier (format: /org/project)\n- Name: Library or package name\n- Description: Short summary\n- Code Snippets: Number of available code examples\n- Source Reputation: Authority indicator (High, Medium, Low, or Unknown)\n- Benchmark Score: Quality indicator (100 is the highest score)\n\nFor best results, select libraries based on name match, source reputation, snippet coverage, benchmark score, and relevance to your use case.\n\nSelection Process:\n1. Analyze the query to understand what library/package the user is looking for\n2. Return the most relevant match based on:\n- Name similarity to the query (exact matches prioritized)\n- Description relevance to the query's intent\n- Documentation coverage (prioritize libraries with higher Code Snippet counts)\n- Source reputation (consider libraries with High or Medium reputation more authoritative)\n- Benchmark Score: Quality indicator (100 is the highest score)\n\nResponse Format:\n- Return the selected library ID in a clearly marked section\n- Provide a brief explanation for why this library was chosen\n- If multiple good matches exist, acknowledge this but proceed with the most relevant one\n- If no good matches exist, clearly state this and suggest query refinements\n\nFor ambiguous queries, request clarification before proceeding with a best-guess match.\n\nIMPORTANT: Do not call this tool more than 3 times per question. If you cannot find what you need after 3 calls, use the best result you have.",
     "arguments": [
       {
         "name": "libraryName",
@@ -216,6 +240,23 @@
         "name": "query",
         "type": "string",
         "desc": "What to look up in the library's documentation. This is used to rank library results by relevance to what the user is trying to accomplish. The query is sent to the Context7 API for processing. Do not include any sensitive or confidential information such as API keys, passwords, credentials, personal data, or proprietary code in your query."
+      }
+    ]
+  },
+  {
+    "name": "scan_transitive_vulnerabilities",
+    "description": "Finds known vulnerabilities (OSV) in the TRANSITIVE dependencies of your direct dependencies, with the shortest path showing which root pulls each one in. Input: direct dependencies as 'groupId:artifactId:version' (versions required). Graphs come from deps.dev resolving each root alone, without your dependencyManagement, BOMs, exclusions or version mediation, so treat findings as leads to confirm with 'mvn dependency:tree' / 'gradle dependencies'. Use for 'am I exposed through a transitive?'; compare_dependency_versions only covers the declared dependencies and upgrades.",
+    "arguments": [
+      {
+        "name": "dependencies",
+        "type": "string",
+        "desc": "Comma or newline separated direct dependencies WITH versions in format 'groupId:artifactId:version'. Max 100. Example: 'org.springframework.boot:spring-boot-starter-web:3.3.0,junit:junit:4.12'"
+      },
+      {
+        "name": "includeDirect",
+        "type": "boolean",
+        "desc": "Whether findings on the listed dependencies themselves are included (relation ROOT). Default: true",
+        "optional": true
       }
     ]
   }
