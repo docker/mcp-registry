@@ -1,0 +1,225 @@
+[
+  {
+    "name": "guide",
+    "description": "Return the D2 language guide for the D2 version this server runs. Call it once before writing D2 if you have not read it in this conversation. Topic \"core\" covers syntax, house style and common mistakes. Topic \"reference\" lists every shape, style keyword, arrowhead, theme and layout engine.",
+    "arguments": [
+      {
+        "name": "topic",
+        "type": "string",
+        "desc": "core: syntax, house style and common mistakes. reference: every shape, style keyword, arrowhead, theme and layout engine. Default core.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "check",
+    "description": "Check D2 source without rendering. Returns errors and advisory warnings with source positions. Warnings include a rule code. Set fmt to true to also get the canonically formatted source.",
+    "arguments": [
+      {
+        "name": "fmt",
+        "type": "boolean",
+        "desc": "Also return the canonically formatted source. Default false.",
+        "optional": true
+      },
+      {
+        "name": "layout",
+        "type": "string",
+        "desc": "Override the diagram's layout engine for layout-dependent warnings. No layout is run.",
+        "optional": true
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "desc": "Path to a .d2 file, absolute or relative to the server root. Available only when the server was started with --root. Pass exactly one of source and path.",
+        "optional": true
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "desc": "D2 source text. Pass exactly one of source and path.",
+        "optional": true
+      },
+      {
+        "name": "warn",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "desc": "Enable optional source warnings in addition to the defaults.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "lint_motion",
+    "description": "Review the animation timeline for motion and readability issues. Returns advisory diagnostics with board paths, source positions, rule codes, and suggestions. Use storyboard to inspect the result after editing.",
+    "arguments": [
+      {
+        "name": "animate_duration",
+        "type": "integer",
+        "desc": "Transition duration in milliseconds for steps, scenarios, and linked-layer zooms. Omit to use the source setting. Zero disables interpolation.",
+        "optional": true
+      },
+      {
+        "name": "animate_interval",
+        "type": "integer",
+        "desc": "Minimum milliseconds per board. Omit to use the source setting. The default is 1000 ms.",
+        "optional": true
+      },
+      {
+        "name": "layout",
+        "type": "string",
+        "desc": "Layout engine. Omit to use the diagram's own setting, which defaults to dagre. Use tala for software architecture diagrams with containers.",
+        "optional": true
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "desc": "Path to a .d2 file, absolute or relative to the server root. Available only when the server was started with --root. Pass exactly one of source and path.",
+        "optional": true
+      },
+      {
+        "name": "sketch",
+        "type": "boolean",
+        "desc": "Hand-drawn look.",
+        "optional": true
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "desc": "D2 source text. Pass exactly one of source and path.",
+        "optional": true
+      },
+      {
+        "name": "theme",
+        "type": "integer",
+        "desc": "Theme ID. Omit to use the diagram's own setting. Call guide with topic reference for the list.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "render",
+    "description": "Compile D2 source and return the rendered diagram. By default returns a PNG image you can look at. If the source has errors, returns them with line and column so you can fix the source and call render again. Always look at the result before telling the user the diagram is done: check that nothing overlaps, that text is readable, and that the flow reads in the direction you intended.",
+    "arguments": [
+      {
+        "name": "format",
+        "type": "string",
+        "desc": "png (default) returns an image you can look at. txt returns a text drawing, the cheapest way to check structure. svg returns the full SVG source, which is large: ask for it only to save a file.",
+        "optional": true
+      },
+      {
+        "name": "layout",
+        "type": "string",
+        "desc": "Layout engine. Omit to use the diagram's own setting, which defaults to dagre. Use tala for software architecture diagrams with containers.",
+        "optional": true
+      },
+      {
+        "name": "max_dimension",
+        "type": "integer",
+        "desc": "png only. Longest side of the image in pixels, from 256 to 4096. Default 1568.",
+        "optional": true
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "desc": "Path to a .d2 file, absolute or relative to the server root. Available only when the server was started with --root. Pass exactly one of source and path.",
+        "optional": true
+      },
+      {
+        "name": "sketch",
+        "type": "boolean",
+        "desc": "Hand-drawn look.",
+        "optional": true
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "desc": "D2 source text. Pass exactly one of source and path.",
+        "optional": true
+      },
+      {
+        "name": "target",
+        "type": "string",
+        "desc": "Board to render, for example layers.api or scenarios.failover. Omit for the root board.",
+        "optional": true
+      },
+      {
+        "name": "theme",
+        "type": "integer",
+        "desc": "Theme ID. Omit to use the diagram's own setting. Call guide with topic reference for the list.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "storyboard",
+    "description": "Return one PNG contact sheet sampled from the animation timeline. Inspect the labeled frames in playback order. Frame metadata gives the board path and timestamp in milliseconds for each panel.",
+    "arguments": [
+      {
+        "name": "animate_duration",
+        "type": "integer",
+        "desc": "Transition duration in milliseconds for steps, scenarios, and linked-layer zooms. Omit to use the source setting. Zero disables interpolation.",
+        "optional": true
+      },
+      {
+        "name": "animate_interval",
+        "type": "integer",
+        "desc": "Minimum milliseconds per board. Omit to use the source setting. The default is 1000 ms.",
+        "optional": true
+      },
+      {
+        "name": "layout",
+        "type": "string",
+        "desc": "Layout engine. Omit to use the diagram's own setting, which defaults to dagre. Use tala for software architecture diagrams with containers.",
+        "optional": true
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "desc": "Path to a .d2 file, absolute or relative to the server root. Available only when the server was started with --root. Pass exactly one of source and path.",
+        "optional": true
+      },
+      {
+        "name": "sketch",
+        "type": "boolean",
+        "desc": "Hand-drawn look.",
+        "optional": true
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "desc": "D2 source text. Pass exactly one of source and path.",
+        "optional": true
+      },
+      {
+        "name": "theme",
+        "type": "integer",
+        "desc": "Theme ID. Omit to use the diagram's own setting. Call guide with topic reference for the list.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  }
+]
