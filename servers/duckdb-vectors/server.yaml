@@ -1,0 +1,46 @@
+name: duckdb-vectors
+image: mcp/duckdb-vectors
+type: server
+meta:
+  category: database
+  tags:
+    - database
+    - vector
+    - search
+    - rag
+    - duckdb
+    - embeddings
+    - hybrid-search
+about:
+  title: DuckDB Vectors
+  description: |
+    Embeddable semantic search over a local DuckDB file: hybrid vector and
+    exact-token (BM25) retrieval fused into one ranking, with chunking and
+    embeddings included. The index is a single DuckDB file the agent carries,
+    so there is no vector database service to run.
+
+    The server exposes read-only retrieval tools: search the index, report on
+    its content, inspect the schema, and run one named or SELECT SQL statement
+    over the read-only kb_* views.
+  icon: https://avatars.githubusercontent.com/u/235078?s=200&v=4
+source:
+  project: https://github.com/bernard357/duckdb-vectors
+  commit: 74d440fddd3d1bec029b415dbb158abff61768b8
+run:
+  volumes:
+    - "{{duckdb-vectors.index_folder}}:/data"
+config:
+  description: Mount the folder that holds the DuckDB index file.
+  env:
+    - name: DUCKDB_VECTORS_DATABASE
+      example: /data/vectors.duckdb
+      value: "/data/vectors.duckdb"
+  parameters:
+    type: object
+    properties:
+      index_folder:
+        type: string
+        description: Folder that holds vectors.duckdb
+        default: /Users/local-test/index
+    required:
+      - index_folder
