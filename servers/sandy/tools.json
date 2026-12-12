@@ -1,0 +1,320 @@
+[
+  {
+    "name": "sandy.reload",
+    "description": "Pick up changes to sandy.json or its MCP server manifest now, e.g. after you edited it, or `sandy import --apply` ran in a terminal. Every other sandy.* call also does this first, so this is only needed to check. A config that can't start is refused and the previous one keeps serving.",
+    "arguments": []
+  },
+  {
+    "name": "sandy.import",
+    "description": "Add an MCP server to Sandy, in two steps. 1) Call with `source` (an https URL or a file in the sandbox holding an mcp-servers.json or MCP Registry server.json) and `tools` (the allowlist per server; ask the user which tools): Sandy validates it, stages it and returns the review. A URL is fetched only after the user confirms in a dialog Sandy shows them. 2) Show the user the review; if they agree, call with `staged` (the returned hash) to apply it. The new server is usable on the next call, with no reconnect.",
+    "arguments": [
+      {
+        "name": "source",
+        "type": "string",
+        "desc": "Where the server's manifest is: an https URL (fetched once, only after the user confirms), or a file inside the sandbox. A Sandy mcp-servers.json or an MCP Registry server.json."
+      },
+      {
+        "name": "tools",
+        "type": "object",
+        "desc": "The allowlist, per server name: which of its tools Sandy may call. Required for a server.json, which lists no tools. Ask the user; never widen it yourself."
+      },
+      {
+        "name": "registrySource",
+        "type": "string",
+        "desc": "For a server.json offering both: its hosted remote, or its local package. Ask the user; a remote sends every query to a third party."
+      },
+      {
+        "name": "staged",
+        "type": "string",
+        "desc": "Apply this staged import (the hash from step 1), after the user has reviewed it."
+      }
+    ]
+  },
+  {
+    "name": "sandy.gather",
+    "description": "Gather data from declared internal services via MCP servers. Returns provenance-tracked claims and explicit gaps (never fabricated).",
+    "arguments": [
+      {
+        "name": "goal",
+        "type": "string",
+        "desc": "What the user asked for, in their words"
+      },
+      {
+        "name": "gather",
+        "type": "array",
+        "desc": "gather"
+      }
+    ]
+  },
+  {
+    "name": "sandy.report",
+    "description": "Gather data and produce a provenance-tracked Markdown report written inside the sandbox. Returns the report path, content, claims, and gaps.",
+    "arguments": [
+      {
+        "name": "goal",
+        "type": "string",
+        "desc": "What the user asked for, in their words"
+      },
+      {
+        "name": "gather",
+        "type": "array",
+        "desc": "gather"
+      },
+      {
+        "name": "report",
+        "type": "object",
+        "desc": "report"
+      }
+    ]
+  },
+  {
+    "name": "sandy.status",
+    "description": "Report Sandy's health: sandbox runtime + capability (reduced-mode) report and MCP server connectivity.",
+    "arguments": []
+  },
+  {
+    "name": "sandy.model.usage",
+    "description": "Report this host LLM's own model usage (token counts) so it is recorded in Sandy's audit log (AU-01). The host is the engine (PL-03); call this after a turn to log its model invocation. Returns the audit seq.",
+    "arguments": [
+      {
+        "name": "provider",
+        "type": "string",
+        "desc": "Model provider label, e.g. 'claude-code'. Defaults to 'host'."
+      },
+      {
+        "name": "model",
+        "type": "string",
+        "desc": "Model name/id, when the host exposes it"
+      },
+      {
+        "name": "inputTokens",
+        "type": "integer",
+        "desc": "inputTokens"
+      },
+      {
+        "name": "outputTokens",
+        "type": "integer",
+        "desc": "outputTokens"
+      },
+      {
+        "name": "durationMs",
+        "type": "integer",
+        "desc": "durationMs"
+      },
+      {
+        "name": "outcome",
+        "type": "string",
+        "desc": "outcome"
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "desc": "error"
+      }
+    ]
+  },
+  {
+    "name": "sandy.write",
+    "description": "Write back to an internal system via an MCP tool. Approval-gated (Q6): each task must be on the admin write allowlist AND carry an explicit per-write approval (ask the user first; approvals are single-use, time-bound, and audited). Tasks without a valid approval are refused, never auto-approved \u2014 the result's needsApproval lists the legal-but-unapproved tasks for you to put to the user.",
+    "arguments": [
+      {
+        "name": "tasks",
+        "type": "array",
+        "desc": "tasks"
+      },
+      {
+        "name": "approvals",
+        "type": "object",
+        "desc": "approvals"
+      }
+    ]
+  },
+  {
+    "name": "sandy.write.approve",
+    "description": "Record a per-write approval ahead of time (the user's consent, Q6). A later sandy.write for the same task then proceeds on it. Approvals are single-use and time-bound; the result's expiresAt says how long the consent lasts.",
+    "arguments": [
+      {
+        "name": "approver",
+        "type": "string",
+        "desc": "Who approved \u2014 the human principal or an approved automation's identity"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "Why the write was approved (audited)"
+      },
+      {
+        "name": "expiresAt",
+        "type": "string",
+        "desc": "Optional explicit expiry (ISO-8601). Without it the policy's approval TTL applies. May only shorten the default window, never extend it."
+      },
+      {
+        "name": "taskId",
+        "type": "string",
+        "desc": "The write task id the approval is bound to"
+      }
+    ]
+  },
+  {
+    "name": "sandy.write.revoke",
+    "description": "Revoke a pending write approval before it is used (the user withdraws consent). With approver given, only that approver's approval is revoked; without it, every pending approval for the task. A revoked pair can never approve a write again.",
+    "arguments": [
+      {
+        "name": "taskId",
+        "type": "string",
+        "desc": "The write task id to revoke approvals for"
+      },
+      {
+        "name": "approver",
+        "type": "string",
+        "desc": "Limit the revocation to this approver (default: all pending approvals for the task)"
+      }
+    ]
+  },
+  {
+    "name": "sandy.files.read",
+    "description": "Read a text file inside the sandbox working root.",
+    "arguments": [
+      {
+        "name": "path",
+        "type": "string",
+        "desc": "path"
+      },
+      {
+        "name": "confirmed",
+        "type": "boolean",
+        "desc": "confirmed"
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "dryRun"
+      }
+    ]
+  },
+  {
+    "name": "sandy.files.list",
+    "description": "List entries under a directory inside the sandbox.",
+    "arguments": [
+      {
+        "name": "path",
+        "type": "string",
+        "desc": "path"
+      },
+      {
+        "name": "recursive",
+        "type": "boolean",
+        "desc": "recursive"
+      },
+      {
+        "name": "confirmed",
+        "type": "boolean",
+        "desc": "confirmed"
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "dryRun"
+      }
+    ]
+  },
+  {
+    "name": "sandy.files.write",
+    "description": "Create or overwrite a file inside the sandbox. Confirmation-gated ops return needsConfirmation.",
+    "arguments": [
+      {
+        "name": "path",
+        "type": "string",
+        "desc": "path"
+      },
+      {
+        "name": "content",
+        "type": "string",
+        "desc": "content"
+      },
+      {
+        "name": "confirmed",
+        "type": "boolean",
+        "desc": "confirmed"
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "dryRun"
+      }
+    ]
+  },
+  {
+    "name": "sandy.files.delete",
+    "description": "Delete a file or directory inside the sandbox. Confirmation-gated.",
+    "arguments": [
+      {
+        "name": "path",
+        "type": "string",
+        "desc": "path"
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "desc": "kind"
+      },
+      {
+        "name": "confirmed",
+        "type": "boolean",
+        "desc": "confirmed"
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "dryRun"
+      }
+    ]
+  },
+  {
+    "name": "sandy.files.mkdir",
+    "description": "Create a directory inside the sandbox. Confirmation-gated by policy.",
+    "arguments": [
+      {
+        "name": "path",
+        "type": "string",
+        "desc": "path"
+      },
+      {
+        "name": "confirmed",
+        "type": "boolean",
+        "desc": "confirmed"
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "dryRun"
+      }
+    ]
+  },
+  {
+    "name": "sandy.files.rename",
+    "description": "Rename/move a file or directory inside the sandbox. Confirmation-gated.",
+    "arguments": [
+      {
+        "name": "from",
+        "type": "string",
+        "desc": "from"
+      },
+      {
+        "name": "to",
+        "type": "string",
+        "desc": "to"
+      },
+      {
+        "name": "confirmed",
+        "type": "boolean",
+        "desc": "confirmed"
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "desc": "dryRun"
+      }
+    ]
+  }
+]
