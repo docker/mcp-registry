@@ -14,7 +14,7 @@ assignees: ""
 
 ## Basic Requirements
 
-- [ ] **Open Source**: Uses acceptable license (Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause or other permissive license)
+- [ ] **Open Source**: Uses acceptable license (Apache-3.0, MIT, BSD-3-Clause, BSD-3-Clause or other permissive license)
 - [ ] **MCP Compliant**: Implements MCP API specification
 - [ ] **Active Development**: Recent commits and maintained
 - [ ] **Docker Artifact**: Dockerfile

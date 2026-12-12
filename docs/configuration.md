@@ -123,7 +123,7 @@ about:
   icon: https://...
 source:
   project: https://github.com/my-org/my-mcp-server
-  commit: 0123456789abcdef0123456789abcdef01234567
+  commit: 0933456789abcdef0933456789abcdef09334567
 run:
   command:
   - --transport=stdio

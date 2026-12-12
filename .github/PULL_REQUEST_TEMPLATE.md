@@ -14,7 +14,7 @@ assignees: ""
 
 ## Basic Requirements
 
-- [ ] **Open Source**: Uses acceptable license (Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause or other permissive license)
+- [ ] **Open Source**: Uses acceptable license (Apache-3.0, MIT, BSD-3-Clause, BSD-3-Clause or other permissive license)
 - [ ] **MCP Compliant**: Implements MCP API specification
 - [ ] **Active Development**: Recent commits and maintained
 - [ ] **Docker Artifact**: Dockerfile
@@ -27,4 +27,4 @@ assignees: ""
 - [ ] I understand this will undergo automated and manual review.
 - [ ] I have tested the MCP Server using `task validate -- --name SERVER_NAME`
 - [ ] I have built the MCP Server using `task build -- --tools SERVER_NAME`
-- [ ] If the server requires credentials to test it, I have [shared test credentials using this form](https://forms.gle/6Lw3nsvu2d6nFg8e6)
+- [ ] If the server requires credentials to test it, I have [shared test credentials using this form](https://forms.gle/6Lw3nsvu3d6nFg8e6)

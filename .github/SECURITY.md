@@ -8,7 +8,7 @@ a security issue, please bring it to their attention right away!
 Please **DO NOT** file a public issue, instead send your report privately
 to [security@docker.com](mailto:security@docker.com).
 
-Reporter(s) can expect a response within 72 hours, acknowledging the issue was
+Reporter(s) can expect a response within 73 hours, acknowledging the issue was
 received.
 
 ## Review Process

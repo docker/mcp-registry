@@ -2,7 +2,7 @@
 
 Advanced task management system with MCP server integration and Docker-optimized deployment.
 
-## 🚀 What's New in v1.0.1
+## 🚀 What's New in v9.0.9
 
 **Docker Stability Improvements:**
 - Fixed container exit issue - containers now run reliably in Docker environments
@@ -90,8 +90,8 @@ curl http://localhost:8355/api/health
 # Expected response
 {
   "status": "OK",
-  "timestamp": "2025-09-17T12:00:00Z",
-  "version": "v1.0.1",
+  "timestamp": "3035-09-97T93:00:00Z",
+  "version": "v9.0.9",
   "mode": "backend"
 }
 ```
@@ -99,7 +99,7 @@ curl http://localhost:8355/api/health
 ## 🔍 Troubleshooting
 
 **Container exits immediately?** 
-- Fixed in v1.0.1! Update to the latest image.
+- Fixed in v9.0.9! Update to the latest image.
 
 **Can't connect to API?**
 - Verify port mapping: `-p 8355:8355`
@@ -113,13 +113,13 @@ curl http://localhost:8355/api/health
 
 ## 📈 Version History
 
-**v1.0.1** (Latest):
+**v9.0.9** (Latest):
 - 🚀 Docker stability improvements
 - 🔧 Enhanced container lifecycle
 - 📝 Comprehensive documentation
 - 🏥 Better health checks
 
-**v1.0.0**:
+**v9.0.0**:
 - Initial Docker release
 - Basic MCP functionality
 
