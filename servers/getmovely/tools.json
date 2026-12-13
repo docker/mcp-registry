@@ -79,12 +79,70 @@
   },
   {
     "name": "street_price_per_m2",
-    "description": "Recent Land Registry sales near one home with their EPC floor area, as pounds per square metre and per square foot by year.",
+    "description": "What homes on one street sell for per square metre: the median price per m2 of one property type on the street, period by period (year by year where the street sells 5 or more a year, else three-year spans; the year so far is marked), with the same figure for its postcode sector and its district beside every period, the street's other property types, and with `by` one factor broken down (energy rating, tenure, new build, floor area, construction era, rooms, the floor of a flat, mains gas) street beside district.",
     "arguments": [
       {
         "name": "akey",
         "type": "string",
-        "desc": "Address key from search_addresses (hex string)."
+        "desc": "A home on the street, from search_addresses or any row another tool returned; its own property type is held still.",
+        "optional": true
+      },
+      {
+        "name": "street",
+        "type": "string",
+        "desc": "A street name, such as 'Durnsford Road'.",
+        "optional": true
+      },
+      {
+        "name": "area",
+        "type": "string",
+        "desc": "Where the street is: its postcode district ('SW19'), a postcode on it ('SW19 8DD') or its town ('Wimbledon').",
+        "optional": true
+      },
+      {
+        "name": "property_type",
+        "type": "string",
+        "desc": "The type held still: D detached, S semi-detached, T terraced, F flat.",
+        "optional": true
+      },
+      {
+        "name": "by",
+        "type": "string",
+        "desc": "'year' (default): the street's figure period by period.",
+        "optional": true
+      },
+      {
+        "name": "from_year",
+        "type": "integer",
+        "desc": "Only sales in or after this year.",
+        "optional": true
+      },
+      {
+        "name": "to_year",
+        "type": "integer",
+        "desc": "Only sales in or before this year.",
+        "optional": true
+      },
+      {
+        "name": "epc_ratings",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "desc": "Only homes whose certificate has one of these ratings, e.g. ['A','B','C'].",
+        "optional": true
+      },
+      {
+        "name": "tenure",
+        "type": "string",
+        "desc": "Only sales recorded with this tenure.",
+        "optional": true
+      },
+      {
+        "name": "new_build",
+        "type": "string",
+        "desc": "Only new-build sales, or leave them out.",
+        "optional": true
       }
     ],
     "annotations": {
@@ -94,12 +152,12 @@
   },
   {
     "name": "price_trends",
-    "description": "What freehold or leasehold, new build or resale, energy rating and floor area are worth per square metre in one postcode district, for one property type (D detached, S semi-detached, T terraced, F flat), by whole calendar year, against the national picture.",
+    "description": "What freehold or leasehold, new build or resale, energy rating, floor area, construction era, the number of rooms, the floor of a flat and mains gas are worth per square metre in one postcode district or postcode sector, for one property type (D detached, S semi-detached, T terraced, F flat), by whole calendar year, against the national picture.",
     "arguments": [
       {
         "name": "outcode",
         "type": "string",
-        "desc": "Postcode district (outcode) such as 'SW19', 'BS7', 'M6'."
+        "desc": "Postcode district (outcode) such as 'SW19', 'BS7', 'M6', or a postcode sector such as 'SW19 8' (the district and the first figure of the second half)."
       },
       {
         "name": "property_type",
@@ -110,7 +168,7 @@
       {
         "name": "factor",
         "type": "string",
-        "desc": "Which comparison: 'tenure' freehold against leasehold, 'newbuild' new against resale, 'epc' by energy rating, 'size' by floor area band, 'all' every one of them.",
+        "desc": "Which comparison: 'tenure' freehold against leasehold, 'newbuild' new against resale, 'epc' by energy rating, 'size' by floor area band, 'age' by construction era, 'rooms' by habitable rooms, 'floor' which floor a flat is on (flats only), 'gas' mains gas or not, 'all' no split.",
         "optional": true
       }
     ],
@@ -224,7 +282,7 @@
   },
   {
     "name": "price_check",
-    "description": "Is a price in line? Works out the price per square metre from the home's EPC floor area and sets it against three things: what homes of the same type sold for per square metre in the same postcode district in the latest whole year, with the quartiles; recent sales on the home's own street or postcode; and the home's own last sale moved by the district's change since.",
+    "description": "Is a price in line? Works out the price per square metre from the home's EPC floor area and sets it against three things: what homes of the same type sold for per square metre in the same postcode district in the latest whole year, with the quartiles; the median for the same type on the home's own street (`street`, from 5 sales; street_price_per_m2 has its periods and breakdowns); and the home's own last sale moved by the district's change since.",
     "arguments": [
       {
         "name": "akey",
@@ -245,7 +303,7 @@
   },
   {
     "name": "negotiation_brief",
-    "description": "The evidence a buyer brings to an offer on one home that is advertised for sale: the asking price now, every change to it GetMovely has seen on the advert (with dates and the total cut), how long it has been on the market, the asking price per square metre against what the same type of home sold for in the postcode district, against recent sales on the street, and against the home's own last sale moved by the district's change since, then the points that follow, in plain sentences.",
+    "description": "The evidence a buyer brings to an offer on one home that is advertised for sale: the asking price now, every change to it GetMovely has seen on the advert (with dates and the total cut), how long it has been on the market, the asking price per square metre against what the same type of home sold for in the postcode district, against the street's median for that type, and against the home's own last sale moved by the district's change since, then the points that follow, in plain sentences.",
     "arguments": [
       {
         "name": "akey",
@@ -275,7 +333,7 @@
   },
   {
     "name": "compare_homes",
-    "description": "Two to four homes side by side, one row each: type and floor area, tenure, last sale and its price per square metre, energy rating and modelled running cost, what the street has sold for recently, the district trend, whether it is owner-occupied, whether it is listed for sale and its response likelihood (High = both), the nearest supermarket, primary school, station and park, recorded crime and air quality.",
+    "description": "Two to four homes side by side, one row each: type and floor area, tenure, last sale and its price per square metre, energy rating and modelled running cost, the street's median price per square metre for its type, the district trend, whether it is owner-occupied, whether it is listed for sale and its response likelihood (High = both), the nearest supermarket, primary school, station and park, recorded crime and air quality.",
     "arguments": [
       {
         "name": "akeys",
