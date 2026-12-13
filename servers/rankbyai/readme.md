@@ -1,1 +1,1 @@
-Docs: https://rankbyai.live/docs/api#mcp
+Docs: https://rankbyai.live/mcp
