@@ -1,1 +1,1 @@
-Docs: https://github.com/DeepLedger/deepledger-plugin#readme
+Docs: https://deepledger.ai/integrations
