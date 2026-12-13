@@ -1,0 +1,404 @@
+[
+  {
+    "name": "katonic_chat",
+    "description": "Chat with a named Katonic agent. Returns the agent's response.",
+    "arguments": [
+      {
+        "name": "agent_id",
+        "type": "string",
+        "desc": "Agent slug or UUID"
+      },
+      {
+        "name": "message",
+        "type": "string",
+        "desc": "User message"
+      },
+      {
+        "name": "session_id",
+        "type": "string",
+        "desc": "Optional session ID for multi-turn",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "katonic_completions",
+    "description": "OpenAI-compatible chat completions. Serves the models the administrator has enabled in the gateway catalogue for the caller's organisation.",
+    "arguments": [
+      {
+        "name": "model",
+        "type": "string",
+        "desc": "Model ID (e.g. gpt-4o-mini, claude-sonnet-4-5)"
+      },
+      {
+        "name": "messages",
+        "type": "array",
+        "desc": "Chat messages",
+        "items": {
+          "type": "object"
+        }
+      },
+      {
+        "name": "temperature",
+        "type": "number",
+        "desc": "Sampling temperature",
+        "optional": true
+      },
+      {
+        "name": "max_tokens",
+        "type": "integer",
+        "desc": "Maximum number of tokens to generate",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "katonic_knowledge_search",
+    "description": "Semantic search across Katonic knowledge sources. Returns ranked passages.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Search query"
+      },
+      {
+        "name": "top_k",
+        "type": "integer",
+        "desc": "Number of results",
+        "optional": true
+      },
+      {
+        "name": "source_ids",
+        "type": "array",
+        "desc": "Limit to specific sources",
+        "items": {
+          "type": "string"
+        },
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "katonic_create_document",
+    "description": "Ingest a document into the Katonic knowledge engine. Requires a file_upload knowledge source — get one from katonic_list_sources (connector_type == 'file_upload') and pass its id as source_id.",
+    "arguments": [
+      {
+        "name": "title",
+        "type": "string",
+        "desc": "Title of the document"
+      },
+      {
+        "name": "content",
+        "type": "string",
+        "desc": "Document text content"
+      },
+      {
+        "name": "source_id",
+        "type": "string",
+        "desc": "file_upload knowledge source id (from katonic_list_sources)"
+      },
+      {
+        "name": "metadata",
+        "type": "object",
+        "desc": "Optional metadata",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "katonic_analyze_data",
+    "description": "Analyze structured data or answer BI questions. Returns analysis and optional chart spec.",
+    "arguments": [
+      {
+        "name": "question",
+        "type": "string",
+        "desc": "Analysis question"
+      },
+      {
+        "name": "data",
+        "type": "string",
+        "desc": "CSV or JSON data to analyze",
+        "optional": true
+      },
+      {
+        "name": "output_format",
+        "type": "string",
+        "desc": "Format of the analysis result",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "katonic_list_agents",
+    "description": "List available Katonic agents visible to the caller.",
+    "arguments": [
+      {
+        "name": "status",
+        "type": "string",
+        "desc": "Only list agents with this status",
+        "optional": true
+      },
+      {
+        "name": "tag",
+        "type": "string",
+        "desc": "Filter by tag",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "katonic_create_agent",
+    "description": "Create a new Katonic agent with a name, system prompt, and model tier.",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Agent display name"
+      },
+      {
+        "name": "system_prompt",
+        "type": "string",
+        "desc": "System prompt for the agent",
+        "optional": true
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "desc": "Agent description",
+        "optional": true
+      },
+      {
+        "name": "model_tier",
+        "type": "string",
+        "desc": "Model tier the agent uses",
+        "optional": true
+      },
+      {
+        "name": "tags",
+        "type": "array",
+        "desc": "Tags",
+        "items": {
+          "type": "string"
+        },
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "katonic_update_agent",
+    "description": "Update an existing Katonic agent's configuration.",
+    "arguments": [
+      {
+        "name": "agent_id",
+        "type": "string",
+        "desc": "Agent ID to update"
+      },
+      {
+        "name": "system_prompt",
+        "type": "string",
+        "desc": "New system prompt",
+        "optional": true
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "desc": "New description",
+        "optional": true
+      },
+      {
+        "name": "model_tier",
+        "type": "string",
+        "desc": "Model tier the agent uses",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "katonic_create_session",
+    "description": "Create a new chat session for multi-turn conversations with an agent.",
+    "arguments": [
+      {
+        "name": "agent_id",
+        "type": "string",
+        "desc": "Agent to create session for"
+      }
+    ]
+  },
+  {
+    "name": "katonic_get_history",
+    "description": "Get the conversation history for a chat session.",
+    "arguments": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "desc": "Session ID"
+      }
+    ]
+  },
+  {
+    "name": "katonic_list_datasets",
+    "description": "List evaluation datasets available to the caller. Use this to obtain a dataset_id for katonic_run_evaluation or katonic_optimize_prompt."
+  },
+  {
+    "name": "katonic_run_evaluation",
+    "description": "Run an evaluation of a Katonic agent and return the score. Get dataset_id from katonic_list_datasets.",
+    "arguments": [
+      {
+        "name": "agent_id",
+        "type": "string",
+        "desc": "Agent slug or UUID to evaluate"
+      },
+      {
+        "name": "dataset_id",
+        "type": "string",
+        "desc": "Eval dataset ID"
+      },
+      {
+        "name": "evaluator_ids",
+        "type": "array",
+        "desc": "IDs of the evaluators to run",
+        "items": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      {
+        "name": "wait",
+        "type": "boolean",
+        "desc": "Wait for completion",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "katonic_optimize_prompt",
+    "description": "Start automated prompt optimization for an agent. Uses eval feedback loop to improve the system prompt. Get dataset_id from katonic_list_datasets.",
+    "arguments": [
+      {
+        "name": "agent_id",
+        "type": "string",
+        "desc": "Agent to optimize"
+      },
+      {
+        "name": "dataset_id",
+        "type": "string",
+        "desc": "Eval dataset for scoring"
+      },
+      {
+        "name": "evaluator_ids",
+        "type": "array",
+        "desc": "Evaluators to use",
+        "items": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      {
+        "name": "max_iterations",
+        "type": "integer",
+        "desc": "Max optimization iterations",
+        "optional": true
+      },
+      {
+        "name": "auto_publish",
+        "type": "boolean",
+        "desc": "Auto-publish best result",
+        "optional": true
+      },
+      {
+        "name": "wait",
+        "type": "boolean",
+        "desc": "Wait for completion",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "katonic_quality_trend",
+    "description": "Get the data flywheel quality trend for an agent — average score, p10/p90, regression detection.",
+    "arguments": [
+      {
+        "name": "agent_id",
+        "type": "string",
+        "desc": "Agent to check quality for"
+      }
+    ]
+  },
+  {
+    "name": "katonic_list_sources",
+    "description": "List knowledge sources available in the platform."
+  },
+  {
+    "name": "katonic_search_tools",
+    "description": "Search the Katonic MCP tool catalog.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Words to search the tool catalogue for"
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "desc": "Only return tools in this category",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "katonic_execute_tool",
+    "description": "Execute a specific MCP tool by server and tool name. Discover both via katonic_search_tools: pass its 'server_id' (== the catalog 'mcpId') and 'name' fields here.",
+    "arguments": [
+      {
+        "name": "server_id",
+        "type": "string",
+        "desc": "MCP server id — the 'server_id'/'mcpId' from katonic_search_tools"
+      },
+      {
+        "name": "tool_name",
+        "type": "string",
+        "desc": "The tool 'name' from katonic_search_tools"
+      },
+      {
+        "name": "arguments",
+        "type": "object",
+        "desc": "Arguments to pass to the tool",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "katonic_get_analytics",
+    "description": "Get usage and cost analytics for the platform.",
+    "arguments": [
+      {
+        "name": "type",
+        "type": "string",
+        "desc": "Analytics type",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "katonic_submit_feedback",
+    "description": "Submit feedback (rating + optional comment) on a conversation session.",
+    "arguments": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "desc": "Session to rate"
+      },
+      {
+        "name": "rating",
+        "type": "integer",
+        "desc": "Rating 1-5"
+      },
+      {
+        "name": "comment",
+        "type": "string",
+        "desc": "Optional comment",
+        "optional": true
+      }
+    ]
+  }
+]
