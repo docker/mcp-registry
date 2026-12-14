@@ -1,0 +1,249 @@
+[
+  {
+    "name": "suggest_products",
+    "description": "Given what someone needs a product to do (e.g. 'track job applicants', 'invoice generator for freelancers'), returns matching products from RequestProduct's community directory, ranked by relevance and by how many real requests they have solved. Each result has the website, a RequestProduct page, and related community requests.",
+    "arguments": [
+      {
+        "name": "need",
+        "type": "string",
+        "desc": "What the product should do, in plain words.",
+        "required": true
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "desc": "limit"
+      }
+    ]
+  },
+  {
+    "name": "search_requests",
+    "description": "Searches requests people have posted on RequestProduct ('I need a product that...'). Useful to see demand and what the community already suggested.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "query",
+        "required": true
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "desc": "limit"
+      }
+    ]
+  },
+  {
+    "name": "get_request",
+    "description": "Returns one product request with the products the community suggested (solution_id, upvotes, accepted) and its comment thread (comment_id). Use those ids with upvote_solution, accept_solution and comment.",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Request id (UUID from a request URL).",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "get_product",
+    "description": "Returns one product from the directory: description, website, verification, and how many requests it solved.",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Product id (UUID from a product URL).",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "list_requests",
+    "description": "Lists requests from the feed: sort 'newest', 'trending' (most upvoted) or 'unsolved' (no suggestions yet), optionally one category (see list_categories). Paginate with offset. Good for finding requests a product can answer.",
+    "arguments": [
+      {
+        "name": "sort",
+        "type": "string",
+        "desc": "One of: newest, trending, unsolved"
+      },
+      {
+        "name": "tag",
+        "type": "string",
+        "desc": "Category name or tag from list_categories, e.g. 'productivity'."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "desc": "limit"
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "desc": "offset"
+      }
+    ]
+  },
+  {
+    "name": "list_categories",
+    "description": "Returns every category with its description and request count, plus the 30 most-used tags. Any category name or tag works as list_requests' tag."
+  },
+  {
+    "name": "post_request",
+    "description": "Posts a request ('I need a product that...') on RequestProduct as the API key's user, so the community and makers can suggest products. Requires an API key (Authorization: Bearer rp_...). Limit 5 per day.",
+    "arguments": [
+      {
+        "name": "title",
+        "type": "string",
+        "desc": "Short question, e.g. 'Best tool to track job applicants for a 5-person team?'",
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "desc": "What it must do, constraints, budget.",
+        "required": true
+      },
+      {
+        "name": "tags",
+        "type": "array",
+        "desc": "tags"
+      }
+    ]
+  },
+  {
+    "name": "suggest_solution",
+    "description": "Adds a product as a suggested solution on a request, as the API key's user. Pass product_id for a listed product, or product_name + website to list a new one (existing listings for the same site are reused). Requires an API key. Limit 20 per day.",
+    "arguments": [
+      {
+        "name": "request_id",
+        "type": "string",
+        "desc": "request id",
+        "required": true
+      },
+      {
+        "name": "product_id",
+        "type": "string",
+        "desc": "Existing product id, if known."
+      },
+      {
+        "name": "product_name",
+        "type": "string",
+        "desc": "product name"
+      },
+      {
+        "name": "website",
+        "type": "string",
+        "desc": "Full https:// URL of the product."
+      },
+      {
+        "name": "product_description",
+        "type": "string",
+        "desc": "product description"
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "desc": "Why this product fits the request.",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "upvote_request",
+    "description": "Upvotes a request as the API key's user (idempotent). Requires an API key.",
+    "arguments": [
+      {
+        "name": "request_id",
+        "type": "string",
+        "desc": "request id",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "comment",
+    "description": "Posts a comment on a request (or a reply to a comment via reply_to) as the API key's user. Use it to ask a clarifying question or add context, not to advertise; to recommend a product use suggest_solution. Requires an API key. Limit 30 per day.",
+    "arguments": [
+      {
+        "name": "request_id",
+        "type": "string",
+        "desc": "request id",
+        "required": true
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "desc": "text",
+        "required": true
+      },
+      {
+        "name": "reply_to",
+        "type": "string",
+        "desc": "comment_id to reply to (from get_request)."
+      }
+    ]
+  },
+  {
+    "name": "upvote_solution",
+    "description": "Upvotes a product suggestion on a request (solution_id from get_request), as the API key's user. Not allowed on your own suggestions. Idempotent. Requires an API key.",
+    "arguments": [
+      {
+        "name": "solution_id",
+        "type": "string",
+        "desc": "solution id",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "accept_solution",
+    "description": "Marks one suggestion as the accepted answer and the request as solved. Only works on requests the API key's user posted. Requires an API key.",
+    "arguments": [
+      {
+        "name": "solution_id",
+        "type": "string",
+        "desc": "solution id",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "submit_product",
+    "description": "Adds a product to the directory as the API key's user (returns the existing listing if the website is already listed). Requires an API key. Limit 10 new products per day.",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "name",
+        "required": true
+      },
+      {
+        "name": "website",
+        "type": "string",
+        "desc": "Full https:// URL.",
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "desc": "What it does and who it is for.",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "my_activity",
+    "description": "For the API key's user: their requests with counts, new suggestions and comments others left on them in the last N days, and their own suggestions with upvotes and accepted status. Use it to follow up on replies. Requires an API key.",
+    "arguments": [
+      {
+        "name": "days",
+        "type": "number",
+        "desc": "days"
+      }
+    ]
+  },
+  {
+    "name": "whoami",
+    "description": "Returns the RequestProduct account the API key belongs to."
+  }
+]
