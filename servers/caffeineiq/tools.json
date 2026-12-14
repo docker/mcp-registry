@@ -1,0 +1,195 @@
+[
+  {
+    "name": "search_caffeine",
+    "description": "Search the CaffeineIQ index (about 10,000 coffees, coffee-shop drinks, energy drinks, sodas, teas, foods, supplements and medicines) for caffeine per serving. Query with plain words: brand, product and size (\"starbucks grande cold brew\", \"monster ultra\", \"diet coke\", \"excedrin\"). Optional filters: category, brand, min_mg, max_mg (e.g. max_mg 0 for caffeine-free). Returns up to 25 items, best match first, each with mg per serving, serving size, source, and a getcaffeineiq.com link to share.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "What to look up, e.g. \"dunkin cold brew\", \"celsius\", \"green tea\". May be left out when brand or category is given."
+      },
+      {
+        "name": "brand",
+        "type": "string",
+        "desc": "Only this brand, e.g. \"Starbucks\", \"Red Bull\", \"Celsius\"."
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "desc": "Only this category."
+      },
+      {
+        "name": "min_mg",
+        "type": "number",
+        "desc": "At least this much caffeine per serving."
+      },
+      {
+        "name": "max_mg",
+        "type": "number",
+        "desc": "At most this much caffeine per serving (0 = caffeine-free)."
+      },
+      {
+        "name": "sort",
+        "type": "string",
+        "desc": "Default best_match."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "desc": "Maximum items (default 10)."
+      }
+    ]
+  },
+  {
+    "name": "get_drink",
+    "description": "Full detail for one item: caffeine per serving and range, source, other sizes of the same product, and the latest time to have it before a 10 pm, 11 pm or midnight bedtime (average adult, 50 mg line). Pass id (from search_caffeine) or drink (plain words; the best match is used).",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Item id from search_caffeine."
+      },
+      {
+        "name": "drink",
+        "type": "string",
+        "desc": "Plain-words drink name if no id, e.g. \"red bull 12 oz\"."
+      }
+    ]
+  },
+  {
+    "name": "compare_drinks",
+    "description": "Put 2 to 5 items side by side: caffeine per serving, per fl oz, and the latest time to have each before an 11 pm bedtime (or the bedtime given). Pass ids or plain-words names.",
+    "arguments": [
+      {
+        "name": "drinks",
+        "type": "array",
+        "desc": "Ids from search_caffeine or plain-words names, e.g. [\"red bull\", \"monster energy\", \"celsius\"].",
+        "required": true
+      },
+      {
+        "name": "bedtime",
+        "type": "string",
+        "desc": "Bedtime clock time, e.g. \"22:30\" or \"11pm\". Default 11 pm."
+      }
+    ]
+  },
+  {
+    "name": "caffeine_cutoff",
+    "description": "The latest time to start a drink so the caffeine left in the body stays under the sleep line from bedtime through 8 hours of sleep. Give the drink (id, plain-words name) or caffeine_mg, and a bedtime. Optional: sensitivity, personal half-life factors, and caffeine already had today (earlier, as [{caffeine_mg or drink, time}]) so the answer accounts for it.",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "Item id from search_caffeine."
+      },
+      {
+        "name": "drink",
+        "type": "string",
+        "desc": "Plain-words drink name, e.g. \"grande latte starbucks\"."
+      },
+      {
+        "name": "caffeine_mg",
+        "type": "number",
+        "desc": "Caffeine in the drink, if no id or drink is given."
+      },
+      {
+        "name": "bedtime",
+        "type": "string",
+        "desc": "Bedtime clock time, e.g. \"23:00\", \"10:30 pm\". Default 11 pm."
+      },
+      {
+        "name": "sensitivity",
+        "type": "string",
+        "desc": "How easily caffeine keeps the person up. Sets the bedtime line: sensitive 25 mg, average 50 mg (default), tolerant 100 mg still in the body."
+      },
+      {
+        "name": "half_life_hours",
+        "type": "number",
+        "desc": "Personal caffeine half-life in hours if known. Overrides the factors below. Default 5 (average adult)."
+      },
+      {
+        "name": "smoker",
+        "type": "boolean",
+        "desc": "Smokes or vapes nicotine daily (clears caffeine faster)."
+      },
+      {
+        "name": "hormonal_birth_control",
+        "type": "boolean",
+        "desc": "Takes estrogen-containing birth control (roughly doubles the half-life)."
+      },
+      {
+        "name": "pregnant",
+        "type": "boolean",
+        "desc": "Pregnant (slower clearance; daily limit 200 mg)."
+      },
+      {
+        "name": "earlier",
+        "type": "array",
+        "desc": "Caffeine already had today, each {caffeine_mg or drink or id, time}."
+      }
+    ]
+  },
+  {
+    "name": "caffeine_at_bedtime",
+    "description": "Estimate how much caffeine is still in the body at bedtime (and when it drops under the sleep line) from a day's drinks. Give drinks as [{drink or id or caffeine_mg, time}], e.g. [{\"drink\":\"starbucks grande latte\",\"time\":\"8am\"},{\"caffeine_mg\":80,\"time\":\"3pm\"}], plus bedtime. Returns mg at bedtime, the peak, total for the day against the 400 mg guidance, a plain status word, and the clear-by time.",
+    "arguments": [
+      {
+        "name": "drinks",
+        "type": "array",
+        "desc": "The day's caffeine: each {drink or id or caffeine_mg, time}. Times are clock times; the day runs 5 am to 5 am.",
+        "required": true
+      },
+      {
+        "name": "bedtime",
+        "type": "string",
+        "desc": "Bedtime clock time. Default 11 pm."
+      },
+      {
+        "name": "sensitivity",
+        "type": "string",
+        "desc": "How easily caffeine keeps the person up. Sets the bedtime line: sensitive 25 mg, average 50 mg (default), tolerant 100 mg still in the body."
+      },
+      {
+        "name": "half_life_hours",
+        "type": "number",
+        "desc": "Personal caffeine half-life in hours if known. Overrides the factors below. Default 5 (average adult)."
+      },
+      {
+        "name": "smoker",
+        "type": "boolean",
+        "desc": "Smokes or vapes nicotine daily (clears caffeine faster)."
+      },
+      {
+        "name": "hormonal_birth_control",
+        "type": "boolean",
+        "desc": "Takes estrogen-containing birth control (roughly doubles the half-life)."
+      },
+      {
+        "name": "pregnant",
+        "type": "boolean",
+        "desc": "Pregnant (slower clearance; daily limit 200 mg)."
+      }
+    ]
+  },
+  {
+    "name": "list_brands",
+    "description": "List brands in the CaffeineIQ index with how many items each has, optionally within one category or matching a name fragment. Use before search_caffeine with brand to check spelling.",
+    "arguments": [
+      {
+        "name": "category",
+        "type": "string",
+        "desc": "Only brands with items in this category."
+      },
+      {
+        "name": "contains",
+        "type": "string",
+        "desc": "Only brands whose name contains this text."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "desc": "Maximum brands (default 50), most items first."
+      }
+    ]
+  }
+]
