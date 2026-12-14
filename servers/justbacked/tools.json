@@ -1,0 +1,448 @@
+[
+  {
+    "name": "search_jobs",
+    "description": "Search open roles at startups that raised venture money in the last six months. Same filters as the justbacked.com board. Members see roles the day they are posted. Returns jobs with title, company, location, pay, latest round, investors and apply link, plus total matches and a board_url to share.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Keywords matched against job title, company and department, e.g. \"product designer\" or \"founding engineer\". Supports quotes and -exclusions."
+      },
+      {
+        "name": "search_descriptions",
+        "type": "boolean",
+        "desc": "Also match query inside full job descriptions (broader, noisier)."
+      },
+      {
+        "name": "cities",
+        "type": "array",
+        "desc": "Metro areas: sf (SF Bay Area), nyc (New York), la (Los Angeles), bos (Boston), sea (Seattle), aus (Austin), den (Denver / Boulder), chi (Chicago), dc (Washington DC), mia (Miami), atl (Atlanta), sd (San Diego), lon (London), par (Paris), ber (Berlin), muc (Munich), tor (Toronto), sgp (Singapore), blr (Bengaluru), tlv (Tel Aviv), sto (Stockholm), ams (Amsterdam). Names work too."
+      },
+      {
+        "name": "location",
+        "type": "string",
+        "desc": "Free-text location match for places outside the metro list, e.g. \"Portland\"."
+      },
+      {
+        "name": "countries",
+        "type": "array",
+        "desc": "Country codes: us, gb, de, ca, fr, in, sg, au, es, nl, il, se, ch, ie, ae, jp."
+      },
+      {
+        "name": "work_modes",
+        "type": "array",
+        "desc": "remote, hybrid, onsite."
+      },
+      {
+        "name": "functions",
+        "type": "array",
+        "desc": "Job function: engineering (Engineering), product (Product), design (Design), data (Data & ML), sales (Sales & BD), marketing (Marketing), customer (Customer), operations (Operations), finance (Finance), people (People), legal (Legal), hardware (Hardware), science (Science), clinical (Clinical)."
+      },
+      {
+        "name": "seniority",
+        "type": "array",
+        "desc": "Level: intern, entry, mid, senior, staff, manager, director, exec."
+      },
+      {
+        "name": "stages",
+        "type": "array",
+        "desc": "Company's latest round: preseed (Pre-seed), seed (Seed), a (Series A), b (Series B), c (Series C), growth (Series D+), venture (Venture (series unknown))."
+      },
+      {
+        "name": "raised_within_days",
+        "type": "number",
+        "desc": "Only companies whose latest round is at most this many days old (e.g. 30)."
+      },
+      {
+        "name": "min_raise_usd",
+        "type": "number",
+        "desc": "Minimum size of the latest round in USD, e.g. 20000000."
+      },
+      {
+        "name": "min_pay_usd",
+        "type": "number",
+        "desc": "Minimum published annual pay in USD (roles without published pay are excluded)."
+      },
+      {
+        "name": "has_pay",
+        "type": "boolean",
+        "desc": "Only roles that publish a salary range."
+      },
+      {
+        "name": "company_sizes",
+        "type": "array",
+        "desc": "Headcount bands: 1-10, 11-50, 51-250, 251-1000, 1000+."
+      },
+      {
+        "name": "industries",
+        "type": "array",
+        "desc": "Industry keywords, e.g. [\"fintech\", \"climate\"]."
+      },
+      {
+        "name": "investors",
+        "type": "array",
+        "desc": "Investor names (any of), e.g. [\"Sequoia\", \"a16z\"]."
+      },
+      {
+        "name": "posted_within_hours",
+        "type": "number",
+        "desc": "Only roles posted in the last N hours (24 or 48 shows the newest roles)."
+      },
+      {
+        "name": "hiring_fast",
+        "type": "boolean",
+        "desc": "Only companies that added 10+ roles in the last 30 days."
+      },
+      {
+        "name": "employment",
+        "type": "array",
+        "desc": "fulltime, parttime, contract, intern."
+      },
+      {
+        "name": "exclude_title_words",
+        "type": "array",
+        "desc": "Drop roles whose title contains any of these words, e.g. [\"senior\", \"manager\"]."
+      },
+      {
+        "name": "list_id",
+        "type": "string",
+        "desc": "Only companies on one of the user's lists (id from list_lists)."
+      },
+      {
+        "name": "include_non_venture",
+        "type": "boolean",
+        "desc": "Include debt, grants, PE and corporate rounds (default: venture rounds only)."
+      },
+      {
+        "name": "sort",
+        "type": "string",
+        "desc": "new (default), relevance (with query), raised (most recent round first), amount (biggest round first)."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "desc": "1-50, default 20."
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "desc": "For paging."
+      }
+    ]
+  },
+  {
+    "name": "get_job",
+    "description": "Full detail for one role: description, pay, the company's latest round and investors, hiring velocity, apply URL, which hiring system (ATS) it uses, and whether it is already in the user's tracker.",
+    "arguments": [
+      {
+        "name": "job",
+        "type": "string",
+        "desc": "The job value from search_jobs (a slug), or the role's justbacked.com/jobs URL.",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "get_application_form",
+    "description": "The role's application questions (labels, types, required, options) read from the company's public Greenhouse, Lever or Ashby job board, so you can draft answers for the user to review. Read-only: it never submits anything. The user applies at apply_url.",
+    "arguments": [
+      {
+        "name": "job",
+        "type": "string",
+        "desc": "The job value from search_jobs (a slug), or the role's justbacked.com/jobs URL.",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "get_company",
+    "description": "A startup's profile: latest round, amount, date, lead investors, headcount, HQ, hiring velocity by function, and every open role.",
+    "arguments": [
+      {
+        "name": "company",
+        "type": "string",
+        "desc": "company_slug from search_jobs, or the company name.",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "track_application",
+    "description": "Add a role to the user's JustBacked tracker (shown at justbacked.com/saved) or update its status. Statuses: saved, applied, interviewing, offer, rejected, withdrawn, archived. Use \"saved\" for roles the user is considering; use \"applied\" only after the user confirms they submitted. For a role found elsewhere, pass title + company + apply_url instead of job.",
+    "arguments": [
+      {
+        "name": "job",
+        "type": "string",
+        "desc": "The job value from search_jobs (a slug), or the role's justbacked.com/jobs URL."
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "desc": "Default applied."
+      },
+      {
+        "name": "notes",
+        "type": "string",
+        "desc": "Free-text notes (replaces existing notes)."
+      },
+      {
+        "name": "applied_at",
+        "type": "string",
+        "desc": "Date applied, YYYY-MM-DD. Defaults to today when status moves past saved."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "desc": "title"
+      },
+      {
+        "name": "company",
+        "type": "string",
+        "desc": "company"
+      },
+      {
+        "name": "apply_url",
+        "type": "string",
+        "desc": "apply url"
+      }
+    ]
+  },
+  {
+    "name": "list_applications",
+    "description": "The user's application tracker: every saved or applied role with status, applied date and notes, plus counts by status.",
+    "arguments": [
+      {
+        "name": "status",
+        "type": "string",
+        "desc": "Only this status."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "desc": "Default 100, max 200."
+      }
+    ]
+  },
+  {
+    "name": "update_application",
+    "description": "Change a tracked role's status (e.g. interviewing, offer, rejected, withdrawn), replace its notes, or append a dated note.",
+    "arguments": [
+      {
+        "name": "job",
+        "type": "string",
+        "desc": "The job value from list_applications.",
+        "required": true
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "desc": "One of: saved, applied, interviewing, offer, rejected, withdrawn, archived"
+      },
+      {
+        "name": "notes",
+        "type": "string",
+        "desc": "notes"
+      },
+      {
+        "name": "append_note",
+        "type": "string",
+        "desc": "Adds a dated line to the notes."
+      },
+      {
+        "name": "applied_at",
+        "type": "string",
+        "desc": "YYYY-MM-DD"
+      }
+    ]
+  },
+  {
+    "name": "list_lists",
+    "description": "The user's company lists (target companies) with each company's open roles and new roles this week. A list id also works as list_id in search_jobs."
+  },
+  {
+    "name": "add_to_list",
+    "description": "Add a startup to one of the user's lists. Pass list_id, or list_name (an existing list's name, or a new list to create). Lists with alerts on email the user when a company posts a role or raises.",
+    "arguments": [
+      {
+        "name": "company",
+        "type": "string",
+        "desc": "company_slug or name.",
+        "required": true
+      },
+      {
+        "name": "list_id",
+        "type": "string",
+        "desc": "list id"
+      },
+      {
+        "name": "list_name",
+        "type": "string",
+        "desc": "list name"
+      }
+    ]
+  },
+  {
+    "name": "remove_from_list",
+    "description": "Remove a startup from one of the user's lists.",
+    "arguments": [
+      {
+        "name": "company",
+        "type": "string",
+        "desc": "company",
+        "required": true
+      },
+      {
+        "name": "list_id",
+        "type": "string",
+        "desc": "list id",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "list_saved_searches",
+    "description": "The user's saved searches (email alerts) with their filters and board links."
+  },
+  {
+    "name": "save_search",
+    "description": "Save a search with the same filters as search_jobs. JustBacked emails new matching roles instantly (as soon as they reach JustBacked), daily or weekly.",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "e.g. \"Series A design, NYC\""
+      },
+      {
+        "name": "alert",
+        "type": "string",
+        "desc": "Default instant: an email as soon as new matches arrive."
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Keywords matched against job title, company and department, e.g. \"product designer\" or \"founding engineer\". Supports quotes and -exclusions."
+      },
+      {
+        "name": "search_descriptions",
+        "type": "boolean",
+        "desc": "Also match query inside full job descriptions (broader, noisier)."
+      },
+      {
+        "name": "cities",
+        "type": "array",
+        "desc": "Metro areas: sf (SF Bay Area), nyc (New York), la (Los Angeles), bos (Boston), sea (Seattle), aus (Austin), den (Denver / Boulder), chi (Chicago), dc (Washington DC), mia (Miami), atl (Atlanta), sd (San Diego), lon (London), par (Paris), ber (Berlin), muc (Munich), tor (Toronto), sgp (Singapore), blr (Bengaluru), tlv (Tel Aviv), sto (Stockholm), ams (Amsterdam). Names work too."
+      },
+      {
+        "name": "location",
+        "type": "string",
+        "desc": "Free-text location match for places outside the metro list, e.g. \"Portland\"."
+      },
+      {
+        "name": "countries",
+        "type": "array",
+        "desc": "Country codes: us, gb, de, ca, fr, in, sg, au, es, nl, il, se, ch, ie, ae, jp."
+      },
+      {
+        "name": "work_modes",
+        "type": "array",
+        "desc": "remote, hybrid, onsite."
+      },
+      {
+        "name": "functions",
+        "type": "array",
+        "desc": "Job function: engineering (Engineering), product (Product), design (Design), data (Data & ML), sales (Sales & BD), marketing (Marketing), customer (Customer), operations (Operations), finance (Finance), people (People), legal (Legal), hardware (Hardware), science (Science), clinical (Clinical)."
+      },
+      {
+        "name": "seniority",
+        "type": "array",
+        "desc": "Level: intern, entry, mid, senior, staff, manager, director, exec."
+      },
+      {
+        "name": "stages",
+        "type": "array",
+        "desc": "Company's latest round: preseed (Pre-seed), seed (Seed), a (Series A), b (Series B), c (Series C), growth (Series D+), venture (Venture (series unknown))."
+      },
+      {
+        "name": "raised_within_days",
+        "type": "number",
+        "desc": "Only companies whose latest round is at most this many days old (e.g. 30)."
+      },
+      {
+        "name": "min_raise_usd",
+        "type": "number",
+        "desc": "Minimum size of the latest round in USD, e.g. 20000000."
+      },
+      {
+        "name": "min_pay_usd",
+        "type": "number",
+        "desc": "Minimum published annual pay in USD (roles without published pay are excluded)."
+      },
+      {
+        "name": "has_pay",
+        "type": "boolean",
+        "desc": "Only roles that publish a salary range."
+      },
+      {
+        "name": "company_sizes",
+        "type": "array",
+        "desc": "Headcount bands: 1-10, 11-50, 51-250, 251-1000, 1000+."
+      },
+      {
+        "name": "industries",
+        "type": "array",
+        "desc": "Industry keywords, e.g. [\"fintech\", \"climate\"]."
+      },
+      {
+        "name": "investors",
+        "type": "array",
+        "desc": "Investor names (any of), e.g. [\"Sequoia\", \"a16z\"]."
+      },
+      {
+        "name": "posted_within_hours",
+        "type": "number",
+        "desc": "Only roles posted in the last N hours (24 or 48 shows the newest roles)."
+      },
+      {
+        "name": "hiring_fast",
+        "type": "boolean",
+        "desc": "Only companies that added 10+ roles in the last 30 days."
+      },
+      {
+        "name": "employment",
+        "type": "array",
+        "desc": "fulltime, parttime, contract, intern."
+      },
+      {
+        "name": "exclude_title_words",
+        "type": "array",
+        "desc": "Drop roles whose title contains any of these words, e.g. [\"senior\", \"manager\"]."
+      },
+      {
+        "name": "list_id",
+        "type": "string",
+        "desc": "Only companies on one of the user's lists (id from list_lists)."
+      },
+      {
+        "name": "include_non_venture",
+        "type": "boolean",
+        "desc": "Include debt, grants, PE and corporate rounds (default: venture rounds only)."
+      }
+    ]
+  },
+  {
+    "name": "delete_saved_search",
+    "description": "Delete one of the user's saved searches by id.",
+    "arguments": [
+      {
+        "name": "id",
+        "type": "string",
+        "desc": "id",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "get_account",
+    "description": "The user's membership, API usage today and tracker/list/search counts."
+  }
+]
