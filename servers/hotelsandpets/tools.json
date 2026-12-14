@@ -1,0 +1,182 @@
+[
+  {
+    "name": "search_pet_friendly_hotels",
+    "description": "Find pet friendly hotels in a US town that fit the traveller's pets. Give a town (city plus state, e.g. \"Austin\" + \"TX\", or \"Austin, TX\"), or just a state to search every covered town in it. Optionally describe the pets (pet_type, number_of_pets, heaviest_pet_lbs) and filter by no_pet_fee, max_pet_fee_usd, no_weight_limit, cats_confirmed or brand. within_miles adds covered towns near the searched town. Returns up to 25 hotels, best fit first, each with pet fee, weight limit, pets per room, cat rule and a hotelsandpets.com link to share. Hotels that do not fit the pets are left out unless include_non_fitting is true.",
+    "arguments": [
+      {
+        "name": "city",
+        "type": "string",
+        "desc": "Town name, optionally with state (\"Asheville\", \"Asheville, NC\"). Leave out to search a whole state."
+      },
+      {
+        "name": "state",
+        "type": "string",
+        "desc": "US state, two-letter code or full name (\"NC\" or \"North Carolina\"). Required when city is left out."
+      },
+      {
+        "name": "within_miles",
+        "type": "number",
+        "desc": "Also include covered towns within this many miles of the searched town (town centre to town centre). Needs city."
+      },
+      {
+        "name": "pet_type",
+        "type": "string",
+        "desc": "What is travelling. \"cat\" or \"dog_and_cat\" drops hotels that refuse cats."
+      },
+      {
+        "name": "number_of_pets",
+        "type": "number",
+        "desc": "How many pets will stay in the room."
+      },
+      {
+        "name": "heaviest_pet_lbs",
+        "type": "number",
+        "desc": "Weight of the heaviest pet in pounds, checked against each hotel's weight limit."
+      },
+      {
+        "name": "no_pet_fee",
+        "type": "boolean",
+        "desc": "Only hotels that charge no pet fee."
+      },
+      {
+        "name": "max_pet_fee_usd",
+        "type": "number",
+        "desc": "Only hotels whose published pet fee is at most this many US dollars (no-fee hotels count as 0)."
+      },
+      {
+        "name": "no_weight_limit",
+        "type": "boolean",
+        "desc": "Only hotels with no weight limit (good for large dogs)."
+      },
+      {
+        "name": "cats_confirmed",
+        "type": "boolean",
+        "desc": "Only hotels whose policy says cats are welcome (excludes \"not stated\")."
+      },
+      {
+        "name": "brand",
+        "type": "string",
+        "desc": "Hotel brand or chain, e.g. \"La Quinta\", \"Kimpton\", \"Motel 6\", \"Best Western\"."
+      },
+      {
+        "name": "include_non_fitting",
+        "type": "boolean",
+        "desc": "Also return hotels that do not fit the pets described, with the reason. Default false."
+      },
+      {
+        "name": "sort",
+        "type": "string",
+        "desc": "Default best_fit (fits first, then lowest pet fee)."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "desc": "Maximum hotels to return (default 10, max 25)."
+      }
+    ]
+  },
+  {
+    "name": "get_hotel",
+    "description": "Full pet policy for one hotel by its id (from search_pet_friendly_hotels): pet fee, weight limit, pets per room, cat rule, large dogs, the policy text as published by the property, other good options in the same town, and the hotelsandpets.com page to share. Optionally describe the pets to get a fits / does-not-fit verdict with reasons.",
+    "arguments": [
+      {
+        "name": "hotel_id",
+        "type": "string",
+        "desc": "Hotel id from a search result.",
+        "required": true
+      },
+      {
+        "name": "pet_type",
+        "type": "string",
+        "desc": "What is travelling. \"cat\" or \"dog_and_cat\" drops hotels that refuse cats."
+      },
+      {
+        "name": "number_of_pets",
+        "type": "number",
+        "desc": "How many pets will stay in the room."
+      },
+      {
+        "name": "heaviest_pet_lbs",
+        "type": "number",
+        "desc": "Weight of the heaviest pet in pounds, checked against each hotel's weight limit."
+      }
+    ]
+  },
+  {
+    "name": "compare_hotels",
+    "description": "Put 2 to 5 hotels side by side (ids from search_pet_friendly_hotels): pet fee, weight limit, pets per room, cat rule, rating and link. Optionally describe the pets to see which ones fit; the result names the cheapest fitting option for pets.",
+    "arguments": [
+      {
+        "name": "hotel_ids",
+        "type": "array",
+        "desc": "2 to 5 hotel ids.",
+        "required": true
+      },
+      {
+        "name": "pet_type",
+        "type": "string",
+        "desc": "What is travelling. \"cat\" or \"dog_and_cat\" drops hotels that refuse cats."
+      },
+      {
+        "name": "number_of_pets",
+        "type": "number",
+        "desc": "How many pets will stay in the room."
+      },
+      {
+        "name": "heaviest_pet_lbs",
+        "type": "number",
+        "desc": "Weight of the heaviest pet in pounds, checked against each hotel's weight limit."
+      }
+    ]
+  },
+  {
+    "name": "list_cities",
+    "description": "List the US towns Hotels and Pets covers, with the number of pet friendly hotels in each and a link to the town page. Filter by state, or by name with query. Use it to check coverage before searching or to suggest a nearby covered town.",
+    "arguments": [
+      {
+        "name": "state",
+        "type": "string",
+        "desc": "US state code or name, e.g. \"CA\" or \"California\"."
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Part of a town name, e.g. \"san\"."
+      }
+    ]
+  },
+  {
+    "name": "get_city_summary",
+    "description": "Overview of pet friendly hotels in one covered town: how many charge no pet fee, the median fee, how many have no weight limit, how many accept cats or two or more pets, plus top picks for no fee, large dogs and cats, each with a link. Use for questions like \"how pet friendly are hotels in Sedona?\".",
+    "arguments": [
+      {
+        "name": "city",
+        "type": "string",
+        "desc": "Town name, optionally with state (\"Sedona\" or \"Sedona, AZ\").",
+        "required": true
+      },
+      {
+        "name": "state",
+        "type": "string",
+        "desc": "US state code or name."
+      }
+    ]
+  },
+  {
+    "name": "get_brand_pet_policy",
+    "description": "How one hotel brand treats pets across the properties in our data (e.g. \"La Quinta\", \"Motel 6\", \"Kimpton\", \"Red Roof\", \"Hampton Inn\"): number of properties, share with no pet fee, median and range of fees, share with no weight limit, share accepting cats, and example properties with links. Policies vary by property even within a chain; this reports what we observed, not a corporate policy.",
+    "arguments": [
+      {
+        "name": "brand",
+        "type": "string",
+        "desc": "Brand or chain name.",
+        "required": true
+      },
+      {
+        "name": "state",
+        "type": "string",
+        "desc": "Optional US state to narrow to."
+      }
+    ]
+  }
+]
