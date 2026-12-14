@@ -1,0 +1,51 @@
+[
+  {
+    "name": "recommend_package",
+    "description": "Maps a plain-language task (for example 'sign JWTs with ML-DSA', 'find RSA in my repo', 'solve a QUBO') to the best-matching PQBlocks package and returns its install line, import name, a quickstart that was executed against the package when the catalog was built, a docs link and up to two alternatives. Use it when you do not yet know which package fits. If you already know the package name use get_snippet (adds example scripts, all doc links and warnings); to browse every package use list_packages; to audit code you already have use check_config. Read-only, offline, deterministic keyword and intent matching over the bundled catalog (no network, no model call). If nothing matches it still succeeds, with recommended_package null and an empty alternatives list.",
+    "arguments": [
+      {
+        "name": "task_description",
+        "type": "string",
+        "desc": "What you want to do, in plain words; name the algorithm or goal if you know it."
+      }
+    ]
+  },
+  {
+    "name": "get_snippet",
+    "description": "Returns the install line, import name and README quickstart code for one PQBlocks package you have already identified, plus example-script URLs, documentation links, a needs_liboqs flag and a warning when the quickstart uses a fixed seed. The quickstart was executed against the package when the catalog was built, so use it as written rather than guessing an API. Use recommend_package instead when you only have a task description, and list_packages to see valid names. Read-only and offline. Only Python quickstarts exist: any other framework value returns the same Python code with an explanatory note field. An unknown package returns an error result (isError true) that lists every valid package name.",
+    "arguments": [
+      {
+        "name": "package",
+        "type": "string",
+        "desc": "One PQBlocks package: the full name, the short name without the 'pqblocks-' prefix, or the repository name. Case-insensitive; underscores count as hyphens."
+      },
+      {
+        "name": "framework",
+        "type": "string",
+        "desc": "Optional label for the framework you will call it from. Only Python quickstarts are published: any value other than 'python' returns the same Python code plus a note."
+      }
+    ]
+  },
+  {
+    "name": "check_config",
+    "description": "Scans text you pass in (source code or configuration, not a file path or URL) for quantum-vulnerable public-key algorithms (RSA, ECDSA, ECDH and NIST curves, Diffie-Hellman, DSA, and X25519 or Ed25519 not paired with an adjacent ML-KEM or ML-DSA name) and classically weak ones (MD5, SHA-1, 3DES, AES-128). Returns 1-based line numbers, the matched text, severity (high or medium), the recommended replacement and the PQBlocks packages that implement it. Use it on snippets or single files you can paste; for a whole repository use the pqblocks-scan package (find it with recommend_package). Read-only and offline; nothing is executed. Name matching only: an empty result is not a security or compliance verdict, because algorithms chosen at runtime or hidden behind library defaults are invisible. Input over 256,000 characters is rejected with an error result. At most 200 findings are returned; findings_count still holds the true total and truncated is true when capped.",
+    "arguments": [
+      {
+        "name": "code_or_config",
+        "type": "string",
+        "desc": "The source code or configuration text to scan, pasted inline (not a file path). Up to 256,000 characters."
+      }
+    ]
+  },
+  {
+    "name": "list_packages",
+    "description": "Lists every PQBlocks package in the bundled catalog in one response (no pagination), as an array of objects with: package, area, kind, summary, version, status, on_pypi (boolean), install and repo. Use it to browse, or to find exact package names for get_snippet; use recommend_package instead when you have a task and want one answer. The optional category narrows the list by a case-insensitive substring of the area, for example 'PQ cryptography', 'Migration & readiness', 'Interoperability', 'Conformance' or 'Quantum-inspired'. Read-only and offline. A category that matches nothing returns an empty array, not an error.",
+    "arguments": [
+      {
+        "name": "category",
+        "type": "string",
+        "desc": "Optional. Case-insensitive substring of the package area; omit to list everything."
+      }
+    ]
+  }
+]
