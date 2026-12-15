@@ -1,0 +1,1537 @@
+[
+  {
+    "name": "analyze-db-health",
+    "description": "[PostgreSQL] Run fixed health checks on this database and report findings with a severity (ok, warning, critical): `indexes` (invalid, duplicate and never-used indexes), `wraparound` (transaction-id age of the database and its oldest tables), `sequences` (sequences close to their maximum, where inserts would start failing) and `cache` (buffer cache hit ratio). Per-table findings cover only the tables this token can reach. \"Unused\" counts scans since statistics were last reset (`statsSince`) on this server only, not on replicas. A check the connecting role lacks privileges for is reported as unavailable rather than failing the others.",
+    "arguments": [
+      {
+        "name": "checks",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "desc": "Which checks to run; all of them when omitted",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Check database health",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "create-email-draft",
+    "description": "[Email] Save a plain-text email as an unsent draft in this mailbox's Drafts folder, for the owner to review and send from their own mail client. This does NOT send anything and cannot: tell the user the draft is waiting in Drafts. When the user did not dictate the text, show it to them before saving. To reply, pass the email's `emailId` (from list-emails, search-emails or read-email) as `replyToEmailId`: the draft is threaded under it, the subject defaults to \"Re: …\" and the recipient to its sender. The original text is not quoted automatically — read it with read-email and include what is needed. `cc` and `bcc` are never filled in for you. The draft appears in list-emails after the next sync, within a few minutes.",
+    "arguments": [
+      {
+        "name": "to",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "desc": "Recipient addresses. Required unless replyToEmailId is given, which defaults it to the original sender",
+        "optional": true
+      },
+      {
+        "name": "cc",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "desc": "Cc addresses",
+        "optional": true
+      },
+      {
+        "name": "bcc",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "desc": "Bcc addresses",
+        "optional": true
+      },
+      {
+        "name": "subject",
+        "type": "string",
+        "desc": "Subject line. Defaults to \"Re: <original subject>\" when replying",
+        "optional": true
+      },
+      {
+        "name": "body",
+        "type": "string",
+        "desc": "The message text, plain text only"
+      },
+      {
+        "name": "replyToEmailId",
+        "type": "string",
+        "desc": "The emailId of the email this replies to, unchanged from list-emails, search-emails or read-email",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Create email draft"
+    }
+  },
+  {
+    "name": "create-upload-link",
+    "description": "[WhatsApp, Telegram] Get a one-time link to upload a file that a send tool will then send, instead of passing the file as base64. Either upload it yourself with an HTTP POST of the raw file bytes to `uploadUrl` (for example `curl --data-binary @report.pdf -H \"X-File-Name: report.pdf\" <uploadUrl>`), or give the link to the user to open in a browser and pick the file. Then pass `uploadId` to send-whatsapp-media or send-telegram-media (or the image tools). Accepted: JPEG, PNG, PDF, Word, Excel, PowerPoint, and plain text/CSV/Markdown, up to 16 MB (photos up to 5 MB). The link expires after 15 minutes and takes one file; the upload can be sent once. Treat `uploadUrl` like a password: anyone holding it can put a file in the slot.",
+    "arguments": [
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Create file upload link"
+    }
+  },
+  {
+    "name": "describe-table",
+    "description": "[PostgreSQL] Show one table's columns — name, type, nullability, default, identity, and `enumValues` where the type is an enum — plus its primary key, unique and CHECK constraints, indexes, comments, and BOTH directions of its foreign keys: `foreignKeys` is where this table points, `referencedBy` is what points at it. Those two are the join graph — read them before inventing a join condition. `enumValues` and the CHECK constraints are a column's permitted values: a filter on a value outside them returns no rows and reads like an empty result rather than a mistake. For a view, `viewDefinition` is the SQL it is defined as, which names its base tables and join keys. Use the exact `schema` and `name` that list-tables returned; identifiers are case-sensitive. Read this before writing SQL against a table you have not already described in this conversation: guessing a column name costs a round trip, and guessing a type produces a query that runs and quietly returns the wrong thing. A foreign key whose `reachable` is false points at a table this token cannot describe or query, and `referencedByOutOfScope` counts inbound keys from tables it cannot name — in both cases tell the user, since only the account owner can widen the allowlist. If the table itself is not reachable the answer is a refusal, not an empty description — call list-tables to see what is reachable.",
+    "arguments": [
+      {
+        "name": "schema",
+        "type": "string",
+        "desc": "Schema exactly as list-tables reported it",
+        "optional": true
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Table name exactly as list-tables reported it, including capitalisation"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Describe a database table",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "download-telegram-media",
+    "description": "[Telegram] Download the file a Telegram message carries — a photo, video, video note, voice message, audio file, sticker or document. Pass the `chatId` and the message `id` exactly as read-telegram-messages returned them; messages with a file carry `media`. Images come back as images and other files as embedded files, when small enough; a larger file comes back as a `url` that works for ten minutes when fetched with this connection's Authorization header, and only for this token (a client that puts the token in the URL path cannot follow it: use `inline`). `delivery` chooses: `auto` (default) inlines small files, `url` always returns a link without fetching the file first (a file that turns out too large or not downloadable is refused when the link is followed), `inline` never does. Self-destructing media is not downloadable, and the account must be online (get-telegram-status). Fetch only what the task needs: each download — inline, or a link followed — fetches the file again.",
+    "arguments": [
+      {
+        "name": "chatId",
+        "type": "string",
+        "desc": "Chat id from list-telegram-chats or read-telegram-messages, as a string"
+      },
+      {
+        "name": "messageId",
+        "type": "integer",
+        "desc": "The message `id` from read-telegram-messages"
+      },
+      {
+        "name": "delivery",
+        "type": "string",
+        "desc": "auto: inline when small, else a signed URL. inline: never a URL. url: always a URL.",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Download Telegram media",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "download-whatsapp-media",
+    "description": "[WhatsApp] Download the file a WhatsApp message carries — a photo, video, voice note, audio file, document or sticker. Pass the chat `jid` and the message `id`, exactly as read-messages returned them; read-messages marks such messages with `hasMedia`, `mediaType`, `mimetype` and, when known, `fileName` and `fileSize`. Images come back as images and other files as embedded files, when small enough; a larger file comes back as a `url` that works for ten minutes when fetched with this connection's Authorization header, and only for this token (a client that puts the token in the URL path cannot follow it: use `inline`). `delivery` chooses: `auto` (default) inlines small files, `url` always returns a link (the file is fetched when the link is followed), `inline` never does. View-once media is not downloadable. Old media may have expired on WhatsApp's servers; it can then be fetched only while the phone is online. Fetch only what the task needs: each download — inline, or a link followed — fetches the file again.",
+    "arguments": [
+      {
+        "name": "jid",
+        "type": "string",
+        "desc": "Chat identifier from list-chats or read-messages, exactly as returned"
+      },
+      {
+        "name": "messageId",
+        "type": "string",
+        "desc": "The message `id` from read-messages"
+      },
+      {
+        "name": "delivery",
+        "type": "string",
+        "desc": "auto: inline when small, else a signed URL. inline: never a URL. url: always a URL.",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Download WhatsApp media",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "explain-analyze",
+    "description": "[PostgreSQL] Run a read-only SQL query and return its execution plan with actual row counts, timings and buffer use (EXPLAIN ANALYZE, BUFFERS) instead of its rows. Use it to find out why a query is slow once run-query with `explain: true` (the estimated plan, which does not run the query) is not enough. The query really runs, to completion, so it takes as long as the query does; it is cancelled at `timeoutMs`. Only one SELECT (or a WITH that only reads) is accepted, under the same table scope as run-query. `actualRows` and `executionMs` are measured; `rows=` inside `(cost=…)` are estimates.",
+    "arguments": [
+      {
+        "name": "sql",
+        "type": "string",
+        "desc": "One read-only SQL statement: a SELECT, or a WITH … SELECT"
+      },
+      {
+        "name": "timeoutMs",
+        "type": "integer",
+        "desc": "Cancel the query after this many milliseconds (at most 30 000)",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Explain a query with actual timings",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "forward-whatsapp-message",
+    "description": "[WhatsApp] Forward one stored message — text, image, video, voice note, audio, document or sticker — from its chat to another chat, media and caption included. Pass the `messageId` exactly as read-messages or search-messages returned it for the message, and full JIDs for both `sourceJid` and `targetJid`, exactly as those tools return them. Both chats must be in this token's allowed list: the source is checked like a read, the target like a send. The message is re-sent from the connected account — WhatsApp has no server-side forward, so it arrives as a new message from that account: text and caption forwarded verbatim, with the token's send disclaimer appended like every send. The account must be in the `open` state — check with get-connection-status first. A @-mention inside the forwarded text travels as plain text, not as a live mention, and a sticker arrives as an image. View-once media is not forwardable; old media may have expired on WhatsApp's servers and can be re-fetched only while the phone is online. Cannot be undone once delivered.",
+    "arguments": [
+      {
+        "name": "sourceJid",
+        "type": "string",
+        "desc": "The chat the message lives in, exactly as list-chats or read-messages return it (e.g. 79972425314508@lid or 5511999999999@s.whatsapp.net)"
+      },
+      {
+        "name": "messageId",
+        "type": "string",
+        "desc": "The message's id, exactly as read-messages or search-messages returned it"
+      },
+      {
+        "name": "targetJid",
+        "type": "string",
+        "desc": "The chat to send it to: a chat's full jid exactly as list-chats or read-messages return it (e.g. 120363414123201385@g.us), or, for someone with no existing chat, a phone number in international format — country code included, digits only, no \"+\", spaces or dashes. A @lid is a privacy alias: never send to its digits alone"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Forward WhatsApp message",
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "get-connection-status",
+    "description": "[WhatsApp] Report whether the connected WhatsApp account is currently online, along with the profile it is signed in as and how many messages, chats and contacts have been recorded. `stats` is absent when the counts could not be measured in time; that means unknown, not zero. The counts are cached (`stats.asOf` says when they were taken) and count stored rows, so they do not show whether messages are still arriving: `lastInboundAt` does — WhatsApp's timestamp of the newest message the account received. `noInboundSince` instead means nothing was received since that time; neither present means unknown. If the last received message is much older than the account's usual traffic, new messages may not be arriving. Call this before sending anything: only an account in the `open` state can send or receive. `sessionLost: true` means the phone is still linked and the connection dropped, so no QR scan is needed: from `close` the user can press Reconnect in the web app, and in `connecting` Evolution is already retrying by itself. `flapping: true` means the account keeps reconnecting over and over even though it reads `open`: messages may be missed and sends may fail, and only restarting the Evolution service ends it. `stalled: true` means the account reads `open` but its connection to WhatsApp has stopped working: sends fail and new messages are not arriving until the Evolution service is restarted, so do not retry a send. With `operatorAlerted: true` as well (beside either), the team running this service has already been alerted and will restart it, so the user has nothing to do. `logoutReason` is set when WhatsApp itself ended the linked session (removed from Linked devices, signed out of every device, banned): tell the user its `message` and `advice` — reconnecting cannot help, the account has to be linked again once WhatsApp works on the phone. `recentHistoryOnly: true` means the history imported when the account was linked is partial — recent messages only — so older conversations may be missing from reads and searches.",
+    "arguments": [
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Check WhatsApp connection",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "get-database-info",
+    "description": "[PostgreSQL] Report whether this connector can reach its database, which server version and database it is, which role it connects as, and what this token is scoped to. Call this first when a query fails in a way that might be the connection rather than the SQL. `tablesInScope` lists the tables this token may reach when it is scoped to an allowlist; when it is not, every table the role can read is reachable and list-tables is the way to see them.",
+    "arguments": [
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Check the database connection",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "get-email-attachment",
+    "description": "[Email] Fetch one attachment of an email: an `emailId` from list-emails, search-emails or read-email, and a `part` from that email's attachment list. Images (PNG, JPEG, GIF, WebP) come back as images, text files (plain text, CSV, JSON, XML, HTML, calendar invites) as text, and anything else — PDFs, Office documents, archives — as an embedded file with its type. Every file comes back whole; attachments larger than the limit are refused with their size. Fetch only what the task needs: each call downloads the file from the mail server.",
+    "arguments": [
+      {
+        "name": "emailId",
+        "type": "string",
+        "desc": "The emailId the attachment belongs to"
+      },
+      {
+        "name": "part",
+        "type": "string",
+        "desc": "The attachment's `part`, from the email's attachment list"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Get email attachment",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get-mailbox-status",
+    "description": "[Email] Report which mailbox this connector reads, whether its sync is working, when it last synced, and how much of each folder has been synced. Headers are synced every few minutes; `lastSyncedAt` says how fresh listings are, and mail that arrived after it is not listed yet. `error` explains a failing sync — a refused password can only be fixed by the account owner in the web app. `foldersStillSyncing` and `foldersStoppedAtLimit` say which folders hold older mail that has not been synced.",
+    "arguments": [
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Check mailbox sync",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get-telegram-status",
+    "description": "[Telegram] Report whether the connected Telegram account is online, which account it is signed in as, how many chats and messages have been synced, and whether older history is still being fetched. `sync.historyDays` is how many days back older history is fetched at all: messages older than that were never synced and cannot be read or searched, so say so rather than treating the oldest synced message as where a conversation began. `sync.channelHistory` false means broadcast channels' posts from before the account was linked are not imported unless whoever manages the connection imports that channel from its Chats list in the web app. `stats` is absent when the counts could not be read just now: that means unknown, not zero, so do not report an empty account; `stats.asOf` is when they were counted. Call this before sending: only an account in the `open` state can send. `sessionLost` means the account is still linked and its connection dropped; `revoked` means the session was ended from Telegram, and the account has to be linked again by scanning a QR code in the web app.",
+    "arguments": [
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Check Telegram connection",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "get-top-queries",
+    "description": "[PostgreSQL] List the statements that cost this database the most, from pg_stat_statements: by `total_time` (where the server spends its time overall), `mean_time` (slowest per call) or `resources` (blocks read and written). Each entry is the normalised query text with $1-style placeholders, its call count, total and mean time in ms, rows and block counts, since statistics were last reset. When the extension is not set up the answer says so with the steps to enable it. Query text from other roles reads <insufficient privilege> unless the connecting role has pg_read_all_stats.",
+    "arguments": [
+      {
+        "name": "sortBy",
+        "type": "string",
+        "desc": "What \"costliest\" means",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "How many statements to return",
+        "optional": true
+      },
+      {
+        "name": "fullValues",
+        "type": "boolean",
+        "desc": "Return query text whole instead of clipped at 2000 characters",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Find the slowest queries",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "get-whatsapp-group-info",
+    "description": "[WhatsApp] List a WhatsApp group's members, with their names where the account knows them and their admin role, plus the group's subject and size. Use it to find who to @mention: pass a member's `jid` in the `mentions` of send-text-message or send-whatsapp-media and write its `mention` text (e.g. \"@79972425314508\") where the tag should appear. A member `jid` ending in `@lid` is a privacy alias: its digits are not a phone number. Pass `details: true` for the description, owner and admin-only settings, which costs a live query to WhatsApp. Pass a group `jid` (ending in `@g.us`) exactly as list-chats returns it.",
+    "arguments": [
+      {
+        "name": "jid",
+        "type": "string",
+        "desc": "Group identifier from list-chats, exactly as returned"
+      },
+      {
+        "name": "details",
+        "type": "boolean",
+        "desc": "Also read the description, owner and settings live from WhatsApp",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Get WhatsApp group info",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "get-whatsapp-profile-picture",
+    "description": "[WhatsApp] Return the current profile picture of a person or group as an image. Pass a chat `jid` exactly as list-chats returns it. A person's privacy settings can hide their picture, which comes back as `found: false` rather than an error. The account must be in the `open` state.",
+    "arguments": [
+      {
+        "name": "jid",
+        "type": "string",
+        "desc": "Chat identifier from list-chats, exactly as returned"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Get WhatsApp profile picture",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "list-chats",
+    "description": "[WhatsApp] List recent WhatsApp conversations, most recently active first, with the `jid` needed by read-messages and send-text-message. `number` is present only for chats addressed by phone number: a jid ending in `@lid` is a WhatsApp privacy alias whose digits are not a phone number. A `@lid` chat carries `phoneNumber` only when WhatsApp has revealed the number behind it on a live message; its absence means the number is unknown to this connector, not that the person has none. Even when present, reply by the chat's `jid`, never by `phoneNumber`. A person WhatsApp stored under both a `@lid` and their phone number is listed once, under the `@lid`, with both ids in `jids`; read-messages on that `jid` reads both. `linkedOutOfScope` means part of that person's conversation is under an id this connector may not read. Includes conversations imported from the phone when the account was paired, not only ones active since. If this connector is scoped to specific chats, only those are listed. This answers with one page, most recently active first: when `hasMore` is true there are older conversations it did not include, so do not report the list as complete or conclude that a chat does not exist — search-messages finds a conversation by what was said in it. It carries no read or unread status: whether the user has read a message is not available to this connector, so say so rather than telling the user they have, or have no, unread messages. Timestamps are UTC.",
+    "arguments": [
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "List WhatsApp chats",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "list-emails",
+    "description": "[Email] List one page of emails, newest first: sender, recipients, subject, date, read state and attachment names — no body. Pass `folder` (a path from list-mail-folders) to list one folder; without it every synced folder this token may read is listed, and an email filed in several folders appears once with each folder in `folders`. Filter with `since`/`until`, `unread`, `flagged` and `hasAttachments`. A response is one page: when `hasMore` is true call again with `nextPage` and otherwise the same arguments (including `window`) until `hasMore` is false before summarising. `covered` is the span this page actually covers; `totalMatching` counts the emails in the request. Pass an `emailId` to read-email for the text. To find emails by sender, subject or words, use search-emails instead of paging.",
+    "arguments": [
+      {
+        "name": "folder",
+        "type": "string",
+        "desc": "Folder path from list-mail-folders, e.g. \"INBOX\". Omit for every synced folder.",
+        "optional": true
+      },
+      {
+        "name": "since",
+        "type": "string",
+        "desc": "Only emails received at or after this date, e.g. 2024-03-01 or 2024-03-01T12:00:00Z",
+        "optional": true
+      },
+      {
+        "name": "until",
+        "type": "string",
+        "desc": "Only emails received at or before this date. Pass back `window.until` from a previous page when paging a range.",
+        "optional": true
+      },
+      {
+        "name": "unread",
+        "type": "boolean",
+        "desc": "true for unread emails only, false for read ones only",
+        "optional": true
+      },
+      {
+        "name": "flagged",
+        "type": "boolean",
+        "desc": "true for flagged (starred) emails only",
+        "optional": true
+      },
+      {
+        "name": "hasAttachments",
+        "type": "boolean",
+        "desc": "true for emails with attachments only",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "How many emails to return in this page",
+        "optional": true
+      },
+      {
+        "name": "page",
+        "type": "integer",
+        "desc": "1-based page, counting back from the newest. Walk this up while `hasMore` is true.",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "List emails",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "list-mail-folders",
+    "description": "[Email] List the folders of the connected mailbox that this token may read, INBOX first, with how many emails are synced and unread in each. Folder `path` is what list-emails and search-emails take as `folder`. `synced: false` folders (All Mail, Junk, Trash, and folders that cannot hold mail) exist on the server but are not synced, so nothing in them can be listed or searched. `serverMessages` is what the server reported the folder holds; when `history.complete` is false, older mail in that folder has not been synced (`history.stopped` says if a limit stopped it).",
+    "arguments": [
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "List mail folders",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "list-tables",
+    "description": "[PostgreSQL] List the tables, views and materialized views this connector can reach, with their schema, kind, estimated row count and comment. Start here: the `schema` and `name` returned are exactly the identifiers describe-table and your SQL must use, **including capitalisation** — a table created as \"Message\" is a different table from message. If this connector is scoped to an allowlist, only allowlisted tables are listed and `scopedToAllowlist` says so; a table missing from this list cannot be reached by any tool here, so do not guess at names. `estimatedRows` is a planner statistic, not a count — never report it as one. This answers with ONE PAGE: when `hasMore` is true there are more tables you have not seen, and you must page with `nextPage` before concluding that a table does not exist.",
+    "arguments": [
+      {
+        "name": "schema",
+        "type": "string",
+        "desc": "Restrict to one schema, e.g. public",
+        "optional": true
+      },
+      {
+        "name": "search",
+        "type": "string",
+        "desc": "Case-insensitive substring match on the table name",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "How many tables to return in this page",
+        "optional": true
+      },
+      {
+        "name": "page",
+        "type": "integer",
+        "desc": "1-based page of `limit` tables. Walk this up while hasMore is true.",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "List database tables",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "list-telegram-chats",
+    "description": "[Telegram] List synced Telegram chats — private chats, groups, supergroups and channels — most recently active first, with the `chatId` needed by the other Telegram tools. A `chatId` is a string of digits (negative for groups and channels); always pass it back as a string. If this connector is scoped to specific chats, only those are listed. This answers one page: when `hasMore` is true there are more chats, so walk `nextPage` before concluding a chat does not exist. Each chat carries `history`: when `history.complete` is false, older messages in that chat were not synced. A chat with `migratedTo` is a group that was upgraded; its newer messages are in the chat that names.",
+    "arguments": [
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "How many chats to return in this page",
+        "optional": true
+      },
+      {
+        "name": "page",
+        "type": "integer",
+        "desc": "1-based page, most recently active first. Walk this up while `hasMore` is true.",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "List Telegram chats",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "mark-whatsapp-read",
+    "description": "[WhatsApp] Mark received WhatsApp messages as read. The sender sees blue ticks when the account has read receipts on. Pass the chat `jid` and message ids exactly as read-messages returned them; messages the account sent are skipped. Only call this when the user asks. The account must be in the `open` state.",
+    "arguments": [
+      {
+        "name": "jid",
+        "type": "string",
+        "desc": "Chat identifier from list-chats or read-messages, exactly as returned"
+      },
+      {
+        "name": "messageIds",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "desc": "Message ids exactly as read-messages returned them"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Mark WhatsApp messages read",
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "read-email",
+    "description": "[Email] Read one email: its headers, its body as plain text (HTML is converted), and its attachment list. Takes an `emailId` from list-emails or search-emails, unchanged. Long bodies come back in pieces: when `truncated` is true call again with `offset: nextOffset` for the rest. Attachments are listed by `part`; fetch one with get-email-attachment only when its content is needed. `messageId`, `inReplyTo` and `references` identify the email in its thread — search-emails by subject finds the rest of a conversation.",
+    "arguments": [
+      {
+        "name": "emailId",
+        "type": "string",
+        "desc": "An emailId from list-emails or search-emails"
+      },
+      {
+        "name": "offset",
+        "type": "integer",
+        "desc": "Character offset into the body, for continuing a truncated one",
+        "optional": true
+      },
+      {
+        "name": "maxChars",
+        "type": "integer",
+        "desc": "Most body characters to return",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Read email",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "read-messages",
+    "description": "[WhatsApp] Read one page of messages from one WhatsApp conversation, newest first. Takes the `jid` returned by list-chats. Covers the history imported when the account was paired as well as everything since, so older conversations are reachable — use `since`/`until` to target a date range. When the response carries `recentHistoryOnly: true`, that import was partial — only the recent history WhatsApp hands a newly linked device — so the oldest message here is not necessarily where the conversation began; say so rather than treating it as the start. A response is one page, not the whole range: when `hasMore` is true there are older messages you have not seen, so call again with `nextPage` and the same `jid`, `limit` and `window` bounds, and keep going until `hasMore` is false before treating the range as fully read. `covered` reports the span this page actually covers, which for a truncated range is narrower than the one you asked for, and `totalMatching`/`totalPages` say how much the range holds in full — a count of distinct messages, safe to quote. A message you sent is marked `fromMe` and carries no `author`; on one you received, `author` is the sender's name where the account knows it, and absent where it does not. In a group, a received message also carries `authorId`, a stable handle for its sender: the same value is the same person, named or not, so use it to tell senders apart when `author` is missing. It is not a phone number and not something to send to. Reaction messages are left out unless `includeReactions` is set. @-mentions in the text are shown as names where the account knows them, and left as raw numeric ids where it does not — an id is not a name to guess at. An edited message arrives as its own record carrying the new text, with `editOf` naming the message it replaces; that earlier record is still in the history with the text it had before, so read the pair as one message that changed rather than as two. One person can be stored under two ids — a `@lid` and their phone number; when this connector has linked them, reading either id returns both halves, merged into one timeline, and `jids` lists what was read. `linkedOutOfScope` means part of this person's conversation is under an id this token may not read; `linkUnknown` means another part may exist that this connector cannot link. Say so rather than presenting the page as the whole conversation. WhatsApp's own control records — deletions, disappearing-message timer changes, key exchanges — carry nothing to read and are left out, counted by `protocolMessagesExcluded` when any were, and still included in `totalMatching`. An edit that WhatsApp encrypted for the chat's participants comes back with no text and `unreadable: 'encrypted-edit'`: the current wording of that message is unknown here, so report it as unknown rather than treating the earlier version as final. To find a message by what it says, prefer search-messages when this connector offers it. To check for new messages later, keep the `cursor` of the first page and pass it back as `after`: that returns only messages newer than it, oldest first, with a fresh `cursor` (the same one when nothing is new); while `hasMore` is true, call again with the new `cursor`.",
+    "arguments": [
+      {
+        "name": "jid",
+        "type": "string",
+        "desc": "Chat identifier from list-chats, exactly as returned, e.g. 5511999999999@s.whatsapp.net or 79972425314508@lid"
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "How many messages to return in this page",
+        "optional": true
+      },
+      {
+        "name": "page",
+        "type": "integer",
+        "desc": "1-based page of `limit` messages, counting back from the newest. Walk this up while `hasMore` is true.",
+        "optional": true
+      },
+      {
+        "name": "since",
+        "type": "string",
+        "desc": "Only messages at or after this date, e.g. 2024-03-01 or 2024-03-01T12:00:00Z",
+        "optional": true
+      },
+      {
+        "name": "until",
+        "type": "string",
+        "desc": "Only messages at or before this date. Pass back the `window.until` from a previous page when paging a range.",
+        "optional": true
+      },
+      {
+        "name": "after",
+        "type": "string",
+        "desc": "A `cursor` from an earlier read of this chat: return only messages newer than it, oldest first. Not combined with `page`, `since` or `until`.",
+        "optional": true
+      },
+      {
+        "name": "includeReactions",
+        "type": "boolean",
+        "desc": "Include reaction messages. Each reaction is its own record — an id, an author, a timestamp and an emoji — so in an active group they are a large share of a page while rarely mattering for reconstructing the conversation. Off by default for that reason; turn it on when who reacted is the question.",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Read WhatsApp messages",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "read-telegram-messages",
+    "description": "[Telegram] Read one page of synced messages from one Telegram chat, newest first. Takes the `chatId` from list-telegram-chats, as a string. Use `since`/`until` to target a date range and `topicId` for one topic of a forum supergroup. A response is one page: when `hasMore` is true there are older messages you have not seen, so call again with `nextPage` and the same `chatId`, `limit` and `window`, and keep going until `hasMore` is false before treating the range as read. `covered` is the span this page actually covers; `totalMatching` counts the messages in the range — with `totalAtLeast` it is a lower bound, the range holds more than that. When `history.complete` is false, the chat has older messages that were never synced: reaching `hasMore: false` then means you reached the oldest *synced* message, not the start of the conversation, and `note` says why. `history.gapSince` means edits or deletions around that time may be missing. Telegram edits messages in place: `text` is the current wording, `editedAt` says it changed, and the earlier wording is not available. Deleted messages are left out and counted in `deletedExcluded`; their text is not kept. Service messages (joins, pins, title changes) are left out unless `includeService` is set, counted in `serviceMessagesExcluded`; with `excludedAtLeast` both counts are lower bounds. Reactions are not kept, so a message carries no reaction data. A message you sent is marked `fromMe` and carries no `author`. To find a message by what it says, use search-telegram-messages instead of paging. To check for new messages later, keep the `cursor` of the first page and pass it back as `after`: that returns only messages newer than it, oldest first, with a fresh `cursor`; while `hasMore` is true, call again with the new `cursor`. A message edited after it was read is not returned again.",
+    "arguments": [
+      {
+        "name": "chatId",
+        "type": "string",
+        "desc": "Chat id from list-telegram-chats, as a string, e.g. \"-1001234567890\""
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "How many messages to return in this page",
+        "optional": true
+      },
+      {
+        "name": "page",
+        "type": "integer",
+        "desc": "1-based page of `limit` messages, counting back from the newest. Walk this up while `hasMore` is true.",
+        "optional": true
+      },
+      {
+        "name": "since",
+        "type": "string",
+        "desc": "Only messages at or after this date, e.g. 2024-03-01 or 2024-03-01T12:00:00Z",
+        "optional": true
+      },
+      {
+        "name": "until",
+        "type": "string",
+        "desc": "Only messages at or before this date. Pass back `window.until` from a previous page when paging a range.",
+        "optional": true
+      },
+      {
+        "name": "topicId",
+        "type": "integer",
+        "desc": "In a forum supergroup, only messages in this topic",
+        "optional": true
+      },
+      {
+        "name": "after",
+        "type": "string",
+        "desc": "A `cursor` from an earlier read of this chat: return only messages newer than it, oldest first. Not combined with `page`, `since` or `until`.",
+        "optional": true
+      },
+      {
+        "name": "includeDeleted",
+        "type": "boolean",
+        "desc": "Include deleted messages as placeholders with no text. Off by default.",
+        "optional": true
+      },
+      {
+        "name": "includeService",
+        "type": "boolean",
+        "desc": "Include service messages: joins, leaves, pins, title and photo changes. Off by default.",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Read Telegram messages",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "run-query",
+    "description": "[PostgreSQL] Run one read-only SQL statement and return its rows. Exactly one statement — a second one after a semicolon is rejected by the database, not silently run. It executes inside a read-only transaction with a statement timeout, so nothing it does can change data, and every table it touches must be inside this connector's allowlist: the planner is asked which relations the query resolves to, through views and CTEs included, before a single row is read, and a query that reaches outside is refused with the offending table named. Functions this connector cannot see inside — anything outside pg_catalog — are refused too, so a query calling a helper function must be rewritten against the tables directly. Prefer describe-table over SELECT * on a wide table. The result is ONE PAGE of at most `maxRows` rows: when `hasMore` is true you have NOT seen the whole result — call again with `page: nextPage`. Each page re-runs the query, so pages only line up when it has an ORDER BY on a unique column; add one before paging. For very deep results a keyset predicate (WHERE id > <last id>) is cheaper than a high page number. Long cells are clipped at 2000 characters unless you pass `fullValues: true`. Never summarise a `hasMore: true` result as if it were the full answer. Pass `explain: true` to get the query plan instead of rows — nothing is executed — when a query timed out or you need to know why it is slow; its row figures are planner estimates, never counts.",
+    "arguments": [
+      {
+        "name": "sql",
+        "type": "string",
+        "desc": "One SQL query: SELECT, WITH … SELECT, VALUES or TABLE. Not a write."
+      },
+      {
+        "name": "maxRows",
+        "type": "integer",
+        "desc": "Rows per page, at most 1000. For more rows, keep this and walk `page` with nextPage — add an ORDER BY on a unique column first so the pages line up. The query is stopped at this many rather than truncated afterwards.",
+        "optional": true
+      },
+      {
+        "name": "page",
+        "type": "integer",
+        "desc": "1-based page of `maxRows` rows. Walk it up with nextPage while hasMore is true; pages are consistent only under an ORDER BY on a unique column.",
+        "optional": true
+      },
+      {
+        "name": "timeoutMs",
+        "type": "integer",
+        "desc": "Server-side statement timeout, in milliseconds",
+        "optional": true
+      },
+      {
+        "name": "fullValues",
+        "type": "boolean",
+        "desc": "Return every cell whole instead of clipping each at 2000 characters. Set it only when you need a long text or JSON value in full: a page of large cells can make a very large response.",
+        "optional": true
+      },
+      {
+        "name": "explain",
+        "type": "boolean",
+        "desc": "Return the plan this query would run instead of its rows. The query is planned, not executed, so it costs about as much as the planning alone. Use it after a timeout, or to find out why a query is slow — a Seq Scan over a large table or a join with no usable index — before rewriting it. maxRows, page and fullValues are ignored. The row figures in a plan are estimates from table statistics: never report them as how many rows match.",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Run a read-only SQL query",
+      "readOnlyHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "run-statement",
+    "description": "[PostgreSQL] Run one INSERT, UPDATE, DELETE or MERGE and report how many rows it changed. Exactly one statement; DDL, TRUNCATE, COPY and CREATE TABLE AS are refused. Every table it reads or writes must be inside this connector's allowlist. It runs inside a transaction with a row cap: if the statement turns out to affect more rows than `maxRows`, the whole transaction is rolled back and NOTHING changes — so set `maxRows` to what you actually intend to change, and read a cap error as \"my WHERE clause was wider than I thought\" rather than as a limit to raise blindly. An UPDATE or DELETE with no WHERE clause is refused unless you pass `allowWholeTable: true`, which is deliberately a separate decision from the SQL. Add RETURNING when you need to see what changed; returned cells are clipped at 2000 characters unless you pass `fullValues: true`. This tool cannot see inside triggers: a write to an allowed table may cascade to tables outside the allowlist, and the allowlist cannot stop that. Confirm destructive changes with the user before calling this.",
+    "arguments": [
+      {
+        "name": "sql",
+        "type": "string",
+        "desc": "One INSERT, UPDATE, DELETE or MERGE statement"
+      },
+      {
+        "name": "maxRows",
+        "type": "integer",
+        "desc": "Roll the whole statement back if it would affect more rows than this",
+        "optional": true
+      },
+      {
+        "name": "timeoutMs",
+        "type": "integer",
+        "desc": "Server-side statement timeout, in milliseconds",
+        "optional": true
+      },
+      {
+        "name": "allowWholeTable",
+        "type": "boolean",
+        "desc": "Permit an UPDATE or DELETE with no WHERE clause. Off by default: a missing WHERE is far more often a mistake than an intention. `maxRows` still applies.",
+        "optional": true
+      },
+      {
+        "name": "fullValues",
+        "type": "boolean",
+        "desc": "Return every cell whole instead of clipping each at 2000 characters. Set it only when you need a long text or JSON value in full: a page of large cells can make a very large response.",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Run a data-modifying SQL statement",
+      "destructiveHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "search-emails",
+    "description": "[Email] Find emails by `from` (part of a sender's name or address), `to` (part of a To or Cc recipient), `subject` (words or part of the subject) and `text` (words in the body), combined with AND, optionally inside one `folder` and a `since`/`until` range. At least one of from, to, subject or text is required. Answers one page, newest first, in the same shape as list-emails: page with `nextPage` while `hasMore` is true. `from`, `to` and `subject` match synced headers. `text` is passed to the mail server's own search, whose matching varies by provider (Gmail matches whole words, most servers substrings) and which only covers the folders listed in `bodySearch.searched` — finding nothing is not proof an email does not exist.",
+    "arguments": [
+      {
+        "name": "from",
+        "type": "string",
+        "desc": "Part of a sender's name or address, e.g. \"acme.com\" or \"Maria\"",
+        "optional": true
+      },
+      {
+        "name": "to",
+        "type": "string",
+        "desc": "Part of a To or Cc recipient's name or address",
+        "optional": true
+      },
+      {
+        "name": "subject",
+        "type": "string",
+        "desc": "Words in the subject, or part of it",
+        "optional": true
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "desc": "Words in the email body, searched by the mail server",
+        "optional": true
+      },
+      {
+        "name": "folder",
+        "type": "string",
+        "desc": "Folder path from list-mail-folders. Omit to search every synced folder.",
+        "optional": true
+      },
+      {
+        "name": "since",
+        "type": "string",
+        "desc": "Only emails received at or after this date",
+        "optional": true
+      },
+      {
+        "name": "until",
+        "type": "string",
+        "desc": "Only emails received at or before this date. Pass back `window.until` when paging.",
+        "optional": true
+      },
+      {
+        "name": "unread",
+        "type": "boolean",
+        "desc": "true for unread emails only",
+        "optional": true
+      },
+      {
+        "name": "hasAttachments",
+        "type": "boolean",
+        "desc": "true for emails with attachments only",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "How many emails to return in this page",
+        "optional": true
+      },
+      {
+        "name": "page",
+        "type": "integer",
+        "desc": "1-based page, newest first",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Search emails",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "search-messages",
+    "description": "[WhatsApp] Find WhatsApp messages containing given words, newest first, across every chat unless a `jid` narrows it to one. Matching is case-insensitive and every word must appear in the same message. Covers the history imported when the account was paired as well as everything since; when the response carries `recentHistoryOnly: true` that import was partial, so older messages may exist that were never imported and cannot be found. Reaction messages are not searched unless `includeReactions` is set, which also makes a bare emoji findable. A match you sent is marked `fromMe` and carries no `author`; on one you received, `author` is the sender's name where the account knows it, and absent where it does not. In a group, a received match also carries `authorId`, a stable handle for its sender: the same value is the same person, named or not. It is not a phone number and not something to send to. @-mentions in the text are shown as names where the account knows them, and left as raw numeric ids where it does not — an id is not a name to guess at. An edited message is matched on its new text and comes back with `editOf`, the id of the message it replaces — which may be a separate hit here still carrying its old wording, so prefer the edit when the two disagree. A hit's `type` names the record as WhatsApp stored it, so an edit reads as `protocolMessage` and an album item as `associatedChildMessage`; the `text` is the real content either way. An edit WhatsApp encrypted for the chat's participants is not searchable at all: its text is unknown to this connector, so a search finding nothing is not proof a message does not exist. Use this instead of paging read-messages when you are looking for something by what it says. One person can be stored under two ids — a `@lid` and their phone number; when this connector has linked them, a `jid` filter covers both (listed in `jids`) and every hit is labelled with one id per person.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Words to look for. All of them must appear in the message. At most 10 words of at most 100 characters each."
+      },
+      {
+        "name": "jid",
+        "type": "string",
+        "desc": "Restrict to one chat, using a `jid` from list-chats. Omit to search every chat.",
+        "optional": true
+      },
+      {
+        "name": "since",
+        "type": "string",
+        "desc": "Only messages at or after this date, e.g. 2024-03-01 or 2024-03-01T12:00:00Z",
+        "optional": true
+      },
+      {
+        "name": "until",
+        "type": "string",
+        "desc": "Only messages at or before this date",
+        "optional": true
+      },
+      {
+        "name": "fromMe",
+        "type": "boolean",
+        "desc": "true for only messages you sent, false for only messages you received",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "How many matches to return",
+        "optional": true
+      },
+      {
+        "name": "includeReactions",
+        "type": "boolean",
+        "desc": "Search reaction messages too, matching against the emoji itself. Off by default: a reaction carries an id, an author and a timestamp to say one character, and it rarely answers a question about what was said.",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Search WhatsApp messages",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "search-telegram-messages",
+    "description": "[Telegram] Find synced Telegram messages containing given words, newest first, across every chat unless `chatId` narrows it to one. Matching is case-insensitive and every word must appear in the same message. A word matches whole words, or the start of a word when it has 4 or more letters (\"invoic\" finds \"invoices\"), never the middle of one (\"voice\" does not find \"invoice\"). Chinese, Japanese, Korean and Thai match anywhere in the text but need at least 2 characters in a row; a single such character on its own is refused. Matches message text and media captions only, against the current wording of edited messages; deleted messages are not searchable. Only synced history is searched, so finding nothing is not proof a message does not exist — list-telegram-chats shows which chats have incomplete history. A match you sent is marked `fromMe` and carries no `author`. When `truncated` is true there were more matches than returned: narrow the search rather than reporting these as all of them.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Words to look for. All of them must appear in the message; a word of 4+ letters also matches longer words it starts. At most 10 words of at most 100 characters each."
+      },
+      {
+        "name": "chatId",
+        "type": "string",
+        "desc": "Restrict to one chat, using a `chatId` from list-telegram-chats. Omit to search every chat.",
+        "optional": true
+      },
+      {
+        "name": "since",
+        "type": "string",
+        "desc": "Only messages at or after this date, e.g. 2024-03-01 or 2024-03-01T12:00:00Z",
+        "optional": true
+      },
+      {
+        "name": "until",
+        "type": "string",
+        "desc": "Only messages at or before this date",
+        "optional": true
+      },
+      {
+        "name": "fromMe",
+        "type": "boolean",
+        "desc": "true for only messages you sent, false for only messages you received",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "How many matches to return",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Search Telegram messages",
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "send-telegram-image",
+    "description": "[Telegram] Deprecated: use send-telegram-media, which also sends documents and several files. Send one image (JPEG or PNG, at most 5 MB) as a photo from the connected Telegram account, with an optional caption (Telegram's limit is 1024 characters). Pass the image as `imageUrl` (a public link this server downloads), `imageBase64`, or `uploadId` from create-upload-link — exactly one. Address it like send-telegram-message: a `chatId` from list-telegram-chats or a `username`, exactly one of the two. The caption is sent exactly as written. The account must be in the `open` state; check with get-telegram-status first. Messages cannot be unsent from here. The account owner may have set a disclaimer line that is appended to every caption automatically (and counts toward the limit); when one was, the response names it in `disclaimerAppended`.",
+    "arguments": [
+      {
+        "name": "chatId",
+        "type": "string",
+        "desc": "Chat id from list-telegram-chats, as a string",
+        "optional": true
+      },
+      {
+        "name": "username",
+        "type": "string",
+        "desc": "Instead of chatId: a public @username, a t.me link, or a phone number",
+        "optional": true
+      },
+      {
+        "name": "imageUrl",
+        "type": "string",
+        "desc": "Public http(s) URL of a JPEG or PNG image (at most 5 MB). It is downloaded by this server, so it must be reachable without signing in.",
+        "optional": true
+      },
+      {
+        "name": "imageBase64",
+        "type": "string",
+        "desc": "Instead of imageUrl: the JPEG or PNG file itself, base64-encoded (a data: URL prefix is accepted). Requests are capped at 2 MB, so this suits images up to about 1.5 MB.",
+        "optional": true
+      },
+      {
+        "name": "uploadId",
+        "type": "string",
+        "desc": "Instead of either: an uploadId from create-upload-link, after the image was uploaded",
+        "optional": true
+      },
+      {
+        "name": "caption",
+        "type": "string",
+        "desc": "Text shown under the photo, sent exactly as written (at most 1024 characters)",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Send Telegram image (deprecated)",
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "send-telegram-media",
+    "description": "[Telegram] Send photos (JPEG, PNG) or documents (PDF, .docx, .xlsx, .pptx, plain text, CSV, Markdown) from the connected Telegram account — up to 5 files, each as its own message, in order. Give each file as `fileUrl` (a public link this server downloads), `fileBase64` (small files only: requests are capped at 2 MB) or `uploadId` (from create-upload-link, for a file the user has or anything larger). The caption is shown on the first file, sent exactly as written (at most 1024 characters). Address it like send-telegram-message: a `chatId` from list-telegram-chats or a `username`, exactly one. The account must be `open` (get-telegram-status). Messages cannot be unsent from here. The account owner may have set a disclaimer line appended to the caption (it counts toward the limit); when one was, the response names it in `disclaimerAppended`. If a later file fails, the earlier ones were still sent — the response says which; do not resend those.",
+    "arguments": [
+      {
+        "name": "chatId",
+        "type": "string",
+        "desc": "Chat id from list-telegram-chats, as a string",
+        "optional": true
+      },
+      {
+        "name": "username",
+        "type": "string",
+        "desc": "Instead of chatId: a public @username, a t.me link, or a phone number",
+        "optional": true
+      },
+      {
+        "name": "items",
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "desc": "The files, sent in this order as separate messages (at most 5). Each takes exactly one of `fileUrl`, `fileBase64` or `uploadId`, and optionally `fileName`. Accepted: JPEG and PNG (sent as photos, at most 5 MB), PDF, Word/Excel/PowerPoint (.docx/.xlsx/.pptx) and plain text/CSV/Markdown (sent as documents, at most 16 MB)."
+      },
+      {
+        "name": "caption",
+        "type": "string",
+        "desc": "Text shown under the first file, sent exactly as written",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Send Telegram photos or files",
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "send-telegram-message",
+    "description": "[Telegram] Send a plain-text Telegram message from the connected account, to a `chatId` from list-telegram-chats or to a `username` (a public @username or t.me link; a phone number works only where that person's privacy settings allow it). Pass exactly one of the two. The text is sent exactly as written — formatting marks such as ** are not interpreted. The account must be in the `open` state; check with get-telegram-status first. Messages cannot be unsent from here. The account owner may have set a disclaimer line that is appended to every message automatically (and counts toward the 4096-character limit); when one was, the response names it in `disclaimerAppended`. Do not add a sign-off of your own.",
+    "arguments": [
+      {
+        "name": "chatId",
+        "type": "string",
+        "desc": "Chat id from list-telegram-chats, as a string",
+        "optional": true
+      },
+      {
+        "name": "username",
+        "type": "string",
+        "desc": "Instead of chatId: a public @username, a t.me link, or a phone number",
+        "optional": true
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "desc": "Message text, sent exactly as written (Telegram's limit is 4096 characters)"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Send Telegram message",
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "send-telegram-poll",
+    "description": "[Telegram] Send a native Telegram poll from the connected account, addressed like send-telegram-message: a `chatId` from list-telegram-chats or a `username`, exactly one of the two. With `type: \"quiz\"` and `correctOptionIndex` (0-based) Telegram reveals the correct answer once someone answers, and shows `explanation` on a wrong answer; a regular poll has no correct answer. The question is at most 300 characters and there are 2–12 options of at most 100 characters each, sent exactly as written. The account must be in the `open` state; check with get-telegram-status first. Polls cannot be unsent from here. The account owner may have set a disclaimer line that is appended to the question automatically and counts toward its 300 characters; when one was, the response names it in `disclaimerAppended`.",
+    "arguments": [
+      {
+        "name": "chatId",
+        "type": "string",
+        "desc": "Chat id from list-telegram-chats, as a string",
+        "optional": true
+      },
+      {
+        "name": "username",
+        "type": "string",
+        "desc": "Instead of chatId: a public @username, a t.me link, or a phone number",
+        "optional": true
+      },
+      {
+        "name": "question",
+        "type": "string",
+        "desc": "Poll question, sent exactly as written (Telegram's limit is 300 characters)"
+      },
+      {
+        "name": "options",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "desc": "Answer options, 2–12 of at most 100 characters each"
+      },
+      {
+        "name": "type",
+        "type": "string",
+        "desc": "\"quiz\" reveals the correct answer after voting; \"regular\" is a plain poll",
+        "optional": true
+      },
+      {
+        "name": "correctOptionIndex",
+        "type": "integer",
+        "desc": "0-based index of the correct option. Required for a quiz, refused for a regular poll",
+        "optional": true
+      },
+      {
+        "name": "explanation",
+        "type": "string",
+        "desc": "Quiz only: shown when a voter picks a wrong answer (at most 200 characters, 2 line feeds)",
+        "optional": true
+      },
+      {
+        "name": "isAnonymous",
+        "type": "boolean",
+        "desc": "Whether votes are anonymous (default true); false shows who voted for what",
+        "optional": true
+      },
+      {
+        "name": "allowsMultipleAnswers",
+        "type": "boolean",
+        "desc": "Regular polls only: whether a voter may pick several options",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Send Telegram poll",
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "send-text-message",
+    "description": "[WhatsApp] Send a plain-text WhatsApp message from the connected account. To reply in an existing conversation, pass its `jid` from list-chats or read-messages as `number`, exactly as returned. A chat whose jid ends in `@lid` is addressed by a WhatsApp privacy alias: its digits are not a phone number, so never strip the suffix or send to the digits alone — that would reach whoever owns that number, if anyone. The account must be in the `open` state — check with get-connection-status first. Messages cannot be unsent once delivered. The account owner may have set a disclaimer line that is appended to every message automatically; when one was, the response names it in `disclaimerAppended`. Do not add a sign-off of your own. To tag group members so they get WhatsApp's mention alert, pass their jids from get-whatsapp-group-info in `mentions` and write each one's `mention` text (e.g. \"@79972425314508\") in `text`; a plain \"@Name\" tags nobody.",
+    "arguments": [
+      {
+        "name": "number",
+        "type": "string",
+        "desc": "Recipient: a chat's full jid exactly as list-chats or read-messages return it (e.g. 79972425314508@lid or 5511999999999@s.whatsapp.net), or, for someone with no existing chat, a phone number in international format — country code included, digits only, no \"+\", spaces or dashes, e.g. 5511999999999"
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "desc": "Message body"
+      },
+      {
+        "name": "mentions",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "desc": "Group chats only: members to tag, as their full `jid` from get-whatsapp-group-info. The text must contain each one's `mention` text (\"@\" and the digits before the \"@\" of the jid) where the tag should appear.",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Send WhatsApp message",
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "send-whatsapp-image",
+    "description": "[WhatsApp] Deprecated: use send-whatsapp-media, which also sends documents and several files. Send one image (JPEG or PNG, at most 5 MB) from the connected WhatsApp account, with an optional caption. Pass the image as `imageUrl` (a public link this server downloads), `imageBase64`, or `uploadId` from create-upload-link — exactly one. Recipient rules are those of send-text-message: to reply in an existing conversation, pass its `jid` from list-chats or read-messages as `number`, exactly as returned; never strip an `@lid` suffix or send to its digits alone. The account must be in the `open` state — check with get-connection-status first. Messages cannot be unsent once delivered. The account owner may have set a disclaimer line that is appended to every caption automatically; when one was, the response names it in `disclaimerAppended`.",
+    "arguments": [
+      {
+        "name": "number",
+        "type": "string",
+        "desc": "Recipient: a chat's full jid exactly as list-chats or read-messages return it (e.g. 79972425314508@lid or 5511999999999@s.whatsapp.net), or, for someone with no existing chat, a phone number in international format — country code included, digits only, no \"+\", spaces or dashes, e.g. 5511999999999"
+      },
+      {
+        "name": "imageUrl",
+        "type": "string",
+        "desc": "Public http(s) URL of a JPEG or PNG image (at most 5 MB). It is downloaded by this server, so it must be reachable without signing in.",
+        "optional": true
+      },
+      {
+        "name": "imageBase64",
+        "type": "string",
+        "desc": "Instead of imageUrl: the JPEG or PNG file itself, base64-encoded (a data: URL prefix is accepted). Requests are capped at 2 MB, so this suits images up to about 1.5 MB.",
+        "optional": true
+      },
+      {
+        "name": "uploadId",
+        "type": "string",
+        "desc": "Instead of either: an uploadId from create-upload-link, after the image was uploaded",
+        "optional": true
+      },
+      {
+        "name": "caption",
+        "type": "string",
+        "desc": "Text shown under the image",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Send WhatsApp image (deprecated)",
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "send-whatsapp-location",
+    "description": "[WhatsApp] Send a map pin from the connected WhatsApp account. Recipient rules are those of send-text-message: pass a chat's `jid` exactly as returned, and never strip an `@lid` suffix. The account must be in the `open` state. A location cannot be unsent once delivered. The account owner may have set a disclaimer line that is appended to the address automatically; when one was, the response names it in `disclaimerAppended`.",
+    "arguments": [
+      {
+        "name": "number",
+        "type": "string",
+        "desc": "Recipient: a chat's full jid exactly as list-chats or read-messages return it (e.g. 79972425314508@lid or 5511999999999@s.whatsapp.net), or, for someone with no existing chat, a phone number in international format — country code included, digits only, no \"+\", spaces or dashes, e.g. 5511999999999"
+      },
+      {
+        "name": "latitude",
+        "type": "number",
+        "desc": "Latitude in decimal degrees, -90 to 90"
+      },
+      {
+        "name": "longitude",
+        "type": "number",
+        "desc": "Longitude in decimal degrees, -180 to 180"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Name of the place"
+      },
+      {
+        "name": "address",
+        "type": "string",
+        "desc": "Address of the place"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Send WhatsApp location",
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "send-whatsapp-media",
+    "description": "[WhatsApp] Send photos (JPEG, PNG) or documents (PDF, .docx, .xlsx, .pptx, plain text, CSV, Markdown) from the connected WhatsApp account — up to 5 files, each as its own message, in order. Give each file as `fileUrl` (a public link this server downloads), `fileBase64` (small files only: requests are capped at 2 MB) or `uploadId` (from create-upload-link, for a file the user has or anything larger). The caption is shown on the first file. Recipient rules are those of send-text-message: pass a chat's `jid` exactly as returned; never strip an `@lid` suffix. The account must be `open` (get-connection-status). Messages cannot be unsent. The account owner may have set a disclaimer line appended to the caption; when one was, the response names it in `disclaimerAppended`. If a later file fails, the earlier ones were still sent — the response says which; do not resend those.",
+    "arguments": [
+      {
+        "name": "number",
+        "type": "string",
+        "desc": "Recipient: a chat's full jid exactly as list-chats or read-messages return it (e.g. 79972425314508@lid or 5511999999999@s.whatsapp.net), or, for someone with no existing chat, a phone number in international format — country code included, digits only, no \"+\", spaces or dashes, e.g. 5511999999999"
+      },
+      {
+        "name": "items",
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "desc": "The files, sent in this order as separate messages (at most 5). Each takes exactly one of `fileUrl`, `fileBase64` or `uploadId`, and optionally `fileName`. Accepted: JPEG and PNG (sent as photos, at most 5 MB), PDF, Word/Excel/PowerPoint (.docx/.xlsx/.pptx) and plain text/CSV/Markdown (sent as documents, at most 16 MB)."
+      },
+      {
+        "name": "caption",
+        "type": "string",
+        "desc": "Text shown under the first file",
+        "optional": true
+      },
+      {
+        "name": "mentions",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "desc": "Group chats only: member jids to tag in the caption, as get-whatsapp-group-info returns them. The caption must contain each one's `mention` text (e.g. @123456789) where the tag should appear.",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Send WhatsApp photos or files",
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "send-whatsapp-poll",
+    "description": "[WhatsApp] Send a poll from the connected WhatsApp account. Recipient rules are those of send-text-message: pass a chat's `jid` exactly as returned, and never strip an `@lid` suffix. Votes are end-to-end encrypted and cannot be read back here. The account must be in the `open` state. A poll cannot be unsent once delivered. The account owner may have set a disclaimer line that is appended to the question automatically and counts toward its 255 characters; when one was, the response names it in `disclaimerAppended`.",
+    "arguments": [
+      {
+        "name": "number",
+        "type": "string",
+        "desc": "Recipient: a chat's full jid exactly as list-chats or read-messages return it (e.g. 79972425314508@lid or 5511999999999@s.whatsapp.net), or, for someone with no existing chat, a phone number in international format — country code included, digits only, no \"+\", spaces or dashes, e.g. 5511999999999"
+      },
+      {
+        "name": "question",
+        "type": "string",
+        "desc": "The question, at most 255 characters including any disclaimer"
+      },
+      {
+        "name": "options",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "desc": "2 to 10 distinct answers"
+      },
+      {
+        "name": "selectableCount",
+        "type": "integer",
+        "desc": "How many answers a voter may pick; 0 means any number",
+        "optional": true
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "Send WhatsApp poll",
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "send-whatsapp-reaction",
+    "description": "[WhatsApp] React to a WhatsApp message with an emoji, as the connected account. Pass the chat `jid` and the message `id` exactly as read-messages or search-messages returned them. An empty `emoji` removes the account's reaction. The account must be in the `open` state. Everyone in the chat sees the reaction.",
+    "arguments": [
+      {
+        "name": "jid",
+        "type": "string",
+        "desc": "Chat identifier from list-chats or read-messages, exactly as returned"
+      },
+      {
+        "name": "messageId",
+        "type": "string",
+        "desc": "The message `id` from read-messages"
+      },
+      {
+        "name": "emoji",
+        "type": "string",
+        "desc": "One emoji, or an empty string to remove the reaction"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "desc": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "title": "React to WhatsApp message",
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  }
+]
