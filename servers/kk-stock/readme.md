@@ -1,4 +1,4 @@
-Documentation: https://github.com/fod3/kk-stock-mcp
+Documentation: https://keiicapital.cn/en/mcp-server
 
 Hosted endpoint: https://keiicapital.cn/mcp
 
