@@ -1,0 +1,68 @@
+name: shopintel
+image: mcp/shopintel
+type: server
+meta:
+  category: search
+  tags:
+    - ecommerce
+    - amazon
+    - product-research
+    - web-scraping
+    - byok
+    - mcp
+about:
+  title: ShopIntel
+  description: Local-first, Strict BYOK Amazon and e-commerce product research MCP server (specs, review sentiment, live pricing, BSR snapshots).
+  icon: https://raw.githubusercontent.com/SuberisDiash/shopintel/main/assets/logo-400.png
+source:
+  project: https://github.com/SuberisDiash/shopintel
+  commit: 60eb03622408a32016ab08a2240f1c065fabe30b
+config:
+  description: Configure Strict BYOK mode (local fallback works out of the box with zero API keys; optional custom endpoint or Firecrawl, Bright Data, or Apify keys).
+  secrets:
+    - name: shopintel.firecrawl_api_key
+      env: FIRECRAWL_API_KEY
+      example: fc-YOUR-API-KEY
+      description: Optional Firecrawl API key when mode=provider and provider=firecrawl
+    - name: shopintel.brightdata_api_token
+      env: BRIGHTDATA_API_TOKEN
+      example: bd-YOUR-API-TOKEN
+      description: Optional Bright Data API token when mode=provider and provider=brightdata
+    - name: shopintel.apify_token
+      env: APIFY_TOKEN
+      example: apify_api_YOUR_TOKEN
+      description: Optional Apify personal API token when mode=provider and provider=apify
+    - name: shopintel.api_token
+      env: SHOPINTEL_API_TOKEN
+      example: your-bearer-token
+      description: Optional Bearer token for a self-hosted custom endpoint
+  env:
+    - name: SHOPINTEL_MODE
+      value: "{{shopintel.mode}}"
+      example: local
+    - name: SHOPINTEL_PROVIDER
+      value: "{{shopintel.provider}}"
+      example: firecrawl
+    - name: SHOPINTEL_API_ENDPOINT
+      value: "{{shopintel.api_endpoint}}"
+      example: https://your-gateway.example.com/scrape
+    - name: BRIGHTDATA_ZONE
+      value: "{{shopintel.brightdata_zone}}"
+      example: shopintel_unlocker
+  parameters:
+    type: object
+    properties:
+      mode:
+        type: string
+        description: "Strict BYOK mode: local (default, zero API keys), custom, or provider."
+        default: local
+      provider:
+        type: string
+        description: "Managed BYOK provider when mode is provider: firecrawl, brightdata, or apify."
+      api_endpoint:
+        type: string
+        description: "HTTPS custom relay endpoint URL when mode is custom."
+      brightdata_zone:
+        type: string
+        description: "Bright Data Web Unlocker or proxy zone name (used when provider is brightdata)."
+        default: shopintel_unlocker
