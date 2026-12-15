@@ -1,39 +1,39 @@
 [
   {
     "name": "orient",
-    "description": "START HERE. Returns everything needed to use SandboxAPIs with no docs: the universe/theme, every API surface and its base URL (git hosts and issue trackers), live-vs-snapshot modes and how to pin, the org and its teams/repos, notable entry points (each with a ready-to-run REST path), where the coverage manifest lives, and this server's access block: whether a key is set and how many requests are left this hour. Writes: this server is READ-ONLY, including for a scratch-enabled key. The scratch layer (a per-key, 24-hour overlay: GitHub issues and issue comments, Jira comments and transitions, and Slack messages into existing channels) is a REST feature, so use the GitHub, Jira or Slack base URL above with your key for it, and expect the tools here to answer from the shared data set alone.",
+    "description": "Returns the orientation for this server in one read-only call with no arguments: the universe/theme, every provider id with its base URL and a short note where its paths or auth header differ, live-vs-snapshot modes and how to pin, the org and its teams/repos, notable entry points (each with a ready-to-run REST path), where the coverage manifest lives, and this server's access block: whether a key is set and how many requests are left this hour. Each provider's full client setup, example requests and snapshot hosts are returned by get_snapshot. Writes: this server is read-only, including for a scratch-enabled key. The scratch layer (a per-key, 24-hour overlay: GitHub issues, issue comments and pull request conversation comments, Jira comments and transitions, and Slack messages into existing channels) is a REST feature served at the GitHub, Jira and Slack base URLs to a request that carries a scratch-enabled key; the tools on this server answer from the shared data set alone. Auth: an unrecognised token is served as anonymous. The reserved tokens sandboxapis-invalid-token and sandboxapis-revoked-token, sent in the auth header to the GitHub, GitLab, Jira, Slack or Sentry base URL, are answered with that vendor's own auth refusal.",
     "arguments": []
   },
   {
     "name": "check_budget",
-    "description": "Costs nothing. Call it before any loop of more than a handful of requests. Returns this server's real hourly window (limit, remaining, when it resets) read from the provider's own budget endpoint, which is exempt from the budget it reports, plus whether a key is set and where to raise the limit. The window is ONE bucket per caller shared across every provider host, so the numbers apply to all of them.",
+    "description": "Costs nothing against the budget. Returns this server's real hourly window (limit, remaining, when it resets) read from the provider's own budget endpoint, which is exempt from the budget it reports, plus whether a key is set and upgradeUrl, a link to the documented limits. The window is one bucket per caller shared across every provider host, so the numbers apply to all of them.",
     "arguments": [
       {
         "name": "provider",
         "type": "string",
-        "desc": "The provider host you are about to call, one of the ids orient lists, e.g. 'github'. Optional: the budget is one shared window, so the numbers are the same for every provider."
+        "desc": "A provider id, e.g. 'github', echoed in the result. Optional: the budget is one shared window, so the numbers are the same for every provider."
       }
     ]
   },
   {
     "name": "list_repositories",
-    "description": "List repositories for the universe's org. Results are identical to the provider's REST API and carry provider-form ids (node_id / numeric id).",
+    "description": "Lists the repositories of the universe's org on one git host. Results are identical to the provider's REST API and carry provider-form ids (node_id / numeric id).",
     "arguments": [
       {
         "name": "provider",
         "type": "string",
-        "desc": "The git host to list repositories from, one of the ids orient lists: 'github', 'gitlab', 'bitbucket' or 'ado', e.g. 'github'."
+        "desc": "The git host to list repositories from, one of the git host ids 'github', 'gitlab', 'bitbucket' or 'ado', e.g. 'github'."
       }
     ]
   },
   {
     "name": "get_repository",
-    "description": "Fetch one repository by name (default: the flagship repo). Provider-shaped, with provider-form ids.",
+    "description": "Fetches one repository of the simulated org from a git host (GitHub, GitLab, Bitbucket or Azure DevOps), exactly as that host's REST API returns it: name, default branch, timestamps and the host's own ids (node_id and numeric id on GitHub, project id on GitLab, uuid on Bitbucket). Takes a repository name as it appears in the org's repository list; when repo is omitted the org's flagship repository is read. Read-only, no side effects. Returns {provider, path, status, body}: body is the host's own JSON, path is the REST path that answers the same request at that host's base URL. An unknown repository returns the host's own 404 body; a provider id that is not a git host returns an error naming the git hosts; an exhausted hourly budget adds upgrade {tier, url, retryAfterSeconds}.",
     "arguments": [
       {
         "name": "provider",
         "type": "string",
-        "desc": "The git host to read the repository from, one of the ids orient lists: 'github', 'gitlab', 'bitbucket' or 'ado', e.g. 'github'."
+        "desc": "The git host to read the repository from, one of the git host ids 'github', 'gitlab', 'bitbucket' or 'ado', e.g. 'github'."
       },
       {
         "name": "repo",
@@ -44,12 +44,12 @@
   },
   {
     "name": "list_pull_requests",
-    "description": "List a repo's pull requests (GitHub) or merge requests (GitLab). Optional state filter.",
+    "description": "Lists the pull requests of one repository on GitHub, Bitbucket or Azure DevOps, or its merge requests on GitLab, exactly as that host's REST API returns them: the first page at the host's default page size (30 on GitHub), each entry in the host's own shape with its number (pullRequestId on Azure DevOps), title, state and author. Reviews and approvals are not part of this list. state takes 'open', 'closed', 'merged' or 'all' and is translated into each host's own vocabulary; GitHub has no merged state, so 'merged' reads its closed requests and merged_at tells them apart. When repo is omitted the org's flagship repository is read. Read-only, no side effects. Returns {provider, path, status, body}; a provider id that is not a git host returns an error naming the git hosts.",
     "arguments": [
       {
         "name": "provider",
         "type": "string",
-        "desc": "The git host to read from, one of the ids orient lists: 'github', 'gitlab', 'bitbucket' or 'ado', e.g. 'gitlab' for merge requests."
+        "desc": "The git host to read from, one of the git host ids 'github', 'gitlab', 'bitbucket' or 'ado', e.g. 'gitlab' for merge requests."
       },
       {
         "name": "repo",
@@ -59,18 +59,18 @@
       {
         "name": "state",
         "type": "string",
-        "desc": "Filter by state, one of 'open', 'closed', 'merged' or 'all', e.g. 'merged'; when omitted the provider's own default applies."
+        "desc": "The state filter, one of 'open', 'closed', 'merged' or 'all', e.g. 'merged'; when omitted the provider's own default applies."
       }
     ]
   },
   {
     "name": "get_pull_request",
-    "description": "Fetch one PR (GitHub) / MR (GitLab) plus its reviews (GitHub) / approvals (GitLab). Returns both in one result; each carries provider-form ids for cross-referencing.",
+    "description": "Fetches one PR (GitHub) / MR (GitLab) plus its reviews (GitHub) / approvals (GitLab). Returns both in one result; each carries provider-form ids for cross-referencing.",
     "arguments": [
       {
         "name": "provider",
         "type": "string",
-        "desc": "The git host to read from, one of the ids orient lists: 'github', 'gitlab', 'bitbucket' or 'ado', e.g. 'github'."
+        "desc": "The git host to read from, one of the git host ids 'github', 'gitlab', 'bitbucket' or 'ado', e.g. 'github'."
       },
       {
         "name": "number",
@@ -86,12 +86,12 @@
   },
   {
     "name": "list_issues",
-    "description": "List a repo's issues. Optional state filter (open/closed/all).",
+    "description": "Lists issues of the simulated org: one repository's issues on GitHub or GitLab, or the whole tracker on Jira (its JQL search endpoint) or Linear (one GraphQL query for the first 50 issues), where repo is ignored. GitHub and GitLab return the first page at their default page size, and GitHub's list includes pull requests, as the real API does (those entries carry a pull_request field). state takes 'open', 'closed' or 'all'; when omitted GitHub and GitLab apply their own default, and Jira and Linear return the issues that are not done. Each entry carries the issue's number or key. This server has no single-issue tool; one issue is served by the provider's REST API at that provider's base URL, e.g. /repos/olympus-labs/parthenon/issues/{number} on GitHub. Read-only, no side effects. Returns {provider, path or transport, status, body} with the provider's own body. Bitbucket, Azure DevOps and the providers that are not issue trackers return an error saying where the same issues are served.",
     "arguments": [
       {
         "name": "provider",
         "type": "string",
-        "desc": "The provider to read issues from, one of the ids orient lists: 'github' or 'gitlab' (per repository), or 'jira' or 'linear' (across the whole tracker), e.g. 'jira'."
+        "desc": "The provider to read issues from: 'github' or 'gitlab' (per repository), or 'jira' or 'linear' (across the whole tracker), e.g. 'jira'."
       },
       {
         "name": "repo",
@@ -101,29 +101,29 @@
       {
         "name": "state",
         "type": "string",
-        "desc": "Filter by state, one of 'open', 'closed' or 'all', e.g. 'closed'; when omitted the provider's own default applies."
+        "desc": "The state filter, one of 'open', 'closed' or 'all', e.g. 'closed'; when omitted the provider's own default applies."
       }
     ]
   },
   {
     "name": "get_user",
-    "description": "Fetch a user by login/username. Provider-shaped, with provider-form ids.",
+    "description": "Looks up one member of the simulated org on a git host and returns the profile exactly as that host's REST API does. The logins that appear as authors, reviewers and assignees in other results resolve here. GitHub reads /users/{login} and GitLab reads /api/v4/users?username={login}, which answers a one-element array; a login is the same person on both, e.g. 'athena'. Bitbucket addresses users by {uuid} or account_id rather than a login, so on Bitbucket login takes one of those values as Bitbucket results carry them. Azure DevOps identity search is outside the replica's coverage today and returns a 404 naming the coverage manifest. Read-only, no side effects. Returns {provider, path, status, body}; an unknown user returns the host's own not-found answer (an empty array on GitLab), and a provider id that is not a git host returns an error naming the git hosts.",
     "arguments": [
       {
         "name": "provider",
         "type": "string",
-        "desc": "The git host to read the user from, one of the ids orient lists: 'github', 'gitlab', 'bitbucket' or 'ado', e.g. 'github'."
+        "desc": "The git host to read the user from, one of the git host ids 'github', 'gitlab', 'bitbucket' or 'ado', e.g. 'github'."
       },
       {
         "name": "login",
         "type": "string",
-        "desc": "The user's login (GitHub) or username (GitLab), e.g. 'athena'."
+        "desc": "The user's login (GitHub) or username (GitLab), e.g. 'athena'; on Bitbucket, the user's {uuid} or account_id."
       }
     ]
   },
   {
     "name": "search_commits_by_author",
-    "description": "Find commits authored by a given login in a repo. Returns SHAs (identical across GitHub and GitLab, invariant #5) with a REST path to fetch each, so you can cross-reference against either provider.",
+    "description": "Finds commits authored by a given login in a repo. Returns SHAs (identical across GitHub and GitLab, invariant #5), each with the REST path that fetches it, so every commit cross-references against either provider.",
     "arguments": [
       {
         "name": "author",
@@ -144,12 +144,12 @@
   },
   {
     "name": "get_snapshot",
-    "description": "Return the pinned, reproducible hostname for a provider. Point your client's base URL at it for drift-free CI. A snapshot regenerates byte-identically on every request.",
+    "description": "Returns, for one provider, the pinned, reproducible hostname: a base URL that serves one frozen data set in place of the live host, for drift-free CI, with the older generations listed beside it. A snapshot regenerates byte-identically on every request. The result also carries live: the provider's live base URL, its full client setup (client options, auth, what is served, generation notes) and example requests. A provider with no registered pin returns an error that still carries live.",
     "arguments": [
       {
         "name": "provider",
         "type": "string",
-        "desc": "The provider to pin, one of the ids orient lists, e.g. 'github'; the newest frozen generation for it is returned, with any older ones listed beside it."
+        "desc": "The provider to pin, a provider id, e.g. 'github'; the newest frozen generation for it is returned, with any older ones listed beside it."
       }
     ]
   }
