@@ -18,10 +18,16 @@
       {
         "name": "lines",
         "type": "array",
-        "desc": "Lines to render. Prefix command prompts with '$ ' (or '# ' for root) for syntax-colored prompts. Other lines are rendered as output. Maximum 1000 lines.",
         "items": {
           "type": "string"
-        }
+        },
+        "desc": "Lines to render. Prefix command prompts with '$ ' (or '# ' for root) for syntax-colored prompts. Other lines are rendered as output. Maximum 1000 lines."
+      },
+      {
+        "name": "returnImage",
+        "type": "boolean",
+        "desc": "Also return the capture as an inline image content block so vision-capable clients can inspect it. Costs vision tokens (roughly width*height/750 per image); default false, or set SNAPMCP_RETURN_IMAGES=true. Refused above 8MB.",
+        "optional": true
       },
       {
         "name": "output",
@@ -72,6 +78,12 @@
         "optional": true
       },
       {
+        "name": "returnImage",
+        "type": "boolean",
+        "desc": "Also return the capture as an inline image content block so vision-capable clients can inspect it. Costs vision tokens (roughly width*height/750 per image); default false, or set SNAPMCP_RETURN_IMAGES=true. Refused above 8MB.",
+        "optional": true
+      },
+      {
         "name": "output",
         "type": "string",
         "desc": "Output filename (default: auto-generated as 'code-<timestamp>.png' or '.jpeg' based on SNAPMCP_FORMAT). Include extension to override format.",
@@ -81,7 +93,7 @@
   },
   {
     "name": "capture_browser",
-    "description": "Take a screenshot of an HTTP(S) URL using headless Chromium. Uses Playwright's bundled Chromium by default; set SNAPMCP_CHROME_EXECUTABLE or the experimental SNAPMCP_CHROME_PROFILE to opt into a system Chrome or persistent profile. Explicit profile mode can send profile cookies and session state to the target site. SSRF protection is enabled by default and blocks private/local targets. Supports full-page or viewport captures.",
+    "description": "Take a screenshot of an HTTP(S) URL using headless Chromium. Uses Playwright's bundled Chromium by default; set SNAPMCP_CHROME_EXECUTABLE or the experimental SNAPMCP_CHROME_PROFILE to opt into a system Chrome or persistent profile. Explicit profile mode can send profile cookies and session state to the target site. SSRF protection is enabled by default and blocks private/local targets. Supports full-page, viewport, CSS-selector, and clipped captures, plus waiting for a selector after load (SPAs).",
     "annotations": {
       "title": "Capture a web page",
       "readOnlyHint": true,
@@ -114,6 +126,36 @@
         "optional": true
       },
       {
+        "name": "selector",
+        "type": "string",
+        "desc": "CSS selector to capture as an element screenshot (takes precedence over fullPage/clip).",
+        "optional": true
+      },
+      {
+        "name": "clip",
+        "type": "object",
+        "desc": "Clip rectangle in CSS pixels relative to the main frame origin. Implies a viewport (not full-page) capture.",
+        "optional": true
+      },
+      {
+        "name": "waitFor",
+        "type": "string",
+        "desc": "Wait for this CSS selector to become visible after navigation, e.g. for SPAs that render after network idle.",
+        "optional": true
+      },
+      {
+        "name": "waitTimeoutMs",
+        "type": "number",
+        "desc": "Timeout for waitFor in milliseconds (default: SNAPMCP_TIMEOUT).",
+        "optional": true
+      },
+      {
+        "name": "returnImage",
+        "type": "boolean",
+        "desc": "Also return the capture as an inline image content block so vision-capable clients can inspect it. Costs vision tokens (roughly width*height/750 per image); default false, or set SNAPMCP_RETURN_IMAGES=true. Refused above 8MB.",
+        "optional": true
+      },
+      {
         "name": "output",
         "type": "string",
         "desc": "Output filename (default: auto-generated as 'browser-<timestamp>.png' or '.jpeg' based on SNAPMCP_FORMAT). Include extension to override format.",
@@ -123,7 +165,7 @@
   },
   {
     "name": "capture_file",
-    "description": "Read a file and generate a syntax-highlighted screenshot with automatic language detection from file extension. Supports 300+ bundled Shiki languages. Requires SNAPMCP_ALLOWED_PATHS to be set for security (deny-all by default). Maximum file size 5MB.",
+    "description": "Read a file and generate a syntax-highlighted screenshot with automatic language detection from file extension. Supports 300+ bundled Shiki languages. Requires SNAPMCP_ALLOWED_PATHS to be set for security (deny-all by default); when the client supports MCP elicitation, an unlisted file can be approved for a one-time read of exactly that file. Maximum file size 5MB.",
     "annotations": {
       "title": "Capture a source file",
       "readOnlyHint": true,
@@ -147,6 +189,12 @@
         "name": "endLine",
         "type": "number",
         "desc": "Last line number to capture (1-indexed, inclusive). Must be >= startLine if both provided. Defaults to end of file.",
+        "optional": true
+      },
+      {
+        "name": "returnImage",
+        "type": "boolean",
+        "desc": "Also return the capture as an inline image content block so vision-capable clients can inspect it. Costs vision tokens (roughly width*height/750 per image); default false, or set SNAPMCP_RETURN_IMAGES=true. Refused above 8MB.",
         "optional": true
       },
       {
@@ -180,6 +228,12 @@
         "optional": true
       },
       {
+        "name": "returnImage",
+        "type": "boolean",
+        "desc": "Also return the capture as an inline image content block so vision-capable clients can inspect it. Costs vision tokens (roughly width*height/750 per image); default false, or set SNAPMCP_RETURN_IMAGES=true. Refused above 8MB.",
+        "optional": true
+      },
+      {
         "name": "output",
         "type": "string",
         "desc": "Output filename (default: auto-generated as 'markdown-<timestamp>.png' or '.jpeg' based on SNAPMCP_FORMAT). Include extension to override format.",
@@ -210,6 +264,12 @@
         "optional": true
       },
       {
+        "name": "returnImage",
+        "type": "boolean",
+        "desc": "Also return the capture as an inline image content block so vision-capable clients can inspect it. Costs vision tokens (roughly width*height/750 per image); default false, or set SNAPMCP_RETURN_IMAGES=true. Refused above 8MB.",
+        "optional": true
+      },
+      {
         "name": "output",
         "type": "string",
         "desc": "Output filename (default: auto-generated as 'html-<timestamp>.png' or '.jpeg' based on SNAPMCP_FORMAT). Include extension to override format.",
@@ -232,6 +292,12 @@
         "name": "diff",
         "type": "string",
         "desc": "Unified diff content (for example, output from 'git diff' or 'diff -u'). File headers (---/+++) and hunk markers (@@ -... +... @@) are rendered when present. Maximum 500KB."
+      },
+      {
+        "name": "returnImage",
+        "type": "boolean",
+        "desc": "Also return the capture as an inline image content block so vision-capable clients can inspect it. Costs vision tokens (roughly width*height/750 per image); default false, or set SNAPMCP_RETURN_IMAGES=true. Refused above 8MB.",
+        "optional": true
       },
       {
         "name": "output",
@@ -291,6 +357,9 @@
       {
         "name": "captures",
         "type": "array",
+        "items": {
+          "type": "string"
+        },
         "desc": "Array of captures to process. Each capture specifies its type and type-specific parameters."
       },
       {
@@ -303,7 +372,7 @@
   },
   {
     "name": "capture_sequence",
-    "description": "Capture ordered process steps as individual image files and optionally compile them into a GIF. Each step has typed capture parameters plus stepNumber and label. When GIF output is requested, frames are rendered as PNG. Maximum 60 steps.",
+    "description": "Capture ordered process steps as individual image files and optionally compile them into a GIF or an H.264 MP4 (requires ffmpeg on PATH; steps should share dimensions for video). Each step has typed capture parameters plus stepNumber and label. When GIF output is requested, frames are rendered as PNG. Maximum 60 steps.",
     "annotations": {
       "title": "Capture a process sequence",
       "readOnlyHint": true,
@@ -315,6 +384,9 @@
       {
         "name": "steps",
         "type": "array",
+        "items": {
+          "type": "string"
+        },
         "desc": "Array of steps to capture. Each step specifies its capture type, type-specific parameters, plus optional stepNumber and label."
       },
       {
@@ -333,6 +405,18 @@
         "name": "loop",
         "type": "boolean",
         "desc": "Whether the GIF loops infinitely",
+        "optional": true
+      },
+      {
+        "name": "compileVideo",
+        "type": "boolean",
+        "desc": "Compile frames into an MP4 video (requires at least 2 steps and ffmpeg on PATH or SNAPMCP_FFMPEG)",
+        "optional": true
+      },
+      {
+        "name": "videoFrameDelayMs",
+        "type": "number",
+        "desc": "How long each step stays on screen in the MP4, in milliseconds (50-10000). Default 800.",
         "optional": true
       },
       {
@@ -363,6 +447,9 @@
       {
         "name": "captures",
         "type": "array",
+        "items": {
+          "type": "string"
+        },
         "desc": "Array of frames to capture. Each frame specifies its capture type and type-specific parameters. Minimum 2, maximum 60 frames."
       },
       {
@@ -404,6 +491,9 @@
       {
         "name": "captures",
         "type": "array",
+        "items": {
+          "type": "string"
+        },
         "desc": "Array of captures to embed. Each specifies capture type, type-specific parameters, and optional caption."
       },
       {
@@ -422,6 +512,36 @@
         "name": "output",
         "type": "string",
         "desc": "Output filename (default: auto-generated as 'document-<timestamp>.md/.html/.pdf/.pptx/.docx'). Extension should match format.",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "name": "capture_diagram",
+    "description": "Render Mermaid diagram code (flowchart, sequenceDiagram, stateDiagram, erDiagram, gantt, and other layouts) as a PNG/JPEG image using the vendored Mermaid 11.12.2 runtime. Rendering runs offline in an isolated page with the network blocked and Mermaid securityLevel strict; only this capture enables JavaScript. Standalone tool: diagrams are not part of capture_batch/capture_sequence/capture_document composites.",
+    "annotations": {
+      "title": "Capture a Mermaid diagram",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "arguments": [
+      {
+        "name": "code",
+        "type": "string",
+        "desc": "Mermaid diagram source code. Maximum 100KB. Click directives and interactive bindings are inert under strict security level."
+      },
+      {
+        "name": "returnImage",
+        "type": "boolean",
+        "desc": "Also return the capture as an inline image content block so vision-capable clients can inspect it. Costs vision tokens (roughly width*height/750 per image); default false, or set SNAPMCP_RETURN_IMAGES=true. Refused above 8MB.",
+        "optional": true
+      },
+      {
+        "name": "output",
+        "type": "string",
+        "desc": "Output filename (default: auto-generated as 'diagram-<timestamp>.png' or '.jpeg' based on SNAPMCP_FORMAT). Include extension to override format.",
         "optional": true
       }
     ]
