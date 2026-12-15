@@ -1,7 +1,14 @@
 [
   {
     "name": "get_property_information",
-    "description": "Public verified description, capacity and facilities of the fully privatized property near Rouen. French source text may be translated by the assistant.",
+    "description": "Public verified description, capacity and facilities of the fully privatized property near Rouen. French source text may be translated by the assistant. Optional \"language\" (fr, en, de or nl, default fr): adds a \"localized\" block with the reviewed site wording and page URLs in that language. Other fields stay in French.",
+    "arguments": [
+      {
+        "name": "language",
+        "type": "string",
+        "optional": true
+      }
+    ],
     "annotations": {
       "readOnlyHint": true,
       "idempotentHint": true
@@ -9,12 +16,11 @@
   },
   {
     "name": "get_dog_information",
-    "description": "Public QUALIDOG label and dog-stay FAQ in French, English, German or Dutch, with canonical sources. Covers prior host approval, fees, enclosed garden, preparing your stay and local outings. Checked against current property rules and fees; never approves a dog or confirms a booking.",
+    "description": "Public QUALIDOG label and dog-stay FAQ in French, English, German or Dutch, with canonical sources. Dogs welcome with no size or weight limit and no breed excluded; the dog may stay alone in the house; one dog per stay without prior approval, more agreed case by case. Covers fees, enclosed garden, preparing your stay and local outings. Checked against current property rules and fees; never confirms a booking.",
     "arguments": [
       {
         "name": "language",
         "type": "string",
-        "desc": "Answer language: fr, en, de or nl",
         "optional": true
       }
     ],
@@ -25,7 +31,14 @@
   },
   {
     "name": "get_stay_rules",
-    "description": "Public check-in, check-out, group, dog, cleaning and event rules. Every dog needs prior host approval. Amounts are EUR minor units and do not replace a live total quote.",
+    "description": "Public check-in, check-out, early check-in and late check-out options, group, dog, cat, cleaning and event rules. Dogs: no size, weight or breed restriction, may stay alone in the house, one dog per stay without prior approval, beyond one dog agreed case by case. Cats are also welcome. Amounts are EUR minor units; the total is computed on the official booking page. Optional \"language\" (fr, en, de or nl, default fr): adds a \"localized\" block with the reviewed site wording and page URLs in that language. Other fields stay in French.",
+    "arguments": [
+      {
+        "name": "language",
+        "type": "string",
+        "optional": true
+      }
+    ],
     "annotations": {
       "readOnlyHint": true,
       "idempotentHint": true
@@ -33,7 +46,121 @@
   },
   {
     "name": "get_booking_options",
-    "description": "Official website, booking page and public contact. Booking and payment are completed on the official site, never inside this AI tool.",
+    "description": "Official website, booking page and public contact. Booking and payment are completed by the traveler on the official booking module, never inside this AI tool. For dates, use check_availability and get_quote (check_in, check_out, adults, children, dogs; official Nowistay calendar) and get_booking_link (prefilled official booking link). Also: get_availability_calendar, find_next_available_stays, get_alternative_dates, get_stay_rules_for_dates, get_booking_extras and get_cancellation_policy (all read-only).",
+    "arguments": [
+      {
+        "name": "language",
+        "type": "string",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "list_carnet_articles",
+    "description": "Published articles from Le Carnet, the public journal of La Demeure des Dix, in French, English, German or Dutch. Read-only. Returns title, date, summary and canonical URL. Drafts are never included.",
+    "arguments": [
+      {
+        "name": "language",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Maximum number of articles. Defaults to 50 (the maximum).",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get_carnet_article",
+    "description": "A published Le Carnet article in French, English, German or Dutch. Accepts a canonical slug, a translated slug, or a public URL, plus a language. Returns structured text, dates, image, illustration credit, canonical URL, and the public Markdown URL when it exists. Read-only. Drafts are not available.",
+    "arguments": [
+      {
+        "name": "slug",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "url",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "language",
+        "type": "string",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "list_agenda_events",
+    "description": "List published events around Elbeuf and Rouen (Normandy) over the next 120 days, selected and checked by La Demeure des Dix. Returns dates, place, source mention, public page URL in the same language. A session with startDate null is ongoing with an unknown start date (open until endDate). dogs_source is datatourisme (tourist office data) or verification (checked by hand). Read-only.",
+    "arguments": [
+      {
+        "name": "language",
+        "type": "string",
+        "desc": "Language of the texts and URLs: fr, en, de or nl.",
+        "optional": true
+      },
+      {
+        "name": "from",
+        "type": "string",
+        "desc": "First day, inclusive, YYYY-MM-DD (Europe/Paris). Defaults to today.",
+        "optional": true
+      },
+      {
+        "name": "to",
+        "type": "string",
+        "desc": "Last day, inclusive, YYYY-MM-DD. Capped at today + 120 days.",
+        "optional": true
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "Optional words matched against title, town, summary or category.",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Maximum number of events. Defaults to 50 (the maximum). If may_have_more is true, narrow from and to.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get_agenda_event",
+    "description": "Read one published event by its slug in a given language: full text, all upcoming sessions, place, source mention, and public URL. Read-only.",
+    "arguments": [
+      {
+        "name": "language",
+        "type": "string",
+        "desc": "Language of the slug: fr, en, de or nl.",
+        "optional": true
+      },
+      {
+        "name": "slug",
+        "type": "string",
+        "desc": "Event slug as returned by list_agenda_events."
+      }
+    ],
     "annotations": {
       "readOnlyHint": true,
       "idempotentHint": true
@@ -41,33 +168,39 @@
   },
   {
     "name": "check_availability",
-    "description": "Check a bounded stay against the live authoritative calendar. An unknown source returns source_unavailable; a positive result never holds inventory or approves dogs.",
+    "description": "Checks whether the whole house is free for the requested stay in the official Nowistay calendar: booked or blocked nights, stop-sell, arrival and departure restrictions, cleaning turnover, minimum and maximum stay. Returns availability: available, unavailable (with reasons) or unknown (source unavailable: do not guess). Read-only. Not a hold: the official booking module checks again before payment. Returns a prefilled official booking link.",
     "arguments": [
+      {
+        "name": "language",
+        "type": "string",
+        "desc": "Language of the texts and links: fr, en, de or nl.",
+        "optional": true
+      },
       {
         "name": "check_in",
         "type": "string",
-        "desc": "Local arrival date, YYYY-MM-DD"
+        "desc": "Arrival date, YYYY-MM-DD (check-in from 15:00, Europe/Paris)."
       },
       {
         "name": "check_out",
         "type": "string",
-        "desc": "Local departure date, YYYY-MM-DD"
+        "desc": "Departure date, YYYY-MM-DD (check-out until 12:00). After check_in."
       },
       {
         "name": "adults",
         "type": "integer",
-        "desc": "Number of adults in the group (the house hosts 10 guests in total)"
+        "desc": "Number of adults (18 and over). Adults and children: 10 at most."
       },
       {
         "name": "children",
         "type": "integer",
-        "desc": "Number of children in the group",
+        "desc": "Number of children under 18 (exempt from tourist tax).",
         "optional": true
       },
       {
         "name": "dogs",
         "type": "integer",
-        "desc": "Number of companion dogs; every dog requires prior host approval",
+        "desc": "Number of dogs. One dog per stay; more on a case-by-case basis with the team, so no automatic total.",
         "optional": true
       }
     ],
@@ -78,33 +211,273 @@
   },
   {
     "name": "get_quote",
-    "description": "Return a verified total in EUR minor units only when live availability, rates, fees and taxes are complete. A priced dog stay still needs host approval. Otherwise report incomplete or source_unavailable, never an estimated total.",
+    "description": "Total price in EUR for available dates, amounts also in cents (amounts_cents): nightly rates from the official Nowistay calendar, end-of-stay cleaning (EUR 100), dog supplement (EUR 50 per dog per stay; one dog per stay, more on a case-by-case basis), tourist tax (adults only: EUR 2.75 per adult per night in 2026, EUR 3.96 in 2027), no other mandatory fee, and the payment schedule (30 % at booking, or the full amount within 7 days of arrival). The security guarantee (up to EUR 1,000) is not charged. If any part is unknown, no total is returned. Read-only: the official booking module checks the price again before payment. Returns a prefilled official booking link.",
     "arguments": [
+      {
+        "name": "language",
+        "type": "string",
+        "desc": "Language of the texts and links: fr, en, de or nl.",
+        "optional": true
+      },
       {
         "name": "check_in",
         "type": "string",
-        "desc": "Local arrival date, YYYY-MM-DD"
+        "desc": "Arrival date, YYYY-MM-DD (check-in from 15:00, Europe/Paris)."
       },
       {
         "name": "check_out",
         "type": "string",
-        "desc": "Local departure date, YYYY-MM-DD"
+        "desc": "Departure date, YYYY-MM-DD (check-out until 12:00). After check_in."
       },
       {
         "name": "adults",
         "type": "integer",
-        "desc": "Number of adults in the group (the house hosts 10 guests in total)"
+        "desc": "Number of adults (18 and over). Adults and children: 10 at most."
       },
       {
         "name": "children",
         "type": "integer",
-        "desc": "Number of children in the group",
+        "desc": "Number of children under 18 (exempt from tourist tax).",
         "optional": true
       },
       {
         "name": "dogs",
         "type": "integer",
-        "desc": "Number of companion dogs; every dog requires prior host approval",
+        "desc": "Number of dogs. One dog per stay; more on a case-by-case basis with the team, so no automatic total.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get_booking_link",
+    "description": "Returns the official Nowistay booking module link of La Demeure des Dix (the module embedded in the Book page), prefilled with arrival, departure and number of guests (adults plus children). Creates nothing: no booking, no hold, no payment. The traveler checks the price, accepts the terms and conditions and pays on the secure payment page themselves. Availability and price are checked again in the module; dates are only held once the traveler continues to payment.",
+    "arguments": [
+      {
+        "name": "language",
+        "type": "string",
+        "desc": "Language of the texts and links: fr, en, de or nl.",
+        "optional": true
+      },
+      {
+        "name": "check_in",
+        "type": "string",
+        "desc": "Arrival date, YYYY-MM-DD (check-in from 15:00, Europe/Paris)."
+      },
+      {
+        "name": "check_out",
+        "type": "string",
+        "desc": "Departure date, YYYY-MM-DD (check-out until 12:00). After check_in."
+      },
+      {
+        "name": "adults",
+        "type": "integer",
+        "desc": "Number of adults (18 and over). Adults and children: 10 at most."
+      },
+      {
+        "name": "children",
+        "type": "integer",
+        "desc": "Number of children under 18 (exempt from tourist tax).",
+        "optional": true
+      },
+      {
+        "name": "dogs",
+        "type": "integer",
+        "desc": "Number of dogs. One dog per stay; more on a case-by-case basis with the team, so no automatic total.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get_availability_calendar",
+    "description": "Night-by-night calendar of the whole house from the official Nowistay calendar, up to 360 nights per call: status free, unavailable (booked or closed, never distinguished) or restricted (the night can be part of a stay but no arrival on that date), nightly price in EUR for bookable nights, minimum stay for an arrival on that date, and whether check-in or check-out is allowed on that date. Also lists free periods. Read-only, not a hold: use check_availability or get_quote for a precise stay.",
+    "arguments": [
+      {
+        "name": "language",
+        "type": "string",
+        "desc": "Language of the texts and links: fr, en, de or nl.",
+        "optional": true
+      },
+      {
+        "name": "from",
+        "type": "string",
+        "desc": "First night, YYYY-MM-DD (default: today, Europe/Paris).",
+        "optional": true
+      },
+      {
+        "name": "to",
+        "type": "string",
+        "desc": "Last night, YYYY-MM-DD, inclusive (default: 31 nights). At most 360 nights from \"from\".",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "find_next_available_stays",
+    "description": "Finds the next arrival dates for a stay of the given number of nights within a search window (default 90 days, at most 360), applying the official Nowistay rules: free nights, minimum and maximum stay, arrival and departure restrictions, cleaning turnover, booking cut-off. Each result has an estimated total (nights, cleaning, dog supplement, tourist tax) and a prefilled official booking link. Read-only, not a hold.",
+    "arguments": [
+      {
+        "name": "language",
+        "type": "string",
+        "desc": "Language of the texts and links: fr, en, de or nl.",
+        "optional": true
+      },
+      {
+        "name": "nights",
+        "type": "integer",
+        "desc": "Length of stay in nights."
+      },
+      {
+        "name": "from",
+        "type": "string",
+        "desc": "First possible arrival date, YYYY-MM-DD (default: today).",
+        "optional": true
+      },
+      {
+        "name": "to",
+        "type": "string",
+        "desc": "Last possible arrival date, YYYY-MM-DD (default: 90 days after \"from\", at most 360).",
+        "optional": true
+      },
+      {
+        "name": "adults",
+        "type": "integer",
+        "desc": "Number of adults (18 and over). Adults and children: 10 at most."
+      },
+      {
+        "name": "children",
+        "type": "integer",
+        "desc": "Number of children under 18 (exempt from tourist tax).",
+        "optional": true
+      },
+      {
+        "name": "dogs",
+        "type": "integer",
+        "desc": "Number of dogs. One dog per stay; more on a case-by-case basis with the team, so no automatic total.",
+        "optional": true
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Maximum number of stays returned.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get_alternative_dates",
+    "description": "For a requested stay (check_in, check_out), tells whether it is possible and lists possible stays of the same length with an arrival shifted by up to margin_days (default 7, at most 30) before or after, closest first, with an estimated total and a prefilled official booking link. Same official Nowistay rules as check_availability. Read-only, not a hold.",
+    "arguments": [
+      {
+        "name": "language",
+        "type": "string",
+        "desc": "Language of the texts and links: fr, en, de or nl.",
+        "optional": true
+      },
+      {
+        "name": "check_in",
+        "type": "string",
+        "desc": "Requested arrival date, YYYY-MM-DD."
+      },
+      {
+        "name": "check_out",
+        "type": "string",
+        "desc": "Requested departure date, YYYY-MM-DD."
+      },
+      {
+        "name": "adults",
+        "type": "integer",
+        "desc": "Number of adults (18 and over). Adults and children: 10 at most."
+      },
+      {
+        "name": "children",
+        "type": "integer",
+        "desc": "Number of children under 18 (exempt from tourist tax).",
+        "optional": true
+      },
+      {
+        "name": "dogs",
+        "type": "integer",
+        "desc": "Number of dogs. One dog per stay; more on a case-by-case basis with the team, so no automatic total.",
+        "optional": true
+      },
+      {
+        "name": "margin_days",
+        "type": "integer",
+        "desc": "Days before and after the requested arrival to search.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get_stay_rules_for_dates",
+    "description": "Rules that apply to a precise stay from the official Nowistay calendar: minimum and maximum stay for that arrival, whether check-in is allowed on the arrival date and check-out on the departure date, and the public restriction codes (minimum or maximum stay, arrival or departure not allowed, cleaning turnover, booking cut-off or lead time, booking too far ahead), with a label. Also the fixed house times. Read-only.",
+    "arguments": [
+      {
+        "name": "language",
+        "type": "string",
+        "desc": "Language of the texts and links: fr, en, de or nl.",
+        "optional": true
+      },
+      {
+        "name": "check_in",
+        "type": "string",
+        "desc": "Arrival date, YYYY-MM-DD."
+      },
+      {
+        "name": "check_out",
+        "type": "string",
+        "desc": "Departure date, YYYY-MM-DD."
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get_booking_extras",
+    "description": "Extras offered at the Extras step of the official booking module: dog fee (EUR 50 per dog), early arrival from 10:00 and late departure until 17:00 (EUR 100 each, on request, after the host agrees, not included in the quote total). Checked against the Nowistay extras catalog when it answers. Read-only.",
+    "arguments": [
+      {
+        "name": "language",
+        "type": "string",
+        "desc": "Language of the texts and links: fr, en, de or nl.",
+        "optional": true
+      }
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true
+    }
+  },
+  {
+    "name": "get_cancellation_policy",
+    "description": "Cancellation policy of a direct booking, in the exact wording published on the site (rates and conditions page), in French, English, German or Dutch, with links to the rates page and the terms and conditions. Read-only.",
+    "arguments": [
+      {
+        "name": "language",
+        "type": "string",
+        "desc": "Language of the texts and links: fr, en, de or nl.",
         "optional": true
       }
     ],
