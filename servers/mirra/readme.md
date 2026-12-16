@@ -1,1 +1,1 @@
-Docs: https://mirra.page/mcp
+Docs: https://mirra.page/docs/assistants/mcp
