@@ -1,1 +1,1 @@
-https://machine.skaybase.com/docs/dependency-review
+https://github.com/Ahmedaccount/skaybase-machine-connect#readme
