@@ -1,0 +1,171 @@
+[
+  {
+    "name": "orient",
+    "description": "Returns the orientation for this server in one read-only call with no arguments: the universe/theme, every provider id with its base URL and a short note where its paths or auth header differ, live-vs-snapshot modes and how to pin, the org and its teams/repos, notable entry points (each with a ready-to-run REST path), where the coverage manifest lives, and this server's access block: whether a key is set and how many requests are left this hour. Each provider's full client setup, example requests and snapshot hosts are returned by get_snapshot. Writes: this server is read-only, including for a scratch-enabled key. The scratch layer (a per-key, 24-hour overlay: GitHub issues, issue comments and pull request conversation comments, Jira comments and transitions, and Slack messages into existing channels) is a REST feature served at the GitHub, Jira and Slack base URLs to a request that carries a scratch-enabled key; the tools on this server answer from the shared data set alone. Auth: an unrecognised token is served as anonymous. The reserved tokens sandboxapis-invalid-token and sandboxapis-revoked-token, sent in the auth header to the GitHub, GitLab, Jira, Slack or Sentry base URL, are answered with that vendor's own auth refusal.",
+    "arguments": []
+  },
+  {
+    "name": "check_budget",
+    "description": "Costs nothing against the budget. Returns this server's real hourly window (limit, remaining, when it resets) read from the provider's own budget endpoint, which is exempt from the budget it reports, plus whether a key is set and upgradeUrl, a link to the documented limits. The window is one bucket per caller shared across every provider host, so the numbers apply to all of them.",
+    "arguments": [
+      {
+        "name": "provider",
+        "type": "string",
+        "desc": "A provider id, e.g. 'github', echoed in the result. Optional: the budget is one shared window, so the numbers are the same for every provider."
+      }
+    ]
+  },
+  {
+    "name": "list_repositories",
+    "description": "Lists the repositories of the universe's org on one git host. Results are identical to the provider's REST API and carry provider-form ids (node_id / numeric id).",
+    "arguments": [
+      {
+        "name": "provider",
+        "type": "string",
+        "desc": "The git host to list repositories from, one of the git host ids 'github', 'gitlab', 'bitbucket' or 'ado', e.g. 'github'."
+      }
+    ]
+  },
+  {
+    "name": "get_repository",
+    "description": "Fetches one repository of the simulated org from a git host (GitHub, GitLab, Bitbucket or Azure DevOps), exactly as that host's REST API returns it: name, default branch, timestamps and the host's own ids (node_id and numeric id on GitHub, project id on GitLab, uuid on Bitbucket). Takes a repository name as it appears in the org's repository list; when repo is omitted the org's flagship repository is read. Read-only, no side effects. Returns {provider, path, status, body}: body is the host's own JSON, path is the REST path that answers the same request at that host's base URL. An unknown repository returns the host's own 404 body; a provider id that is not a git host returns an error naming the git hosts; an exhausted hourly budget adds upgrade {tier, url, retryAfterSeconds}.",
+    "arguments": [
+      {
+        "name": "provider",
+        "type": "string",
+        "desc": "The git host to read the repository from, one of the git host ids 'github', 'gitlab', 'bitbucket' or 'ado', e.g. 'github'."
+      },
+      {
+        "name": "repo",
+        "type": "string",
+        "desc": "The repository name without the organisation, e.g. 'parthenon', the flagship repo, which is used when omitted."
+      }
+    ]
+  },
+  {
+    "name": "list_pull_requests",
+    "description": "Lists the pull requests of one repository on GitHub, Bitbucket or Azure DevOps, or its merge requests on GitLab: the first page at the host's default page size (30 on GitHub). By default each entry is complete, in the host's own shape, exactly as the REST path in the result returns it at that host's base URL. Complete entries are large: a GitHub pull-request entry is about 18,000 characters, most of it the repository objects inside head and base, so a default GitHub list is 50,000 to 130,000 characters or more. With summary set to true each entry is short (a few hundred characters), keeping the host's own field names and values for its number (iid on GitLab, id on Bitbucket, pullRequestId on Azure DevOps), title, state, draft marker, author, labels, created, updated, merged and closed timestamps and web URL, which is enough to choose which requests to read next, and the result's summary field states the entry count. Reviews and approvals are not part of this list; get_pull_request returns one request with them. state takes 'open', 'closed', 'merged' or 'all' and is translated into each host's own vocabulary; GitHub has no merged state, so 'merged' reads its closed requests and merged_at tells them apart. When repo is omitted the org's flagship repository is read. Read-only, no side effects. Returns {provider, path, status, body}, plus summary when the result is summarised; a provider id that is not a git host returns an error naming the git hosts.",
+    "arguments": [
+      {
+        "name": "provider",
+        "type": "string",
+        "desc": "The git host to read from, one of the git host ids 'github', 'gitlab', 'bitbucket' or 'ado', e.g. 'gitlab' for merge requests."
+      },
+      {
+        "name": "repo",
+        "type": "string",
+        "desc": "The repository name without the organisation, e.g. 'parthenon', the flagship repo, which is used when omitted."
+      },
+      {
+        "name": "state",
+        "type": "string",
+        "desc": "The state filter, one of 'open', 'closed', 'merged' or 'all', e.g. 'merged'; when omitted the provider's own default applies."
+      },
+      {
+        "name": "summary",
+        "type": "boolean",
+        "desc": "When true, each entry is shortened to the fields the tool description lists; when omitted or false, the provider's complete response. A key's owner can make true the default in the SandboxAPIs dashboard, and SANDBOXAPIS_MCP_SUMMARY=1 does so on the npm package."
+      }
+    ]
+  },
+  {
+    "name": "get_pull_request",
+    "description": "Fetches one pull request with its review record in one result: the pull request and its reviews on GitHub, the merge request and its approvals on GitLab, the pull request and its activity on Bitbucket, the pull request and its threads on Azure DevOps, each carrying provider-form ids for cross-referencing. By default every part is complete, as each host's REST API returns it; a GitHub result is about 20,000 characters, about 14,000 of them the repository objects inside the pull request's head and base. With summary set to true, GitHub's head and base keep label, ref, sha and repo.full_name in place of those repository objects (about 7,000 characters in all) and the result's summary field says so; every other field, the reviews, and the other hosts' results, which embed no object of that size, are unchanged. Read-only, no side effects.",
+    "arguments": [
+      {
+        "name": "provider",
+        "type": "string",
+        "desc": "The git host to read from, one of the git host ids 'github', 'gitlab', 'bitbucket' or 'ado', e.g. 'github'."
+      },
+      {
+        "name": "number",
+        "type": "integer",
+        "desc": "The pull request number as the provider shows it (the merge request iid on GitLab), a positive integer, e.g. 47."
+      },
+      {
+        "name": "repo",
+        "type": "string",
+        "desc": "The repository name without the organisation, e.g. 'parthenon', the flagship repo, which is used when omitted."
+      },
+      {
+        "name": "summary",
+        "type": "boolean",
+        "desc": "When true, GitHub's head and base keep label, ref, sha and repo.full_name in place of their repository objects; when omitted or false, the provider's complete response. A key's owner can make true the default in the SandboxAPIs dashboard, and SANDBOXAPIS_MCP_SUMMARY=1 does so on the npm package."
+      }
+    ]
+  },
+  {
+    "name": "list_issues",
+    "description": "Lists issues of the simulated org: one repository's issues on GitHub or GitLab, or the whole tracker on Jira (its JQL search endpoint) or Linear (one GraphQL query for the first 50 issues), where repo is ignored. GitHub and GitLab return the first page at their default page size, and GitHub's list includes pull requests, as the real API does (those entries carry a pull_request field). state takes 'open', 'closed' or 'all'; when omitted GitHub and GitLab apply their own default, and Jira and Linear return the issues that are not done. By default each entry is complete, exactly as the REST path in the result returns it at that provider's base URL; a default GitHub list is about 100,000 characters (30 entries of about 3,500), GitLab's and Jira's about 30,000. With summary set to true each GitHub, GitLab and Jira entry is short, keeping the provider's own field names and values for its number (iid on GitLab) or key, title or summary, state or status, author, assignee, labels, timestamps, web URL and, on GitHub, the pull_request marker, which is enough to choose which issues to read next, and the result's summary field states the entry count. Linear's query selects only such fields, so summary changes nothing on Linear. This server has no single-issue tool; one issue is served by the provider's REST API at that provider's base URL, e.g. /repos/olympus-labs/parthenon/issues/{number} on GitHub. Read-only, no side effects. Returns {provider, path or transport, status, body}, plus summary when the result is summarised. Bitbucket, Azure DevOps and the providers that are not issue trackers return an error saying where the same issues are served.",
+    "arguments": [
+      {
+        "name": "provider",
+        "type": "string",
+        "desc": "The provider to read issues from: 'github' or 'gitlab' (per repository), or 'jira' or 'linear' (across the whole tracker), e.g. 'jira'."
+      },
+      {
+        "name": "repo",
+        "type": "string",
+        "desc": "The repository name without the organisation, e.g. 'parthenon', the flagship repo, which is used when omitted; ignored by 'jira' and 'linear'."
+      },
+      {
+        "name": "state",
+        "type": "string",
+        "desc": "The state filter, one of 'open', 'closed' or 'all', e.g. 'closed'; when omitted the provider's own default applies."
+      },
+      {
+        "name": "summary",
+        "type": "boolean",
+        "desc": "When true, each GitHub, GitLab or Jira entry is shortened to the fields the tool description lists; Linear's answer is the same either way; when omitted or false, the provider's complete response. A key's owner can make true the default in the SandboxAPIs dashboard, and SANDBOXAPIS_MCP_SUMMARY=1 does so on the npm package."
+      }
+    ]
+  },
+  {
+    "name": "get_user",
+    "description": "Looks up one member of the simulated org on a git host and returns the profile exactly as that host's REST API does. The logins that appear as authors, reviewers and assignees in other results resolve here. GitHub reads /users/{login} and GitLab reads /api/v4/users?username={login}, which answers a one-element array; a login is the same person on both, e.g. 'athena'. Bitbucket addresses users by {uuid} or account_id rather than a login, so on Bitbucket login takes one of those values as Bitbucket results carry them. Azure DevOps identity search is outside the replica's coverage today and returns a 404 naming the coverage manifest. Read-only, no side effects. Returns {provider, path, status, body}; an unknown user returns the host's own not-found answer (an empty array on GitLab), and a provider id that is not a git host returns an error naming the git hosts.",
+    "arguments": [
+      {
+        "name": "provider",
+        "type": "string",
+        "desc": "The git host to read the user from, one of the git host ids 'github', 'gitlab', 'bitbucket' or 'ado', e.g. 'github'."
+      },
+      {
+        "name": "login",
+        "type": "string",
+        "desc": "The user's login (GitHub) or username (GitLab), e.g. 'athena'; on Bitbucket, the user's {uuid} or account_id."
+      }
+    ]
+  },
+  {
+    "name": "search_commits_by_author",
+    "description": "Finds commits authored by a given login in a repo. Returns SHAs (identical across GitHub and GitLab, invariant #5), each with the REST path that fetches it, so every commit cross-references against either provider.",
+    "arguments": [
+      {
+        "name": "author",
+        "type": "string",
+        "desc": "The author's login, matched without regard to case, e.g. 'athena'."
+      },
+      {
+        "name": "repo",
+        "type": "string",
+        "desc": "The repository name without the organisation, e.g. 'parthenon', the flagship repo, which is used when omitted."
+      },
+      {
+        "name": "provider",
+        "type": "string",
+        "desc": "The git host whose REST path each returned commit carries, 'github', 'gitlab', 'bitbucket' or 'ado', defaulting to 'github'; commits are read from GitHub either way, because the SHAs are identical on every host."
+      }
+    ]
+  },
+  {
+    "name": "get_snapshot",
+    "description": "Returns, for one provider, the pinned, reproducible hostname: a base URL that serves one frozen data set in place of the live host, for drift-free CI, with the older generations listed beside it. A snapshot regenerates byte-identically on every request. The result also carries live: the provider's live base URL, its full client setup (client options, auth, what is served, generation notes) and example requests. A provider with no registered pin returns an error that still carries live.",
+    "arguments": [
+      {
+        "name": "provider",
+        "type": "string",
+        "desc": "The provider to pin, a provider id, e.g. 'github'; the newest frozen generation for it is returned, with any older ones listed beside it."
+      }
+    ]
+  }
+]
