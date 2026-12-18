@@ -44,7 +44,7 @@
   },
   {
     "name": "list_pull_requests",
-    "description": "Lists the pull requests of one repository on GitHub, Bitbucket or Azure DevOps, or its merge requests on GitLab, exactly as that host's REST API returns them: the first page at the host's default page size (30 on GitHub), each entry in the host's own shape with its number (pullRequestId on Azure DevOps), title, state and author. Reviews and approvals are not part of this list. state takes 'open', 'closed', 'merged' or 'all' and is translated into each host's own vocabulary; GitHub has no merged state, so 'merged' reads its closed requests and merged_at tells them apart. When repo is omitted the org's flagship repository is read. Read-only, no side effects. Returns {provider, path, status, body}; a provider id that is not a git host returns an error naming the git hosts.",
+    "description": "Lists the pull requests of one repository on GitHub, Bitbucket or Azure DevOps, or its merge requests on GitLab: the first page at the host's default page size (30 on GitHub). By default each entry is complete, in the host's own shape, exactly as the REST path in the result returns it at that host's base URL. Complete entries are large: a GitHub pull-request entry is about 18,000 characters, most of it the repository objects inside head and base, so a default GitHub list is 50,000 to 130,000 characters or more. With summary set to true each entry is short (a few hundred characters), keeping the host's own field names and values for its number (iid on GitLab, id on Bitbucket, pullRequestId on Azure DevOps), title, state, draft marker, author, labels, created, updated, merged and closed timestamps and web URL, which is enough to choose which requests to read next, and the result's summary field states the entry count. Reviews and approvals are not part of this list; get_pull_request returns one request with them. state takes 'open', 'closed', 'merged' or 'all' and is translated into each host's own vocabulary; GitHub has no merged state, so 'merged' reads its closed requests and merged_at tells them apart. When repo is omitted the org's flagship repository is read. Read-only, no side effects. Returns {provider, path, status, body}, plus summary when the result is summarised; a provider id that is not a git host returns an error naming the git hosts.",
     "arguments": [
       {
         "name": "provider",
@@ -60,12 +60,17 @@
         "name": "state",
         "type": "string",
         "desc": "The state filter, one of 'open', 'closed', 'merged' or 'all', e.g. 'merged'; when omitted the provider's own default applies."
+      },
+      {
+        "name": "summary",
+        "type": "boolean",
+        "desc": "When true, each entry is shortened to the fields the tool description lists; when omitted or false, the provider's complete response. A key's owner can make true the default in the SandboxAPIs dashboard, and SANDBOXAPIS_MCP_SUMMARY=1 does so on the npm package."
       }
     ]
   },
   {
     "name": "get_pull_request",
-    "description": "Fetches one PR (GitHub) / MR (GitLab) plus its reviews (GitHub) / approvals (GitLab). Returns both in one result; each carries provider-form ids for cross-referencing.",
+    "description": "Fetches one pull request with its review record in one result: the pull request and its reviews on GitHub, the merge request and its approvals on GitLab, the pull request and its activity on Bitbucket, the pull request and its threads on Azure DevOps, each carrying provider-form ids for cross-referencing. By default every part is complete, as each host's REST API returns it; a GitHub result is about 20,000 characters, about 14,000 of them the repository objects inside the pull request's head and base. With summary set to true, GitHub's head and base keep label, ref, sha and repo.full_name in place of those repository objects (about 7,000 characters in all) and the result's summary field says so; every other field, the reviews, and the other hosts' results, which embed no object of that size, are unchanged. Read-only, no side effects.",
     "arguments": [
       {
         "name": "provider",
@@ -81,12 +86,17 @@
         "name": "repo",
         "type": "string",
         "desc": "The repository name without the organisation, e.g. 'parthenon', the flagship repo, which is used when omitted."
+      },
+      {
+        "name": "summary",
+        "type": "boolean",
+        "desc": "When true, GitHub's head and base keep label, ref, sha and repo.full_name in place of their repository objects; when omitted or false, the provider's complete response. A key's owner can make true the default in the SandboxAPIs dashboard, and SANDBOXAPIS_MCP_SUMMARY=1 does so on the npm package."
       }
     ]
   },
   {
     "name": "list_issues",
-    "description": "Lists issues of the simulated org: one repository's issues on GitHub or GitLab, or the whole tracker on Jira (its JQL search endpoint) or Linear (one GraphQL query for the first 50 issues), where repo is ignored. GitHub and GitLab return the first page at their default page size, and GitHub's list includes pull requests, as the real API does (those entries carry a pull_request field). state takes 'open', 'closed' or 'all'; when omitted GitHub and GitLab apply their own default, and Jira and Linear return the issues that are not done. Each entry carries the issue's number or key. This server has no single-issue tool; one issue is served by the provider's REST API at that provider's base URL, e.g. /repos/olympus-labs/parthenon/issues/{number} on GitHub. Read-only, no side effects. Returns {provider, path or transport, status, body} with the provider's own body. Bitbucket, Azure DevOps and the providers that are not issue trackers return an error saying where the same issues are served.",
+    "description": "Lists issues of the simulated org: one repository's issues on GitHub or GitLab, or the whole tracker on Jira (its JQL search endpoint) or Linear (one GraphQL query for the first 50 issues), where repo is ignored. GitHub and GitLab return the first page at their default page size, and GitHub's list includes pull requests, as the real API does (those entries carry a pull_request field). state takes 'open', 'closed' or 'all'; when omitted GitHub and GitLab apply their own default, and Jira and Linear return the issues that are not done. By default each entry is complete, exactly as the REST path in the result returns it at that provider's base URL; a default GitHub list is about 100,000 characters (30 entries of about 3,500), GitLab's and Jira's about 30,000. With summary set to true each GitHub, GitLab and Jira entry is short, keeping the provider's own field names and values for its number (iid on GitLab) or key, title or summary, state or status, author, assignee, labels, timestamps, web URL and, on GitHub, the pull_request marker, which is enough to choose which issues to read next, and the result's summary field states the entry count. Linear's query selects only such fields, so summary changes nothing on Linear. This server has no single-issue tool; one issue is served by the provider's REST API at that provider's base URL, e.g. /repos/olympus-labs/parthenon/issues/{number} on GitHub. Read-only, no side effects. Returns {provider, path or transport, status, body}, plus summary when the result is summarised. Bitbucket, Azure DevOps and the providers that are not issue trackers return an error saying where the same issues are served.",
     "arguments": [
       {
         "name": "provider",
@@ -102,6 +112,11 @@
         "name": "state",
         "type": "string",
         "desc": "The state filter, one of 'open', 'closed' or 'all', e.g. 'closed'; when omitted the provider's own default applies."
+      },
+      {
+        "name": "summary",
+        "type": "boolean",
+        "desc": "When true, each GitHub, GitLab or Jira entry is shortened to the fields the tool description lists; Linear's answer is the same either way; when omitted or false, the provider's complete response. A key's owner can make true the default in the SandboxAPIs dashboard, and SANDBOXAPIS_MCP_SUMMARY=1 does so on the npm package."
       }
     ]
   },
