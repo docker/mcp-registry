@@ -1,1 +1,1 @@
-Docs: https://skillfiles.dev/docs
+Docs: https://skillfiles.io/docs
